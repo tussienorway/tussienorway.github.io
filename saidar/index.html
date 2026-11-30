@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saidar - Antigravity & Google Cloud Free Credit / Kvote Monitor</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+    h1, h2, h3 {
+      color: #38bdf8;
+    }
+    .badge {
+      display: inline-block;
+      background: #0369a1;
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    pre {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      color: #34d399;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    code {
+      background: #090d16;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: #38bdf8;
+    }
+    a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="../">&larr; Tilbake til forsiden</a>
+    <div style="margin-top: 1rem;">
+      <span class="badge">Wheel of Time: Saidar (Den Hvite Kilde)</span>
+      <h1>⚡ Saidar — Kvote & Free Credit Monitor for Antigravity</h1>
+    </div>
+
+    <div class="card">
+      <h2>1. Hva som er laget</h2>
+      <p>
+        <strong>Saidar</strong> er et helhetlig verktøysett og TUI Dashboard (Textual / Rich) som overvåker Google Cloud og Antigravity kreditter/kvotebruk i sanntid for kontoen <code>famaustenaa@gmail.com</code>.
+      </p>
+      <ul>
+        <li><strong>Interaktivt TUI Dashboard:</strong> Viser sanntidsforbruk av tokens (siste 24 timer og totalt), aktive GCP prosjekt-kvoter, gyldighet på OAuth-tokens og rate-limit feilmeldinger (429 RESOURCE_EXHAUSTED).</li>
+        <li><strong>CLI & JSON Eksport:</strong> Rask 1-linjes statuslinje for terminalen og strukturert JSON for integrasjoner.</li>
+        <li><strong>Antigravity TUI Integrasjon:</strong> Auto-oppdatering via hurtigtast eller skript.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Hvordan man starter det</h2>
+      <p>Start det interaktive terminal-dashboardet direkte med det nye Wheel of Time-aliaset:</p>
+      <pre><code>saidar</code></pre>
+
+      <p>Eller kjør rask statuslinjesjekk i terminalen:</p>
+      <pre><code>saidar-cli</code></pre>
+
+      <p>Hent rå JSON-statistikk:</p>
+      <pre><code>saidar-json</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>3. Valgt Wheel of Time-alias</h2>
+      <p>
+        Løsningen har fått aliaset <strong><code>saidar</code></strong> i <code>~/.bash_aliases</code>:
+      </p>
+      <pre><code># Antigravity & Google Cloud Free Credits / Kvote Monitor
+alias saidar='python3 /home/tussie/scripts/quota_gui.py'
+alias saidar-cli='python3 /home/tussie/scripts/quota_monitor.py --statusline'
+alias saidar-json='python3 /home/tussie/scripts/quota_monitor.py --json'</code></pre>
+      <p><em>Navnet stammer fra Den Hvite Kilde (Saidar) i Wheel of Time – kilden til flyt og uuttømmelig kraft som ledes rolig og presist.</em></p>
+    </div>
+  </div>
+</body>
+</html>
