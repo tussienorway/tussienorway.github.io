@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hurin // Code Trust &amp; Safety Evaluator — Sikkerhet &amp; Re-engineering for AI-agenter</title>
+  <meta name="description" content="Automatisk evaluering av tredjepartskode, skript og AI-skills: Avgjør om kode kan kjøres trygt (SAFE), må re-engineeres (RE-ENGINEER) eller må avvises (REJECT).">
+  <link rel="canonical" href="https://tussienorway.github.io/code-trust-evaluator/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080d16;
+      --surface: #0f172a;
+      --surface-alt: #131f38;
+      --border: #1e293b;
+      --border-hi: #334155;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --code-bg: #050912;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.12), transparent),
+        radial-gradient(ellipse 50% 35% at 90% 10%, rgba(244, 63, 94, 0.08), transparent),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .top-nav a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .hero {
+      margin-bottom: 40px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 760px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    p {
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+    }
+    code {
+      font-family: 'Fira Code', monospace;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    th {
+      color: #94a3b8;
+      font-weight: 600;
+      background: var(--surface-alt);
+    }
+    .tag-safe {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+    .tag-reengineer {
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .tag-reject {
+      color: var(--rose);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="/">&larr; Tilbake til tussienorway.github.io</a>
+      <span style="color: var(--muted); font-size: 0.85rem;">Antigravity Skill &amp; CLI Tool</span>
+    </div>
+
+    <div class="hero">
+      <div class="badge">Wheel of Time Alias · hurin</div>
+      <h1>Code Trust &amp; Safety Evaluator</h1>
+      <p class="subtitle">Systematisk vurdering av eksterne skript, repositories og AI-skills: Avgjør deterministisk om kode er trygg å kjøre direkte, må re-engineeres for Linux/miljø, eller må avvises.</p>
+    </div>
+
+    <div class="card">
+      <h2>1. Hva som er laget</h2>
+      <p>I møte med tredjepartskode (som uoffisielle Claude/Antigravity-skills, ComfyUI custom nodes eller ukjente GitHub-skript) kreves en objektiv to-akset analyse: <strong>Utviklertillit</strong> mot <strong>Kodeinnholdsrisiko</strong>.</p>
+      <p>Verktøyet kombinerer statisk kodemønster-analyse med opprinnelsesvurdering for å gi en entydig dom:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Beslutning</th>
+            <th>Kriterier</th>
+            <th>Handling</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag-safe">SAFE</span></td>
+            <td>Betrodd forfatter uten kritiske risikoer, eller harmløs/triviell kode uten bivirkninger.</td>
+            <td>Kjør direkte under standard overvåking.</td>
+          </tr>
+          <tr>
+            <td><span class="tag-reengineer">RE-ENGINEER</span></td>
+            <td>Legitim nytteverdi, men har hardkodede stier (f.eks. Windows <code>C:\...</code>), ubeskyttede subprocess/nettverkskall, eller ukjent opphav.</td>
+            <td>Ekstraher algoritme/API-logikk, saner absolutte stier, gjør plattformuavhengig og sandkassekall.</td>
+          </tr>
+          <tr>
+            <td><span class="tag-reject">REJECT</span></td>
+            <td>Ondsinnet nyttelast, <code>eval()</code>/base64-obfuskering, hemmelighetseksfiltrering eller prompt-injeksjon rettet mot AI-agenter.</td>
+            <td>Karantene og umiddelbar avvisning.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>2. Hvordan man starter og bruker det</h2>
+      <p>Løsningen er installert både som en global Antigravity-skill (<code>code-trust-evaluator</code>) og som et lynraskt CLI-verktøy via aliaset <code>hurin</code>:</p>
+      <pre><code># Evaluer en lokal fil eller ekstern GitHub-URL:
+hurin https://raw.githubusercontent.com/purzbeats/lora_tester/master/.claude/skills/comfy_local/skill.md --author purzbeats
+
+# Evaluer med tillit til forfatter ( Trusted ):
+hurin ./scripts/worker.py --trusted --author tussie
+
+# JSON-utdata for pipeline-integrasjon:
+hurin ./ukjent-skript.py --json</code></pre>
+      <p><strong>Eksempel på evaluering av <code>purzbeats/comfy_local</code>:</strong></p>
+      <pre><code>============================================================
+CODE TRUST &amp; RISK EVALUATION REPORT
+Target:   purzbeats/lora_tester/comfy_local/skill.md
+Author:   purzbeats (Trusted: False)
+Verdict:  >>> RE-ENGINEER <<<
+Reasons:
+  * Author 'purzbeats' is not verified/trusted.
+  * Untrusted code contains environment assumptions, network operations, or subprocess calls.
+  * Detected 15 hardcoded Windows paths (C:/ai/ComfyUI/...) incompatible with Linux AI-PC.
+============================================================</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>3. Wheel of Time-inspirert alias: <code>hurin</code></h2>
+      <p>Aliaset er oppkalt etter <strong>Hurin</strong>, den shienaranske "Sniffer" (tyvefanger) i <em>The Wheel of Time</em> (spesielt i <em>The Great Hunt</em>).</p>
+      <p>Hurin har den sjeldne, eldgamle evnen til å lukte vold, skyggens spor og ondskap som henger igjen i rom og langs veier. På samme måte snuser <code>hurin</code>-kommandoen gjennom eksterne kodelinjer for å oppdage skjulte farer, skitne forutsetninger og uønsket kode før noe slippes inn i systemet.</p>
+      <pre><code># Registrert i ~/.bash_aliases:
+alias hurin='python3 /home/tussie/.gemini/config/skills/code-trust-evaluator/scripts/evaluate_code.py'</code></pre>
+    </div>
+  </div>
+</body>
+</html>
