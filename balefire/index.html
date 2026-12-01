@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balefire — Antigravity Auto Skill Pruner | Tussie AI Lab</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card-bg: #12141f;
+      --accent: #ff3366;
+      --accent-glow: rgba(255, 51, 102, 0.35);
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --code-bg: #1a1d2e;
+      --border: #23273e;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+      color: #fff;
+      text-shadow: 0 0 20px var(--accent-glow);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .lead {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    h2 {
+      color: var(--accent);
+      margin-top: 0;
+      font-size: 1.5rem;
+    }
+    pre, code {
+      font-family: "JetBrains Mono", "Fira Code", monospace;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      color: #38bdf8;
+    }
+    code {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #f43f5e;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--accent);
+      background: rgba(255, 51, 102, 0.05);
+    }
+    .wot-quote {
+      font-style: italic;
+      border-left: 3px solid var(--accent);
+      padding-left: 16px;
+      margin: 16px 0;
+      color: var(--text-muted);
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Wheel of Time: Balefire</span>
+      <h1>Balefire — Antigravity Auto Skill Pruner</h1>
+      <p class="lead">Automatisk opprydding og arkivering av inaktive skills og plugins for Antigravity CLI (AGY).</p>
+    </header>
+
+    <div class="card">
+      <h2>1. Hva som er laget</h2>
+      <p>Etter hvert som Antigravity (AGY) mates med nye plugins og ferdigheter, fylles skill-registeret opp. Mange ferdigheter brukes aldri eller forblir sovende i ukevis.</p>
+      <p><strong>Balefire</strong> er et helautomatisk vedlikeholdsverktøy og AGY-skill som:</p>
+      <ul>
+        <li><strong>Analyserer samtalelogger:</strong> Parser samtlige 290+ AGY-samtaler i <code>~/.gemini/antigravity-cli/brain/*/</code> for faktiske verktøykall og referanser.</li>
+        <li><strong>Beskytter kjerne-skills:</strong> Sentrale kjerneferdigheter som <code>auto-install-deps</code>, <code>maximum-absolute-mode</code>, <code>code-trust-evaluator</code>, <code>publish-tussienorway-site</code>, <code>auto-capability-and-prompt-pipeline</code> og kjerne-superpowers (brainstorming, TDD) er hvitlistet og kan aldri slettes.</li>
+        <li><strong>Sikker arkivering & rollback:</strong> Inaktive ferdigheter eldre enn angitt terskel flyttes trygt til <code>archive/</code> med metadata. Kan når som helst gjenopprettes umiddelbart med <code>--restore &lt;navn&gt;</code>.</li>
+        <li><strong>Automatisert med Systemd Timer:</strong> Kjører nattlig og fjerner kontinuerlig ubenyttet støy uten manuell inngripen.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2. Hvordan man starter og bruker det</h2>
+      <p>Start verktøyet direkte via aliaset eller Python-skriptet:</p>
+
+      <h3>Sjekk status og historisk bruk:</h3>
+      <pre><code>balefire --status</code></pre>
+
+      <h3>Forhåndsvis kandidater (dry-run):</h3>
+      <pre><code>balefire --dry-run --days 14</code></pre>
+
+      <h3>Utfør opprydding:</h3>
+      <pre><code>balefire --prune --days 21</code></pre>
+
+      <h3>Gjenopprett en arkivert skill:</h3>
+      <pre><code>balefire --restore dummy-test-skill</code></pre>
+
+      <h3>Systemd timer for automatisk nattlig kjøring:</h3>
+      <pre><code>systemctl --user status agy-skill-pruner.timer</code></pre>
+    </div>
+
+    <div class="card">
+      <h2>3. Alias (Wheel of Time): <code>balefire</code></h2>
+      <div class="wot-quote">
+        "Balefire brenner tråden til et objekt bakover i tid, slik at dets konsekvenser og eksistens fjernes renset fra Vevnaden."
+      </div>
+      <p>
+        I Robert Jordans <em>Wheel of Time</em> er <strong>Balefire</strong> (Drageild) den kraftigste vevingen av Énkraften. På samme måte brenner <code>balefire</code> bort foreldede, sovende ferdigheter fra agentarkitekturen, slik at prompt-budsjettet og kontekstvinduet holdes knivskarpt og optimalt.
+      </p>
+      <p>Lagt inn i <code>~/.bash_aliases</code> som:</p>
+      <pre><code>alias balefire='python3 /home/tussie/.gemini/config/skills/auto-skill-pruner/scripts/prune_skills.py'</code></pre>
+    </div>
+
+    <footer>
+      <p><a href="../">← Tilbake til forsiden</a></p>
+    </footer>
+  </div>
+</body>
+</html>
