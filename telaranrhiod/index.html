@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tel'aran'rhiod — Runpod Åpen-Vekt Videogenerator for Hermes</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --card-bg: rgba(16, 22, 34, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e2e8f0;
+      --text-muted: #8492a6;
+      --accent-gold: #f59e0b;
+      --accent-blue: #38bdf8;
+      --accent-green: #10b981;
+      --font-mono: monospace;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1, h2, h3 { color: #fff; margin-top: 24px; margin-bottom: 12px; }
+    h1 { font-size: 2.2rem; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .wot-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+    }
+    code, pre {
+      background: #020408;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+    }
+    code { padding: 2px 6px; color: var(--accent-blue); }
+    pre { padding: 16px; overflow-x: auto; margin: 16px 0; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    a { color: var(--accent-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <span class="wot-badge">Wheel of Time: Tel'aran'rhiod (Drømmenes Verden)</span>
+  <h1>Tel'aran'rhiod — Runpod Åpen-Vekt Videogenerator for Hermes</h1>
+
+  <div class="box">
+    <h2>1. Hva som er laget</h2>
+    <p>
+      <strong>Tel'aran'rhiod</strong> (<code>hermes-runpod-video</code>) er en helautomatisk videogenererings-pipeline på
+      <strong>Runpod</strong> GPU-er, integrert direkte med <strong>Hermes Agent</strong> (hovedprofil + usensurert
+      <code>venicemedia</code>-profil via skillen <code>runpod-video-gen</code> og Runpod MCP).
+    </p>
+    <ul>
+      <li><strong>Åpne vekter uten sensurfilter:</strong> Støtter <code>Wan-AI/Wan2.1-T2V-1.3B-Diffusers</code> (Apache 2.0), <code>Wan-AI/Wan2.1-T2V-14B-Diffusers</code> (Apache 2.0, 48 GB A40) og <code>Lightricks/LTX-Video</code> (2B) med <code>safety_checker = None</code>.</li>
+      <li><strong>Valgfri LoRA-støtte:</strong> Last inn egendefinerte HuggingFace- eller <code>.safetensors</code>-LoRA-er med <code>--lora</code> og <code>--lora-scale</code>.</li>
+      <li><strong>Budsjettvakt &amp; garantert auto-teardown:</strong> Regner ut maks kostnad før start (Community RTX 4090 ~$0.34/t, A40 ~$0.35/t) og stopper/sletter alltid poden i <code>finally</code>-blokken rett etter nedlasting.</li>
+      <li><strong>Automatisk levering:</strong> Lagrer verifisert MP4 i <code>~/videoer/</code> (speilet til <code>~/Videoklipp/</code>), verifiserer med <code>ffprobe</code> og skriver ut <code>MEDIA:&lt;sti&gt;</code> for direkte visning i Hermes CLI og Telegram.</li>
+    </ul>
+  </div>
+
+  <h2>2. Hvordan man starter og bruker det</h2>
+  <pre><code># Vis kjøreplan og kostnadsestimat (ingen API-kall):
+telaranrhiod plan --model wan
+
+# Generer åpen-vekt video (Wan 2.1 1.3B, Apache 2.0):
+telaranrhiod generate "Cinematic slow motion portrait in neon rain, 35mm film" \
+  --model wan --frames 49 --steps 30 --budget 2.00
+
+# Generer med egendefinert LoRA:
+telaranrhiod generate "&lt;engelsk prompt&gt;" \
+  --model wan --lora "&lt;hf-repo-eller-url&gt;" --lora-scale 0.85
+
+# Rask 2B-modell (LTX-Video) eller 14B (Wan 2.1 14B på 48 GB A40):
+telaranrhiod generate "&lt;engelsk prompt&gt;" --model ltx
+telaranrhiod generate "&lt;engelsk prompt&gt;" --model wan14b --budget 3.00
+
+# List eller stopp/slett podder manuelt:
+telaranrhiod pods
+telaranrhiod stop &lt;pod-id&gt; --terminate</code></pre>
+  <p>
+    Fra <strong>Hermes</strong> (CLI eller Telegram) holder det å be om en video på Runpod — hovedprofilen ruter
+    usensurerte/NSFW-forespørsler automatisk til den usensurerte <code>venicemedia</code>-profilen, som kjører
+    <code>hermes-runpod-video</code> og returnerer ferdig MP4 direkte.
+  </p>
+
+  <h2>3. Wheel of Time-alias</h2>
+  <div class="box">
+    <p>Registrert i <code>~/.bash_aliases</code>:</p>
+    <pre><code>alias telaranrhiod='/home/tussie/bin/hermes-runpod-video'</code></pre>
+    <p>
+      <em>«Tel'aran'rhiod — Drømmenes Verden i The Wheel of Time — er stedet der alt du forestiller deg tar fysisk form øyeblikkelig. På samme måte materialiserer dette verktøyet enhver videoprompt på leid sky-GPU og forsvinner sporløst når scenen er ferdig.»</em>
+    </p>
+  </div>
+
+  <p><a href="../">← Tilbake til tussienorway.github.io</a></p>
+</body>
+</html>
