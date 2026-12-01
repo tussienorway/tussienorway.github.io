@@ -59,6 +59,8 @@ const Viewer3D = (() => {
 
   // Solretning for arkitektonisk skyggelegging (kommer fra syd-sydvest høyt på himmelen)
   const LIGHT_DIR = normalizeVector([0.45, 0.85, 0.55]);
+  // Mykt motlys/fyll-lys fra nordøst: hindrer at skyggelagte flater blir tilnærmet svarte
+  const FILL_DIR = normalizeVector([-0.55, 0.35, -0.45]);
 
   function normalizeVector(v) {
     const l = Math.hypot(v[0], v[1], v[2]) || 1;
@@ -207,6 +209,9 @@ const Viewer3D = (() => {
     const h = rect.height || (height ? height / dpr : 220);
     ctx.clearRect(0, 0, w, h);
 
+    // 0. Myk himmel-gradient som roterer med utsiktspunktet (varm solglød mot sørvest)
+    drawSky(w, h);
+
     // Hent bygningskonfigurasjon fra UI
     const count = parseInt(document.getElementById('modCount')?.value || 3, 10);
     const modLen = parseFloat(document.getElementById('modLen')?.value || 10.2);
@@ -236,7 +241,7 @@ const Viewer3D = (() => {
     const polygonList = [];
 
     // Hjelper for å legge til polygon
-    function addPoly(pts3D, baseColor, strokeColor = 'rgba(0,0,0,0.2)', isFlat = false, details = null) {
+    function addPoly(pts3D, baseColor, strokeColor = 'rgba(35,28,22,0.14)', isFlat = false, details = null) {
       const proj = pts3D.map(p => project(p[0], p[1], p[2], cx, cy, baseScale));
       // Beregn normalvektor
       const e1 = [pts3D[1][0] - pts3D[0][0], pts3D[1][1] - pts3D[0][1], pts3D[1][2] - pts3D[0][2]];
@@ -249,10 +254,13 @@ const Viewer3D = (() => {
         return; // Flaten peker bort fra kameraet, kutt overdraw
       }
 
-      // Beregn solbelysningsfaktor
+      // Mykt dagslys: hovedlys + fyll-lys + ambience, så skyggesiden aldri blir svart
       const dot = Math.max(0, normal[0] * LIGHT_DIR[0] + normal[1] * LIGHT_DIR[1] + normal[2] * LIGHT_DIR[2]);
-      const brightness = 0.60 + 0.40 * dot;
-      const shadedFill = baseColor.startsWith('#') ? shadeColor(baseColor, brightness) : baseColor;
+      const dotF = Math.max(0, normal[0] * FILL_DIR[0] + normal[1] * FILL_DIR[1] + normal[2] * FILL_DIR[2]);
+      const brightness = Math.min(1.08, 0.58 + 0.34 * dot + 0.16 * dotF);
+      const shadedFill = (typeof baseColor === 'function')
+        ? baseColor(proj)
+        : (baseColor.startsWith('#') ? shadeColor(baseColor, brightness) : baseColor);
 
       const avgDepth = proj.reduce((sum, p) => sum + p.depth, 0) / proj.length;
 
@@ -315,6 +323,37 @@ const Viewer3D = (() => {
     drawDimensions(totalW, totalL, totalH + plinthH, roofAddH, cx, cy, baseScale);
   }
 
+  /* Myk himmel-gradient som roterer med utsiktspunktet: kjølig blå zenit,
+     varm lys horisont og solglød fra lysets retning */
+  function drawSky(w, h) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#c9dbeb');
+    g.addColorStop(0.55, '#e8eef0');
+    g.addColorStop(1, '#f3ead9');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    // Solgløden flytter seg motsatt av rotasjonen, slik at himmelen følger utsikten
+    const glowX = w * (0.5 + 0.34 * Math.sin(angleY + 0.8));
+    const glowY = h * 0.10;
+    try {
+      const glow = ctx.createRadialGradient(glowX, glowY, 0, glowX, glowY, Math.max(w, h) * 0.55);
+      glow.addColorStop(0, 'rgba(255, 213, 140, 0.38)');
+      glow.addColorStop(1, 'rgba(255, 213, 140, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+    } catch (e) { /* gradient utenfor kontroll – hopp over glød */ }
+  }
+
+  /* Vindusglass med vertikal gradientrefleks av himmelen (mykt, realistisk skinn) */
+  function glassGradient(proj, hex) {
+    const ys = proj.map(p => p.y);
+    const g = ctx.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys));
+    g.addColorStop(0, shadeColor(hex, 1.4));
+    g.addColorStop(0.5, hex);
+    g.addColorStop(1, shadeColor(hex, 0.6));
+    return g;
+  }
+
   function drawGroundPlane(totalW, totalL, cx, cy, scale) {
     const size = Math.max(totalW, totalL) * 1.6;
     const g0 = project(-size / 2, 0, -size / 2, cx, cy, scale);
@@ -322,21 +361,30 @@ const Viewer3D = (() => {
     const g2 = project(size / 2, 0, size / 2, cx, cy, scale);
     const g3 = project(-size / 2, 0, size / 2, cx, cy, scale);
 
-    // Bakkeplate
+    // Bakkeplate: myk radial gradient som toner ut mot kantene
+    const gc = project(0, 0, 0, cx, cy, scale);
+    let groundFill = 'rgba(240, 243, 240, 0.9)';
+    try {
+      const gg = ctx.createRadialGradient(gc.x, gc.y, scale * 2, gc.x, gc.y, scale * size * 0.72);
+      gg.addColorStop(0, 'rgba(238, 242, 233, 0.98)');
+      gg.addColorStop(0.6, 'rgba(229, 236, 226, 0.94)');
+      gg.addColorStop(1, 'rgba(225, 234, 226, 0)');
+      groundFill = gg;
+    } catch (e) { /* behold fallback-farge */ }
     ctx.beginPath();
     ctx.moveTo(g0.x, g0.y);
     ctx.lineTo(g1.x, g1.y);
     ctx.lineTo(g2.x, g2.y);
     ctx.lineTo(g3.x, g3.y);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(240, 243, 240, 0.9)';
+    ctx.fillStyle = groundFill;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(195, 205, 195, 0.6)';
+    ctx.strokeStyle = 'rgba(195, 205, 195, 0.45)';
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Rutenett
-    ctx.strokeStyle = 'rgba(180, 195, 180, 0.35)';
+    // Rutenett (subtilt)
+    ctx.strokeStyle = 'rgba(170, 188, 170, 0.28)';
     ctx.lineWidth = 1;
     const steps = 6;
     for (let i = -steps; i <= steps; i++) {
@@ -344,24 +392,29 @@ const Viewer3D = (() => {
       const ga = project(pos, 0, -size / 2, cx, cy, scale);
       const gb = project(pos, 0, size / 2, cx, cy, scale);
       ctx.beginPath(); ctx.moveTo(ga.x, ga.y); ctx.lineTo(gb.x, gb.y); ctx.stroke();
-      const gc = project(-size / 2, 0, pos, cx, cy, scale);
+      const gc2 = project(-size / 2, 0, pos, cx, cy, scale);
       const gd = project(size / 2, 0, pos, cx, cy, scale);
-      ctx.beginPath(); ctx.moveTo(gc.x, gc.y); ctx.lineTo(gd.x, gd.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gc2.x, gc2.y); ctx.lineTo(gd.x, gd.y); ctx.stroke();
     }
 
-    // Myk skygge direkte under fundamentet
-    const sh0 = project(-totalW / 2 - 0.5, 0.02, -totalL / 2 - 0.5, cx, cy, scale);
-    const sh1 = project(totalW / 2 + 0.5, 0.02, -totalL / 2 - 0.5, cx, cy, scale);
-    const sh2 = project(totalW / 2 + 0.5, 0.02, totalL / 2 + 0.5, cx, cy, scale);
-    const sh3 = project(-totalW / 2 - 0.5, 0.02, totalL / 2 + 0.5, cx, cy, scale);
-    ctx.beginPath();
-    ctx.moveTo(sh0.x, sh0.y);
-    ctx.lineTo(sh1.x, sh1.y);
-    ctx.lineTo(sh2.x, sh2.y);
-    ctx.lineTo(sh3.x, sh3.y);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
-    ctx.fill();
+    // Myk fromskygge fra huset: ellipseradial gradient i lysets motsatte retning
+    const Lh = normalizeVector([LIGHT_DIR[0], 0, LIGHT_DIR[2]]);
+    const shC = project(-Lh[0] * 2.4, 0.02, -Lh[2] * 2.4, cx, cy, scale);
+    const r = scale * Math.max(totalW, totalL) * 0.62;
+    ctx.save();
+    ctx.translate(shC.x, shC.y);
+    ctx.scale(1, Math.max(0.38, Math.abs(Math.cos(angleX))));
+    try {
+      const sh = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r);
+      sh.addColorStop(0, 'rgba(28, 34, 46, 0.30)');
+      sh.addColorStop(0.55, 'rgba(28, 34, 46, 0.16)');
+      sh.addColorStop(1, 'rgba(28, 34, 46, 0)');
+      ctx.fillStyle = sh;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+    } catch (e) { /* hopp over skygge */ }
+    ctx.restore();
   }
 
   function drawProjectedPoly(pts, fill, stroke) {
@@ -372,12 +425,21 @@ const Viewer3D = (() => {
       ctx.lineTo(pts[i].x, pts[i].y);
     }
     ctx.closePath();
+    // Myk kant: svak glødskygge rundt flaten gir diffust skille, ingen harde linjer
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(20, 16, 10, 0.16)';
+    ctx.shadowBlur = 2.5;
     ctx.fillStyle = fill;
     ctx.fill();
+    ctx.restore();
     if (stroke) {
+      ctx.lineJoin = 'round';
       ctx.strokeStyle = stroke;
       ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.8;
       ctx.stroke();
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -404,7 +466,7 @@ const Viewer3D = (() => {
     const winH = (y1 - y0) * 0.56;
     const wx0 = x0 + ((x1 - x0) - winW) / 2;
     const wy0 = y0 + 0.65;
-    addPoly([[wx0, wy0, z1 + 0.02], [wx0 + winW, wy0, z1 + 0.02], [wx0 + winW, wy0 + winH, z1 + 0.02], [wx0, wy0 + winH, z1 + 0.02]], mat.glass, mat.glassFrame);
+    addPoly([[wx0, wy0, z1 + 0.02], [wx0 + winW, wy0, z1 + 0.02], [wx0 + winW, wy0 + winH, z1 + 0.02], [wx0, wy0 + winH, z1 + 0.02]], p => glassGradient(p, mat.glass), mat.glassFrame);
 
     // Nord-fasade (-Z)
     addPoly([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], mat.wallDark, jointStroke);
@@ -413,7 +475,7 @@ const Viewer3D = (() => {
     const nWinH = (y1 - y0) * 0.45;
     const nWx0 = x0 + ((x1 - x0) - nWinW) / 2;
     const nWy0 = y0 + 0.90;
-    addPoly([[nWx0 + nWinW, nWy0, z0 - 0.02], [nWx0, nWy0, z0 - 0.02], [nWx0, nWy0 + nWinH, z0 - 0.02], [nWx0 + nWinW, nWy0 + nWinH, z0 - 0.02]], mat.glass, mat.glassFrame);
+    addPoly([[nWx0 + nWinW, nWy0, z0 - 0.02], [nWx0, nWy0, z0 - 0.02], [nWx0, nWy0 + nWinH, z0 - 0.02], [nWx0 + nWinW, nWy0 + nWinH, z0 - 0.02]], p => glassGradient(p, mat.glass), mat.glassFrame);
 
     // Øst-fasade (+X) - kun yttervegg på siste modul
     if (modIdx === totalMods - 1) {
@@ -422,7 +484,7 @@ const Viewer3D = (() => {
       const eWinH = (y1 - y0) * 0.48;
       const eWz0 = z0 + ((z1 - z0) - eWinW) / 2;
       const eWy0 = y0 + 0.80;
-      addPoly([[x1 + 0.02, eWy0, eWz0 + eWinW], [x1 + 0.02, eWy0, eWz0], [x1 + 0.02, eWy0 + eWinH, eWz0], [x1 + 0.02, eWy0 + eWinH, eWz0 + eWinW]], mat.glass, mat.glassFrame);
+      addPoly([[x1 + 0.02, eWy0, eWz0 + eWinW], [x1 + 0.02, eWy0, eWz0], [x1 + 0.02, eWy0 + eWinH, eWz0], [x1 + 0.02, eWy0 + eWinH, eWz0 + eWinW]], p => glassGradient(p, mat.glass), mat.glassFrame);
     }
 
     // Vest-fasade (-X) - yttervegg på første modul med inngangsdør og overetasjevindu
@@ -446,7 +508,7 @@ const Viewer3D = (() => {
         const wWinH = (y1 - y0) * 0.48;
         const wWz0 = z0 + (z1 - z0) * 0.35;
         const wWy0 = y0 + 0.80;
-        addPoly([[x0 - 0.02, wWy0, wWz0], [x0 - 0.02, wWy0, wWz0 + wWinW], [x0 - 0.02, wWy0 + wWinH, wWz0 + wWinW], [x0 - 0.02, wWy0 + wWinH, wWz0]], mat.glass, mat.glassFrame);
+        addPoly([[x0 - 0.02, wWy0, wWz0], [x0 - 0.02, wWy0, wWz0 + wWinW], [x0 - 0.02, wWy0 + wWinH, wWz0 + wWinW], [x0 - 0.02, wWy0 + wWinH, wWz0]], p => glassGradient(p, mat.glass), mat.glassFrame);
       }
     }
 

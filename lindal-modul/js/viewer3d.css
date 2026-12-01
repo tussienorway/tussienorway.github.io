@@ -1,0 +1,66 @@
+/* ============================================================
+   Lindal Modul – 3D-viewer og sol/skygge-visualisering (stilark)
+   MERK: index.html lenker ikke denne filen direkte. js/viewer3d.js og
+   js/sun.js injiserer tilsvarende regler runtime (uten byggesteg), så
+   siden fungerer uansett. Denne filen er den vedlikeholdte kilden/
+   dokumentasjonen av de samme stilene – kobles den til, gir den samme resultat.
+   ============================================================ */
+
+/* ---------- 3D-viewer ---------- */
+.viewer-3d-canvas {
+  width: 100%;
+  height: 220px;
+  border-radius: 6px;
+  cursor: grab;
+  display: block;
+  touch-action: none;
+  /* himmel-gradienten tegnes av viewer3d.js (drawSky); fallback hvis JS ikke kjører */
+  background: linear-gradient(180deg, #c9dbeb 0%, #e8eef0 55%, #f3ead9 100%);
+}
+.viewer-3d-canvas:active { cursor: grabbing; }
+
+/* ---------- Kart: mykere skygger ---------- */
+/* Leaflet-panelet «shadows» (map.createPane('shadows')) får diffus kant,
+   så de harde svarte skyggepolygonene glir mykere mot bakken. */
+.leaflet-shadows-pane { filter: blur(3px); }
+
+/* ---------- Solbue og solmarkør ---------- */
+/* Glødende gyllen solposisjonsmarkør på solbuen (Leaflet divIcon) */
+.sun-arc-marker {
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+}
+.sun-arc-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff8dc, #ffd54a 55%, #ffb300);
+  box-shadow:
+    0 0 10px 3px rgba(255, 180, 40, .8),
+    0 0 24px 9px rgba(255, 170, 30, .35);
+  animation: sun-pulse 2.6s ease-in-out infinite;
+}
+@keyframes sun-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.22); }
+}
+/* Plannerens eksisterende sol-emoji får samme pulserende glød */
+.sun-icon { animation: sun-pulse 2.6s ease-in-out infinite; }
+
+/* ---------- Dagslys-syklus ---------- */
+/* Tone over kartet (morgen -> kveld -> natt), styrt av solhøyden i sun.js.
+   Ligger under skyggepanelet (z-index 390) og blocker ikke museklikk. */
+.lindal-daytint {
+  position: absolute;
+  inset: 0;
+  z-index: 385;
+  pointer-events: none;
+  border-radius: inherit;
+  transition: background .5s ease;
+}
+
+/* ---------- Tidslinje ---------- */
+/* Gyllen aksent på time-slideren som driver skygge-animasjonen */
+#timeSlider { accent-color: #f2b705; }
