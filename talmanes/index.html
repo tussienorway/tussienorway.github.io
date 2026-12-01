@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talmanes — The Autonomous Money Loop (Xero AI Engine)</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --card-bg: rgba(16, 22, 34, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e2e8f0;
+      --text-muted: #8492a6;
+      --accent-gold: #f59e0b;
+      --accent-blue: #38bdf8;
+      --accent-green: #10b981;
+      --font-mono: monospace;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1, h2, h3 { color: #fff; margin-top: 24px; margin-bottom: 12px; }
+    h1 { font-size: 2.2rem; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .wot-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+    }
+    code, pre {
+      background: #020408;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+    }
+    code { padding: 2px 6px; color: var(--accent-blue); }
+    pre { padding: 16px; overflow-x: auto; margin: 16px 0; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    a { color: var(--accent-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <span class="wot-badge">Wheel of Time: Talmanes (Band of the Red Hand)</span>
+  <h1>💰 Talmanes — Autonom Money Loop & Regnskapsmotor</h1>
+
+  <p>
+    <strong>Talmanes</strong> gjenskaper og helautomatiserer <em>«The Money Loop»</em> fra Xero (basert på Metics Medias Xero-arkitektur):
+    invoicing, bills, bankavstemming med regelsjekk, finansielle rapporter og en lokal <strong>JAX AI Copilot</strong> for umiddelbar økonomisk innsikt.
+  </p>
+
+  <div class="box">
+    <h3>⚡ Hva dekkes i The Money Loop?</h3>
+    <ul>
+      <li><strong>1. Invoices (Utgående fakturaer):</strong> Sporer forfall og utestående beløp fra kunder.</li>
+      <li><strong>2. Bills (Inngående regninger):</strong> Holder oversikt over leverandørgjeld og faste kostnader.</li>
+      <li><strong>3. Bank Feed:</strong> Importerer rå transaksjoner fra bank eller CSV.</li>
+      <li><strong>4. Autonomous Reconciliation:</strong> Matcher bankposter mot fakturaer og regninger med >95% treffsikkerhet.</li>
+      <li><strong>5. Bank Rules:</strong> Lærer faste regler for gjentakende API-, sky- og abonnementskostnader (f.eks. OpenAI, GitHub, AWS).</li>
+      <li><strong>6. Income Statement (P&L) & Balanse:</strong> Sanntids resultat og likviditetsbilde.</li>
+      <li><strong>7. Ask JAX (AI Copilot):</strong> Still spørsmål i naturlig språk direkte til regnskapet.</li>
+    </ul>
+  </div>
+
+  <h2>🚀 Hurtigkommandoer</h2>
+  <pre><code># Kjør autonom bankavstemming:
+talmanes reconcile
+
+# Generer P&L og balanserapport:
+talmanes report
+
+# Spør JAX AI Copilot:
+talmanes jax "Hvem skylder oss penger?"
+talmanes jax "Hva er netto resultat?"</code></pre>
+
+  <h2>⚔️ Wheel of Time Alias</h2>
+  <div class="box">
+    <p>Registrert i <code>~/.bash_aliases</code>:</p>
+    <pre><code>alias talmanes='/home/tussie/bin/talmanes'</code></pre>
+    <p><em>«Talmanes Delovinde var Mat Cauthons betrodde kommandør i Band of the Red Hand – en leder med iskaldt overblikk over forsyninger, gull og tropper. På samme måte holder dette verktøyet millimeterkontroll på pengestrømmen.»</em></p>
+  </div>
+
+  <p><a href="../">← Tilbake til tussienorway.github.io</a></p>
+</body>
+</html>
