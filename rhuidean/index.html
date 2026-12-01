@@ -212,7 +212,7 @@
         <li><strong>Hybrid gjenfinning for vage og presise spørsmål:</strong> Støyord i spørringer som «husker du noe som skjedde for en stund siden…» strippes før embedding, kombineres med FTS5 AND-first/OR-backfill, monoton BM25-normalisering og myk tidsforsterkning (<code>extract_temporal_hint</code>).</li>
         <li><strong>Fakta-sikker deduplisering:</strong> Semantisk dedup på <code>0.96</code> blokkeres automatisk hvis tall, koder, stedsnavn eller entitetstokens skiller seg (forhindrer datatap ved like mal-notater).</li>
         <li><strong>Produksjonsherdet samtidighet:</strong> <code>fcntl.flock</code> + generasjonsteller beskytter ChromaDB på tvers av samtidige prosesser, kombinert med 15 s SQLite <code>busy_timeout</code>, tråd-grenser (<code>threads=2</code>) og automatisk nedstengnings-checkpoint.</li>
-        <li><strong>Stresstestet og multi-modell-revidert:</strong> Verifisert med 10 000-rads skala/parafraze/tverrspråklig benchmark (9/9 hits@1, 0 falske positiver, 9,85 ms p50) og 6-scenariers stresstest under live ressursmonitorering, med revisjonsrunder via Gemini Neon/Argon.</li>
+        <li><strong>Stresstestet og multi-modell-revidert:</strong> Verifisert med 10 000-rads skala/parafraze/tverrspråklig benchmark (9/9 hits@1, 0 falske positiver, &lt;10 ms p50) og 6-scenariers stresstest under live ressursmonitorering, med revisjonsrunder via Claude Haiku 5.5 og Gemini 4 Neon/Argon.</li>
       </ul>
       <div class="pill-row">
         <span class="pill">Hermes (default + 5 profiler)</span>
@@ -221,6 +221,7 @@
         <span class="pill">Antigravity / AGY (MCP)</span>
         <span class="pill">Qwen CLI (MCP)</span>
         <span class="pill">Cline CLI (MCP)</span>
+        <span class="pill">Pi CLI (MCP)</span>
       </div>
     </section>
 
@@ -245,7 +246,7 @@ rhuidean archive &lt;memory_id&gt;
 rhuidean chat
 rhuidean mcp</code></pre>
       <p style="margin-top: 14px;">
-        For alle CLI- og IDE-agenter med MCP-støtte (Codex, AGY, Qwen, Cline) og i SuperGrok OS er verktøyene <code>photographic_remember</code>, <code>photographic_recall</code>, <code>photographic_archive</code> og <code>photographic_memory_stats</code> allerede registrert.
+        For alle CLI- og IDE-agenter med MCP-støtte (Codex, AGY, Qwen, Cline, Pi) og i SuperGrok OS er verktøyene <code>photographic_remember</code>, <code>photographic_recall</code>, <code>photographic_archive</code> og <code>photographic_memory_stats</code> allerede registrert.
       </p>
     </section>
   </div>
