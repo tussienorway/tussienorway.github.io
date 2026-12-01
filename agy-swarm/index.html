@@ -633,8 +633,8 @@
       </div>
       <h1>Autonom Multi-Agent Produksjonssverm</h1>
       <p>
-        Fullstendig tilstandssikker multi-agent-sverm med hard Git Worktree-isolasjon,
-        Tabula Rasa Blackboard (SQLite WAL) og hybrid lokal avlastning som kutter 92 % av sky-API-kostnadene.
+        Multi-agent-sverm med git worktree-isolasjon og SQLite-tavle.
+        92 % er en simulert formel, ikke en målt besparelse. Sist sjekket 2026-12-01.
       </p>
       <div class="hero-actions">
         <a href="#maskinvare" class="btn btn-primary">Konfigurer RTX 5060 Ti ↓</a>
@@ -645,20 +645,20 @@
     <!-- Nøkkeltall / Stats -->
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-num">-92.0 %</div>
-        <div class="stat-label">API Token Reduksjon i Skyen</div>
+        <div class="stat-num">76</div>
+        <div class="stat-label">Tester bestått, 2026-12-01</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num purple">88.25 %</div>
-        <div class="stat-label">Total Kostnadsbesparelse</div>
+        <div class="stat-num purple">2</div>
+        <div class="stat-label">Hoppet over i samme kjøring</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num">100 %</div>
-        <div class="stat-label">Sjef-verifisering (Gemini 4 Argon)</div>
+        <div class="stat-num">0</div>
+        <div class="stat-label">Feilet. Ikke 35/35.</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num purple">35 / 35</div>
-        <div class="stat-label">Enhetstester Grønne (pytest)</div>
+        <div class="stat-num purple">simulert</div>
+        <div class="stat-label">92 % er formel, ikke måling</div>
       </div>
     </div>
 
@@ -670,8 +670,9 @@
           <div>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
               <span class="pulse-dot"></span>
-              <span class="nav-badge" id="board-health-badge" style="background: rgba(52, 211, 153, 0.15); color: var(--accent-green); border-color: rgba(52, 211, 153, 0.3);">🟢 TAVLE STATUS: FRISK</span>
-              <span class="tag" id="last-updated-text" style="font-family: var(--font-mono);">Sist synkronisert: 2026-11-02 17:18</span>
+              <span class="nav-badge" id="board-health-badge" style="background: rgba(52, 211, 153, 0.15); color: var(--accent-green); border-color: rgba(52, 211, 153, 0.3);">TAVLE STATUS: UKJENT</span>
+              <span class="tag" id="board-warning-text" style="font-family: var(--font-mono); display: none;"></span>
+              <span class="tag" id="last-updated-text" style="font-family: var(--font-mono);">Sist synkronisert: ikke lastet</span>
             </div>
             <h2 class="section-title" style="margin-bottom: 4px;">⚡ Hermes Live Swarm Cockpit</h2>
             <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">
@@ -720,7 +721,8 @@
               <h3 style="font-size: 1.15rem; font-weight: 800; color: #fff; margin: 0;">🎯 Hermes Interaktiv Task Dispatcher</h3>
               <p style="color: var(--text-muted); font-size: 0.85rem; margin: 2px 0 0;">Opprett PROTOCOL-kompatible oppgavemeldinger og CLI-kommandoer for agy-swarm.</p>
             </div>
-            <span class="tag primary">Klar til dispatch</span>
+            <span class="tag primary" id="dispatch-ready">Klar til dispatch</span>
+            <button class="btn btn-primary" type="button" onclick="sendDispatch()" style="padding: 8px 14px; font-size: 0.85rem;">Send til tavla</button>
           </div>
 
           <div class="form-row">
@@ -732,8 +734,7 @@
                 <option value="GrokBuild">GrokBuild (Bygge & Kalkyle)</option>
                 <option value="Codex">Codex (Research & Idéer)</option>
                 <option value="Cursor">Cursor (Fullstack / Frontend)</option>
-                <option value="Perplexity">Perplexity (Deep Research)</option>
-                <option value="Perrin">Perrin (System & Vedlikehold)</option>
+                <option value="Perrin">Perrin (System og vedlikehold)</option>
               </select>
             </div>
             <div class="form-group">
@@ -773,6 +774,7 @@
             </div>
             <div class="terminal-code" id="dispatch-cli-code">agy-swarm agentboard dispatch --to AGY --subject "Implementer ny integrasjon" --body "Utføre oppgaven i henhold til instruks."</div>
           </div>
+          <p id="dispatch-status" style="color: var(--text-muted); font-size: 0.85rem; margin: 12px 0 0;">Send skriver en fil i inbox. Den offentlige siden kan ikke gjøre det selv.</p>
         </div>
       </div>
     </section>
@@ -907,9 +909,11 @@
 
     <!-- Benchmark & Sammenligning -->
     <section id="benchmark" style="padding-top: 24px;">
-      <h2 class="section-title">Benchmark: Ren Sky vs. Hybrid Local Chief</h2>
+      <h2 class="section-title">Simulert formel, ikke en måling</h2>
       <p class="section-desc">
-        Resultater fra den automatiserte evalueringssuiten <code>test_profiles_benchmark.py</code>.
+        Tallene kommer fra <code>ComparativeBenchmarkEngine</code>. Den bruker anslåtte tokentall og setter suksess til sann.
+        Ingen live sverm, ingen API-regning og ingen GPU-måling. Kjørt på nytt 2026-12-01: 14 450 skytokens, 1 156 sjefstokens, $0.1003 mot $0.0118.
+        pytest samme dag: 76 passed, 2 skipped, 0 failed.
       </p>
 
       <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px; padding: 28px; overflow-x: auto;">
@@ -925,27 +929,27 @@
           <tbody>
             <tr>
               <td><strong>API Tokens Brukt</strong></td>
-              <td>12 500 tokens</td>
-              <td>1 000 tokens (kun sjefens verifisering)</td>
-              <td><span style="color: var(--accent-green); font-weight: 700;">-92.0 % reduksjon</span></td>
+              <td>14 450 tokens (anslått)</td>
+              <td>1 156 skytokens + 13 294 lokale (formel)</td>
+              <td><span style="color: var(--accent-amber); font-weight: 700;">92.0 % i formelen, ikke målt</span></td>
             </tr>
             <tr>
               <td><strong>API Kostnad (4 oppgaver)</strong></td>
               <td>$0.1003</td>
               <td>$0.0118</td>
-              <td><span style="color: var(--accent-green); font-weight: 700;">88.25 % besparelse</span></td>
+              <td><span style="color: var(--accent-amber); font-weight: 700;">88.25 % i samme formel</span></td>
             </tr>
             <tr>
               <td><strong>Verifiseringsrate</strong></td>
-              <td>100 %</td>
-              <td>100 % (verifisert av Gemini 4 Argon)</td>
-              <td><span style="color: var(--accent-cyan); font-weight: 700;">Uendret høy kvalitet</span></td>
+              <td>hardkodet sann</td>
+              <td>hardkodet sann</td>
+              <td><span style="color: var(--accent-amber); font-weight: 700;">ikke en observert rate</span></td>
             </tr>
             <tr>
               <td><strong>GPU-minnebruk</strong></td>
-              <td>0 GB</td>
-              <td>10.6 GB (passer perfekt i 16 GB VRAM)</td>
-              <td><span style="color: var(--accent-blue); font-weight: 700;">Null OOM-risiko</span></td>
+              <td>ikke målt</td>
+              <td>ikke målt i denne testen</td>
+              <td><span style="color: var(--accent-amber); font-weight: 700;">VRAM-tall er estimat</span></td>
             </tr>
           </tbody>
         </table>
@@ -1097,10 +1101,21 @@ agy-swarm hardware --edition 16
       }
       if (data.board_health) {
         const badge = document.getElementById('board-health-badge');
+        const warnEl = document.getElementById('board-warning-text');
+        const warns = data.board_health.warnings || [];
+        const isOk = data.board_health.status === 'FRISK' && warns.length === 0;
         if (badge) {
-          const isOk = data.board_health.status === 'FRISK';
-          badge.textContent = isOk ? '🟢 TAVLE STATUS: FRISK' : '🟡 TAVLE STATUS: ' + data.board_health.status;
+          badge.textContent = isOk ? 'TAVLE STATUS: FRISK' : 'TAVLE STATUS: ' + (warns.length ? 'FRISK MED ADVARSEL' : data.board_health.status);
           badge.style.color = isOk ? 'var(--accent-green)' : 'var(--accent-amber)';
+        }
+        if (warnEl) {
+          if (warns.length) {
+            warnEl.style.display = '';
+            warnEl.textContent = 'Advarsel: ' + warns.join('; ');
+          } else {
+            warnEl.style.display = 'none';
+            warnEl.textContent = '';
+          }
         }
       }
       if (data.coordinator) {
@@ -1113,11 +1128,13 @@ agy-swarm hardware --edition 16
           container.innerHTML = data.agents.map(a => {
             const st = (a.status || 'ledig').toLowerCase();
             const badgeClass = (st === 'online' || st === 'aktiv') ? 'online' : (st === 'working' ? 'working' : (st === 'pause' ? 'pause' : 'ledig'));
+            const blocked = String(a.blokkert_av || '').trim().toLowerCase();
+            const isBlocked = blocked && !['ingen', 'ingenting', 'none', 'null', 'n/a', '-', 'nei'].includes(blocked);
             return `
               <div class="agent-status-card">
                 <div>
                   <div class="agent-header">
-                    <div class="agent-title">🤖 ${a.agent}</div>
+                    <div class="agent-title">${a.agent}</div>
                     <span class="status-badge ${badgeClass}">${a.status || 'ukjent'}</span>
                   </div>
                   <div class="agent-desc">
@@ -1126,9 +1143,9 @@ agy-swarm hardware --edition 16
                   </div>
                 </div>
                 <div class="agent-meta">
-                  <div>📁 <strong>Filer:</strong> ${a.rorer_filer || 'ingen'}</div>
-                  <div>🕒 <strong>Oppdatert:</strong> ${a.sist_oppdatert || 'ukjent'}</div>
-                  ${a.blokkert_av && a.blokkert_av !== 'ingen' && a.blokkert_av !== 'ingenting' ? `<div style="color: var(--accent-amber);">⚠️ <strong>Blokkert:</strong> ${a.blokkert_av}</div>` : ''}
+                  <div><strong>Filer:</strong> ${a.rorer_filer || 'ingen'}</div>
+                  <div><strong>Oppdatert:</strong> ${a.sist_oppdatert || 'ukjent'}</div>
+                  ${isBlocked ? `<div style="color: var(--accent-amber);"><strong>Blokkert:</strong> ${a.blokkert_av}</div>` : ''}
                 </div>
               </div>
             `;
@@ -1137,19 +1154,35 @@ agy-swarm hardware --edition 16
       }
     }
 
+    function shQuote(value) {
+      return "'" + String(value).replace(/'/g, "'\\''") + "'";
+    }
+
+    function oneLine(value) {
+      return String(value).replace(/\s+/g, ' ').trim();
+    }
+
     function updateDispatchPreview() {
       const toEl = document.getElementById('disp-to');
       if (!toEl) return;
       const to = toEl.value;
-      const subj = document.getElementById('disp-subject').value.trim() || 'Oppgave';
-      const body = document.getElementById('disp-body').value.trim() || 'Utfør oppgaven.';
+      const subj = oneLine(document.getElementById('disp-subject').value) || 'Oppgave';
+      const body = oneLine(document.getElementById('disp-body').value) || 'Utfør oppgaven.';
       const prio = document.getElementById('disp-priority').value;
-      const fp = document.getElementById('disp-footprint').value.trim();
-      const acc = document.getElementById('disp-acceptance').value.trim();
+      const fp = oneLine(document.getElementById('disp-footprint').value);
+      const acc = oneLine(document.getElementById('disp-acceptance').value);
 
-      const cmd = `agy-swarm agentboard dispatch --to ${to} --subject "${subj}" --body "${body}" --priority ${prio} ${fp ? `--footprint "${fp}"` : ''} ${acc ? `--acceptance "${acc}"` : ''}`;
+      const parts = [
+        'agy-swarm agentboard dispatch',
+        '--to', to,
+        '--subject', shQuote(subj),
+        '--body', shQuote(body),
+        '--priority', prio,
+      ];
+      if (fp) parts.push('--footprint', shQuote(fp));
+      if (acc) parts.push('--acceptance', shQuote(acc));
       const codeEl = document.getElementById('dispatch-cli-code');
-      if (codeEl) codeEl.textContent = cmd;
+      if (codeEl) codeEl.textContent = parts.join(' ');
     }
 
     function copyDispatchCLI() {
@@ -1161,6 +1194,47 @@ agy-swarm hardware --edition 16
           setTimeout(() => { btn.textContent = 'Kopier CLI-kommando'; }, 2000);
         }
       });
+    }
+
+    async function sendDispatch() {
+      const status = document.getElementById('dispatch-status');
+      const payload = {
+        to: document.getElementById('disp-to').value,
+        subject: document.getElementById('disp-subject').value,
+        body: document.getElementById('disp-body').value,
+        priority: document.getElementById('disp-priority').value,
+        footprint: document.getElementById('disp-footprint').value,
+        acceptance: document.getElementById('disp-acceptance').value,
+        commit: false
+      };
+      const targets = [];
+      if (location.protocol === 'http:' && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+        targets.push(location.origin + '/api/agentboard/dispatch');
+      }
+      if (!targets.includes('http://127.0.0.1:4050/api/agentboard/dispatch')) {
+        targets.push('http://127.0.0.1:4050/api/agentboard/dispatch');
+      }
+      if (status) status.textContent = 'Sender...';
+      let lastError = 'lokal tjener svarte ikke';
+      for (const url of targets) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            lastError = data.error || ('HTTP ' + res.status);
+            continue;
+          }
+          if (status) status.textContent = 'Skrevet: ' + data.path + (data.committed ? ' (committet)' : ' (ikke committet)');
+          return;
+        } catch (err) {
+          lastError = err && err.message ? err.message : String(err);
+        }
+      }
+      if (status) status.textContent = 'Ikke sendt. Start lokal tjener med agy-swarm dashboard --no-browser. ' + lastError;
     }
 
     // Init Cockpit

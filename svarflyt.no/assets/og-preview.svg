@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="og-title og-desc">
+  <title id="og-title">Svarflyt – Simulert Produkt-Showroom</title>
+  <desc id="og-desc">Simulert interaktiv prototype basert på offentlig informasjon fra svarflyt.no. Behovet først, verktøyene etterpå.</desc>
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#101311"/>
+      <stop offset="55%" stop-color="#141a16"/>
+      <stop offset="100%" stop-color="#101311"/>
+    </linearGradient>
+    <radialGradient id="mint-glow" cx="78%" cy="26%" r="52%">
+      <stop offset="0%" stop-color="#b9e8ce" stop-opacity="0.16"/>
+      <stop offset="65%" stop-color="#6fd4a0" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#101311" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="fine-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg-grad)"/>
+  <rect width="1200" height="630" fill="url(#fine-grid)"/>
+  <rect width="1200" height="630" fill="url(#mint-glow)"/>
+  <rect x="28" y="28" width="1144" height="574" rx="20" fill="none" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1.5"/>
+
+  <!-- Top bar -->
+  <g transform="translate(76, 74)">
+    <circle cx="8" cy="12" r="5" fill="#b9e8ce"/>
+    <text x="24" y="18" fill="#f0f2ed" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" letter-spacing="1.5">SVARFLYT.</text>
+    <rect x="184" y="-4" width="276" height="32" rx="16" fill="#1e2521" stroke="#b9e8ce" stroke-opacity="0.35"/>
+    <text x="202" y="16" fill="#b9e8ce" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="600" letter-spacing="1.4">SIMULERT PRODUKT-SHOWROOM</text>
+  </g>
+
+  <!-- Prototype disclaimer pill -->
+  <g transform="translate(730, 70)">
+    <rect x="0" y="0" width="394" height="34" rx="17" fill="#2a2415" stroke="#f3c969" stroke-opacity="0.5"/>
+    <circle cx="18" cy="17" r="4.5" fill="#f3c969"/>
+    <text x="32" y="22" fill="#f3c969" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600">Simulert prototype – ikke ekte integrasjon</text>
+  </g>
+
+  <!-- Main copy -->
+  <g transform="translate(76, 178)">
+    <text x="0" y="0" fill="#b9e8ce" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" letter-spacing="2.4">BEHOVET FØRST. VERKTØYENE ETTERPÅ.</text>
+    <text x="0" y="68" fill="#f0f2ed" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="58" font-weight="600" letter-spacing="-1.8">Få AI på jobb.</text>
+    <text x="0" y="134" fill="#a0aaa3" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="58" font-weight="500" letter-spacing="-1.8">Uten å ansette.</text>
+    <text x="0" y="192" fill="#d0d8d2" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="21" font-weight="400">Prøv 7 interaktive eksempel-flyter med menneske-i-løkken-kontroll:</text>
+    <text x="0" y="224" fill="#a0aaa3" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="400">Telefon · Kundesvar · Kalender · CRM · E-post · Regler · MCP/API</text>
+  </g>
+
+  <!-- Right visual console preview -->
+  <g transform="translate(696, 158)">
+    <rect x="0" y="0" width="428" height="320" rx="14" fill="#171c19" stroke="#ffffff" stroke-opacity="0.12"/>
+    <rect x="0" y="0" width="428" height="40" rx="14" fill="#1e2521"/>
+    <circle cx="20" cy="20" r="4.5" fill="#f28b82" fill-opacity="0.8"/>
+    <circle cx="36" cy="20" r="4.5" fill="#f3c969" fill-opacity="0.8"/>
+    <circle cx="52" cy="20" r="4.5" fill="#6fd4a0" fill-opacity="0.8"/>
+    <text x="76" y="24" fill="#a0aaa3" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">menneske-i-løkken · lokal minnemodus</text>
+
+    <rect x="22" y="60" width="384" height="66" rx="9" fill="#101311" stroke="#b9e8ce" stroke-opacity="0.24"/>
+    <text x="38" y="84" fill="#b9e8ce" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" letter-spacing="1.1">1. HENVENDELSE MOTTATT (SIMULERT)</text>
+    <text x="38" y="108" fill="#f0f2ed" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="500">Utkast klargjort fra bedriftens egne rutiner</text>
+
+    <rect x="22" y="140" width="384" height="66" rx="9" fill="#101311" stroke="#f3c969" stroke-opacity="0.35"/>
+    <text x="38" y="164" fill="#f3c969" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" letter-spacing="1.1">2. STOPP FOR SJEKK</text>
+    <text x="38" y="188" fill="#f0f2ed" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="500">Medarbeider godkjenner før utsending</text>
+
+    <rect x="22" y="220" width="384" height="76" rx="9" fill="#14251b" stroke="#6fd4a0" stroke-opacity="0.45"/>
+    <text x="38" y="245" fill="#b9e8ce" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" letter-spacing="1.1">3. AVTALT OPPFØLGING</text>
+    <text x="38" y="270" fill="#f0f2ed" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="600">0 sporing · 0 eksterne nettverkskall · 100 % lokalt</text>
+  </g>
+
+  <!-- Footer strip -->
+  <line x1="76" y1="522" x2="1124" y2="522" stroke="#ffffff" stroke-opacity="0.09"/>
+  <text x="76" y="560" fill="#a0aaa3" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16">Bygget rundt offentlig informasjon fra svarflyt.no · Offisiell kontakt: Jonathan@svarflyt.no</text>
+  <text x="900" y="560" fill="#b9e8ce" font-family="ui-monospace, SFMono-Regular, monospace" font-size="15">tussienorway.github.io/svarflyt.no/</text>
+</svg>

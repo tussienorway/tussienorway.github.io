@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 .DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ai_state_log.md
+tests/

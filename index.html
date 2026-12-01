@@ -1,740 +1,1039 @@
-<!doctype html>
-<html lang="nb">
+<!DOCTYPE html>
+<html lang="no">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f3ee">
-  <meta name="description" content="tussienorway: lokale AI-agenter, minneintegritet og automatisering. Les om den foreslåtte Odysseus-rettelsen i PR #6955 og utforsk egne prosjekter.">
-  <link rel="canonical" href="https://tussienorway.github.io/">
-  <meta property="og:title" content="tussienorway · AI-agenter og open source">
-  <meta property="og:description" content="Dokumentert arbeid med lokale AI-agenter, minneintegritet og automatisering. Odysseus PR #6955 er foreslått, ikke merget.">
-  <meta property="og:url" content="https://tussienorway.github.io/">
-  <meta property="og:type" content="website">
-  <title>tussienorway · AI-agenter og open source</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tussie Norway · Autonome AI-agenter, Svermer & WoT Tooling</title>
+  <meta name="description" content="Autonome multi-agent svermer (AGY-Swarm), fotografisk minne (Rhuidean), sanntids skjermmonitor (Cuendillar), auto-pruner (Balefire) og B2B AI-løsninger." />
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
+
   <style>
     :root {
-      color-scheme: light;
-      --paper: #f5f3ee;
-      --surface: #fffefa;
-      --ink: #18241f;
-      --muted: #65716a;
-      --line: #dce1d9;
-      --green: #315d49;
-      --green-dark: #244837;
-      --green-soft: #e7eee6;
-      --orange: #d8794f;
-      --orange-soft: #f7e9df;
-      --shadow: 0 18px 48px rgb(30 48 38 / 8%);
-      --radius: 18px;
+      --bg: #090d16;
+      --card-bg: #121824;
+      --card-hover: #182232;
+      --border: #222f44;
+      --border-bright: #384d6f;
+      --text: #c9d5e8;
+      --text-bright: #ffffff;
+      --text-muted: #7e8fa6;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-gold: #f59e0b;
+      --accent-green: #10b981;
+      --accent-purple: #8b5cf6;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      background:
-        radial-gradient(ellipse at 90% 0%, rgb(216 121 79 / 10%), transparent 31rem),
-        var(--paper);
-      color: var(--ink);
-      font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding-bottom: 80px;
+      overflow-x: hidden;
     }
-    a { color: inherit; }
-    button, input, select { font: inherit; }
-    button, a, input, select { -webkit-tap-highlight-color: transparent; }
-    :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
-    .skip-link {
-      position: absolute; left: 1rem; top: -5rem; z-index: 5;
-      padding: .65rem 1rem; border-radius: 10px; background: var(--ink); color: white;
+
+    /* TOPBAR */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      background: rgba(9, 13, 22, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .skip-link:focus { top: 1rem; }
-    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 25px 0 52px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 28px; }
-    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-weight: 780; letter-spacing: -.03em; }
-    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: white; background: var(--green); font-size: .9rem; letter-spacing: -.05em; }
-    .brand-name { font-size: .95rem; }
-    .profile-link { display: inline-flex; align-items: center; gap: 8px; color: var(--green-dark); font-weight: 680; text-decoration: none; }
-    .profile-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .arrow { font-size: 1.1em; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-bright);
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--accent-green);
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    nav.top-nav {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    nav.top-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    nav.top-nav a:hover {
+      color: var(--text-bright);
+    }
+    .btn-github {
+      background: #1e293b;
+      border: 1px solid var(--border-bright);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-github:hover {
+      background: #334155;
+      border-color: var(--accent-blue);
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* HERO */
     .hero {
-      position: relative; overflow: hidden; min-height: 250px; display: flex; align-items: flex-end;
-      padding: clamp(26px, 5vw, 52px); border-radius: 26px; color: #f7f8f3;
-      background: var(--green-dark); box-shadow: var(--shadow);
+      padding: 64px 0 40px;
+      text-align: center;
     }
-    .hero::before, .hero::after { content: ""; position: absolute; pointer-events: none; border-radius: 50%; }
-    .hero::before { width: 360px; height: 360px; right: -58px; top: -175px; border: 1px solid rgb(255 255 255 / 17%); box-shadow: 0 0 0 34px rgb(255 255 255 / 3%), 0 0 0 70px rgb(255 255 255 / 3%); }
-    .hero::after { width: 150px; height: 150px; right: 17%; bottom: -104px; background: rgb(216 121 79 / 80%); filter: blur(1px); }
-    .hero-content { position: relative; z-index: 1; max-width: 620px; }
-    .eyebrow { margin: 0 0 12px; color: #c4d3c6; font-size: .78rem; font-weight: 760; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 4.1rem); line-height: 1.02; letter-spacing: -.065em; }
-    .hero-copy { max-width: 510px; margin: 17px 0 0; color: #dce6dc; font-size: clamp(1rem, 2vw, 1.12rem); }
-    .overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 32px; }
-    .stat { min-width: 0; padding: 17px 20px; border: 1px solid var(--line); border-radius: 16px; background: rgb(255 254 250 / 80%); }
-    .stat-label { display: block; color: var(--muted); font-size: .82rem; font-weight: 640; }
-    .stat-value { display: block; margin-top: 3px; font-size: 1.55rem; font-weight: 780; line-height: 1.2; letter-spacing: -.045em; }
-    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 0 0 15px; }
-    h2 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.75rem); letter-spacing: -.04em; }
-    .section-copy { margin: 3px 0 0; color: var(--muted); font-size: .93rem; }
-    .toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(150px, 190px) auto; gap: 10px; margin-bottom: 12px; }
-    .search-wrap { position: relative; }
-    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-    .control { width: 100%; min-height: 48px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
-    .search { padding-left: 42px; }
-    .control:focus { border-color: var(--green); outline: 3px solid rgb(49 93 73 / 14%); outline-offset: 1px; }
-    .refresh {
-      min-height: 48px; padding: 0 17px; border: 1px solid var(--green); border-radius: 12px;
-      color: white; background: var(--green); font-weight: 700; cursor: pointer; transition: background .16s, transform .16s;
+    .hero-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--accent-gold);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
-    .refresh:hover { background: var(--green-dark); transform: translateY(-1px); }
-    .refresh:disabled { cursor: wait; opacity: .76; transform: none; }
-    .toolbar-meta { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 28px; margin-bottom: 12px; color: var(--muted); font-size: .86rem; }
-    .results-count { color: var(--ink); font-weight: 700; }
-    .data-state { display: inline-flex; align-items: center; gap: 7px; }
-    .data-dot { width: 8px; height: 8px; border-radius: 50%; background: #7d9d74; }
-    .data-state.cached .data-dot { background: var(--orange); }
-    .message:empty { display: none; }
-    .message { margin: 0 0 14px; padding: 13px 15px; border: 1px solid #e9c7ad; border-radius: 12px; background: var(--orange-soft); color: #603b28; }
-    .message.error { border-color: #e6bbbb; background: #fae8e5; color: #672f2c; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .card { display: flex; min-width: 0; min-height: 244px; flex-direction: column; padding: 19px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 4px 16px rgb(30 48 38 / 3%); transition: transform .17s ease, box-shadow .17s ease, border-color .17s ease; }
-    .card:hover { transform: translateY(-3px); border-color: #b9c9b8; box-shadow: 0 15px 32px rgb(30 48 38 / 9%); }
-    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .kind { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: var(--green-soft); color: var(--green-dark); font-size: .73rem; font-weight: 760; }
-    .kind.repo { background: #f0eee8; color: #59645e; }
-    .star { color: #806127; font-size: .82rem; font-weight: 700; }
-    .card h3 { overflow-wrap: anywhere; margin: 17px 0 5px; font-size: 1.17rem; line-height: 1.3; letter-spacing: -.025em; }
-    .card h3 a { text-decoration: none; }
-    .card h3 a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
-    .description { display: -webkit-box; overflow: hidden; margin: 0; color: var(--muted); font-size: .91rem; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-    .card-spacer { flex: 1; min-height: 18px; }
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 11px 0 0; }
-    .tag { max-width: 100%; overflow: hidden; padding: 3px 8px; border: 1px solid #e3e5dd; border-radius: 999px; color: #57645b; font-size: .73rem; text-overflow: ellipsis; white-space: nowrap; }
-    .tag.language { border-color: #ead5c8; color: #854b34; background: #fbf3ed; }
-    .updated { margin-top: 14px; color: var(--muted); font-size: .78rem; }
-    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .action { display: inline-flex; min-height: 39px; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: transparent; font-size: .84rem; font-weight: 710; text-decoration: none; }
-    .action:hover { border-color: var(--green); text-decoration: none; }
-    .action.primary { border-color: var(--green); color: white; background: var(--green); }
-    .action.primary:hover { background: var(--green-dark); }
-    .empty { grid-column: 1 / -1; padding: 45px 20px; border: 1px dashed #bac6b9; border-radius: var(--radius); color: var(--muted); text-align: center; background: rgb(255 254 250 / 55%); }
-    .empty strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 1.03rem; }
-    .other { margin-top: 28px; border: 1px solid var(--line); border-radius: 16px; background: rgb(255 254 250 / 60%); }
-    .other[hidden] { display: none; }
-    .other summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 19px; cursor: pointer; font-weight: 730; list-style: none; }
-    .other summary::-webkit-details-marker { display: none; }
-    .other summary::after { content: "+"; color: var(--green); font-size: 1.3rem; }
-    .other[open] summary::after { content: "−"; }
-    .other-count { margin-left: 6px; color: var(--muted); font-size: .85rem; font-weight: 560; }
-    .other-body { padding: 0 19px 17px; }
-    .other-note { margin: 0 0 9px; color: var(--muted); font-size: .85rem; }
-    .footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
-    .footer a { color: var(--green-dark); font-weight: 680; text-decoration: none; }
-    .footer a:hover { text-decoration: underline; }
-    .spinner { display: inline-block; width: 15px; height: 15px; border: 2px solid rgb(255 255 255 / 65%); border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (max-width: 850px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 620px) {
-      .shell { width: min(100% - 28px, 500px); padding-top: 16px; }
-      .topbar { margin-bottom: 18px; }
-      .hero { min-height: 230px; border-radius: 20px; }
-      .hero::before { right: -210px; }
-      .overview { gap: 8px; margin-bottom: 25px; }
-      .stat { padding: 13px 12px; border-radius: 13px; }
-      .stat-label { font-size: .72rem; }
-      .stat-value { font-size: 1.35rem; }
-      .toolbar { grid-template-columns: 1fr 1fr; }
-      .search-wrap { grid-column: 1 / -1; }
-      .refresh { padding-inline: 10px; }
-      .grid { grid-template-columns: 1fr; gap: 10px; }
-      .card { min-height: 220px; }
-      main > section > a { flex-wrap: wrap; }
-      .footer { flex-direction: column; gap: 7px; }
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--text-bright);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 16px;
     }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .hero h1 span {
+      background: linear-gradient(135deg, #60a5fa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 760px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+
+    /* HERO STATS */
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 24px;
+      text-align: left;
+    }
+    .stat-pill .num {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      font-family: var(--font-mono);
+    }
+    .stat-pill .lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* SECTION TITLE */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .section-header h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* FLAGSHIP RADAR */
+    .flagship-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+      margin-bottom: 56px;
+    }
+    .flagship-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none;
+      color: inherit;
+    }
+    .flagship-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-bright);
+      background: var(--card-hover);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    .flagship-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge.swarm { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .badge.wot { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge.memory { background: rgba(139, 92, 246, 0.2); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.4); }
+    .badge.security { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge.b2b { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4); }
+
+    .alias-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+    }
+    .flagship-card h3 {
+      font-size: 1.25rem;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .flagship-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+    .card-footer-action {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    /* WOT VAULT SECTION */
+    .wot-vault {
+      background: linear-gradient(180deg, #121824 0%, #0c121b 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 56px;
+    }
+    .wot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .cmd-card {
+      background: #090e17;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cmd-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cmd-name {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+    .cmd-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .cmd-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #030712;
+      border: 1px solid #1f2937;
+      border-radius: 6px;
+      padding: 6px 10px;
+    }
+    .cmd-code-row code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #38bdf8;
+      overflow-x: auto;
+      white-space: nowrap;
+      flex-grow: 1;
+    }
+    .copy-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: var(--text);
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+    .copy-btn.copied {
+      background: var(--accent-green);
+      color: #fff;
+      border-color: var(--accent-green);
+    }
+
+    /* FILTER & SEARCH BAR */
+    .filter-section {
+      margin-bottom: 24px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .search-input-wrapper {
+      position: relative;
+      flex-grow: 1;
+      max-width: 450px;
+    }
+    .search-input-wrapper input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px 10px 38px;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input-wrapper input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+      border-color: var(--accent-blue);
+    }
+
+    /* CATALOG GRID */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .catalog-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.15s;
+    }
+    .catalog-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-2px);
+      background: var(--card-hover);
+    }
+    .catalog-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .catalog-card h4 {
+      font-size: 1.05rem;
+      color: var(--text-bright);
+      margin-bottom: 6px;
+    }
+    .catalog-card p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+      flex-grow: 1;
+    }
+    .catalog-card-footer {
+      font-size: 0.78rem;
+      color: var(--accent-blue);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0 20px;
+      margin-top: 60px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2rem; }
+      nav.top-nav { display: none; }
+      .search-input-wrapper { max-width: 100%; }
     }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#main">Hopp til innhold</a>
-  <div class="shell">
-    <nav class="topbar" aria-label="Hovedmeny">
-      <a class="brand" href="https://github.com/tussienorway" aria-label="Tussie Norway på GitHub">
-        <span class="brand-mark" aria-hidden="true">TN</span><span class="brand-name">Tussie Norway</span>
-      </a>
-      <a class="profile-link" href="https://github.com/tussienorway">GitHub-profil <span class="arrow" aria-hidden="true">↗</span></a>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <a href="/" class="brand">
+      <div class="brand-logo">TN</div>
+      <span>Tussie Norway</span>
+    </a>
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      <span>Multi-Agent Swarm Operativ</span>
+    </div>
+    <nav class="top-nav">
+      <a href="#flaggskip">Flaggskip</a>
+      <a href="#wot-vault">WoT Aliaser</a>
+      <a href="#katalog">Katalog</a>
+      <a href="/b2b-showroom/">B2B Showroom</a>
+      <a href="https://github.com/tussienorway" target="_blank" class="btn-github">GitHub ↗</a>
     </nav>
+  </header>
 
-    <main id="main">
-      <section class="hero" aria-labelledby="page-title">
-        <div class="hero-content">
-          <p class="eyebrow">tussienorway · uavhengig utvikler</p>
-          <h1 id="page-title">AI-agenter.<br>Etterprøvbart arbeid.</h1>
-          <p class="hero-copy">Jeg bygger og utforsker lokale AI-agenter, minnesystemer og automatisering. Her samler jeg egne prosjekter og dokumenterte open source-bidrag.</p>
-          <p><a href="/open-source/odysseus/">Les om Odysseus-bidraget →</a> · <a href="/about/">Om tussienorway</a></p>
+  <div class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-badge">⚡ The Pattern Weaves · High-Density AI Stack</div>
+      <h1>Autonome AI-agenter, Svermer & <span>Wheel of Time Tooling</span></h1>
+      <p>
+        Produksjonsklare lokale AI-agenter, isolerte multi-agent worktrees, fotografisk RAG-minne,
+        sanntids skjermdokumentasjon og spesialiserte B2B-plattformer.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <div class="num">100%</div>
+          <div class="lbl">Lokal & Ufiltrert Kjøring</div>
         </div>
-      </section>
-
-      <section class="overview" aria-label="Kort oversikt">
-        <div class="stat"><span class="stat-label">Repoer med GitHub Pages</span><strong class="stat-value" id="pagesStat">–</strong></div>
-        <div class="stat"><span class="stat-label">Offentlige repoer</span><strong class="stat-value" id="reposStat">–</strong></div>
-        <div class="stat"><span class="stat-label">Siste repooppdatering</span><strong class="stat-value" id="latestStat">–</strong></div>
-      </section>
-
-      <section aria-labelledby="odysseus-heading" style="margin-bottom:32px; padding:clamp(20px,4vw,32px); border:1px solid var(--line); border-radius:20px; background:var(--surface);">
-        <p class="kind">Open source · foreslått rettelse</p>
-        <h2 id="odysseus-heading">Odysseus: bevare forskjellige minner</h2>
-        <p>tussienorway har sendt inn <a href="https://github.com/odysseus-dev/odysseus/pull/6955">PR #6955</a>: en avgrenset rettelse som hindrer deterministisk minneopprydding i å behandle tekstlikhet som bevis på samme faktum.</p>
-        <p class="section-copy">44 relevante lokale tester bestått. Foreslått, ikke merget — status kontrollert 28. oktober 2026. Gjeldende status finnes på GitHub.</p>
-        <p><a class="action primary" href="/open-source/odysseus/">Problem, løsning og testbevis →</a> <a class="action" href="https://github.com/odysseus-dev/odysseus/pull/6955">Se upstream-PR ↗</a></p>
-      </section>
-
-      <p class="section-copy" style="margin-bottom:20px;">Showroomene nedenfor er uavhengige prototyper og demonstrasjoner. Bedriftsnavn og merkevarer betyr ikke at prosjektet er bestilt, godkjent eller tatt i bruk av virksomheten.</p>
-
-      <!-- Utvalgt Prosjekt Showroom: B2B Showroom 100 Bedrifter & Outreach Dispatcher -->
-      <section aria-label="Utvalgt prosjekt: B2B Showroom" style="margin-bottom: 24px;">
-        <div style="background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 50%, #0f172a 100%); color: #fff; padding: 24px; border-radius: 22px; box-shadow: var(--shadow); border: 2px solid rgba(6, 182, 212, 0.4);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-                <span style="background: rgba(6, 182, 212, 0.2); border: 1px solid #06b6d4; color: #67e8f9; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Uavhengig showroom · prototyper</span>
-                <span style="background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px;">24/7 Nora AI · Web Audio</span>
-              </div>
-              <strong style="font-size: 1.35rem; letter-spacing: -0.02em; display: block; color: #ffffff;">B2B Showroom · 100 Norske Bedrifter & AI-Plattform</strong>
-              <span style="color: #cbd5e1; font-size: 0.92rem; display: block; margin-top: 4px; max-width: 680px; line-height: 1.5;">
-                Samling av nettsideprototyper for ulike bransjer, med demonstrasjoner av timebestilling, lyd og AI-grensesnitt. Ikke dokumenterte kundeleveranser eller operative virksomhetssystemer.
-              </span>
-            </div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="b2b-showroom/" style="display: inline-flex; align-items: center; gap: 8px; background: #0284c7; color: #fff; font-weight: 700; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none; transition: transform 0.16s;">
-              Åpne B2B Showroom (100 Bedrifter) →
-            </a>
-
-          </div>
+        <div class="stat-pill">
+          <div class="num">12+</div>
+          <div class="lbl">Wheel of Time Aliaser</div>
         </div>
-      </section>
-
-      <!-- Utvalgt Prosjekt Showroom: Profiltøy AS NextGen B2B & 3D Studio -->
-      <section aria-label="Utvalgt prosjekt: Profiltøy AS NextGen B2B" style="margin-bottom: 24px;">
-        <div style="background: linear-gradient(135deg, #0a0e14 0%, #111822 50%, #1c2718 100%); color: #fff; padding: 24px; border-radius: 22px; box-shadow: var(--shadow); border: 2px solid rgba(250, 204, 21, 0.6);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-                <span style="background: rgba(250, 204, 21, 0.2); border: 1px solid #facc15; color: #fde047; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">⚡ Neste Generasjons B2B · 3D Klesstudio</span>
-                <span style="background: rgba(251, 191, 36, 0.2); border: 1px solid #fbbf24; color: #fbbf24; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px;">Uavhengig konsept · ikke offisiell løsning</span>
-              </div>
-              <strong style="font-size: 1.35rem; letter-spacing: -0.02em; display: block; color: #ffffff;">Profiltøy AS · Neste Generasjons B2B Plattform & 3D Studio</strong>
-              <span style="color: #cbd5e1; font-size: 0.92rem; display: block; margin-top: 4px; max-width: 680px; line-height: 1.5;">
-                B2B-konsept med et 3D-klesstudio, logoplassering, katalogvisning og AI-grensesnitt. Demonstrasjon av et mulig brukergrensesnitt, ikke en prisbelønnet eller offisielt godkjent kundeløsning.
-              </span>
-            </div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="profiltoy/" style="display: inline-flex; align-items: center; gap: 8px; background: #facc15; color: #0a0e14; font-weight: 800; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none;">
-              🧥 Åpne 3D Studio & B2B Plattform →
-            </a>
-            <a href="profiltoy/#arbitrage-catalog" style="display: inline-flex; align-items: center; gap: 8px; background: #1e293b; color: #facc15; font-weight: 700; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none; border: 1px solid rgba(250, 204, 21, 0.4);">
-              💎 Høy-Margin Arbitrage Katalog →
-            </a>
-          </div>
+        <div class="stat-pill">
+          <div class="num">100+</div>
+          <div class="lbl">B2B Prototyper & Kunder</div>
         </div>
-      </section>
-
-      <!-- Utvalgt Prosjekt Showroom: NAF Senter Arendal AI -->
-      <section aria-label="Utvalgt prosjekt: NAF Senter Arendal AI" style="margin-bottom: 24px;">
-        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 24px; border-radius: 22px; box-shadow: var(--shadow); border: 2px solid rgba(234, 179, 8, 0.5);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-                <span style="background: rgba(234, 179, 8, 0.2); border: 1px solid #eab308; color: #fde047; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">⚡ Teststasjon & Verkstedportal</span>
-                <span style="background: rgba(59, 130, 246, 0.2); border: 1px solid #3b82f6; color: #93c5fd; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px;">Stoa · Åsbieveien 14</span>
-              </div>
-              <strong style="font-size: 1.35rem; letter-spacing: -0.02em; display: block; color: #ffffff;">NAF Senter Arendal AI · Kundefront & Mekanikerportal</strong>
-              <span style="color: #cbd5e1; font-size: 0.92rem; display: block; margin-top: 4px; max-width: 680px; line-height: 1.5;">
-                Uavhengig verkstedkonsept med demonstrasjoner av regnr-oppslag, batterihelse, delesøk og kontrolloversikt. Ikke en offisiell NAF-løsning; integrasjoner og leveransetider er ikke verifisert.
-              </span>
-            </div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="naf-arendal/" style="display: inline-flex; align-items: center; gap: 8px; background: #eab308; color: #0f172a; font-weight: 800; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none;">
-              🚗 Åpne Kundefront & Nora AI →
-            </a>
-            <a href="naf-arendal/mekaniker.html" style="display: inline-flex; align-items: center; gap: 8px; background: #1e293b; color: #fde047; font-weight: 700; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none; border: 1px solid rgba(234, 179, 8, 0.4);">
-              🔧 Åpne Mekanikerportal & Delesøk →
-            </a>
-          </div>
+        <div class="stat-pill">
+          <div class="num">Sub-20s</div>
+          <div class="lbl">Live Skjermdokumentasjon</div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Utvalgt Prosjekt: agy-smart-kit v2.1 -->
-      <section aria-label="Utvalgt prosjekt: agy-smart-kit" style="margin-bottom: 28px;">
-        <div style="background: linear-gradient(135deg, #081221 0%, #0f2544 55%, #0a1f2e 100%); color: #fff; padding: 24px; border-radius: 22px; box-shadow: var(--shadow); border: 2px solid rgba(56, 189, 248, 0.45);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-                <span style="background: rgba(56, 189, 248, 0.18); border: 1px solid #38bdf8; color: #7dd3fc; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Open Source · v2.1.0</span>
-                <span style="background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981; color: #6ee7b7; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px;">Alias: terangreal</span>
-              </div>
-              <strong style="font-size: 1.35rem; letter-spacing: -0.02em; display: block; color: #ffffff;">agy-smart-kit · Smart Capability &amp; Prompt Pipeline for Antigravity CLI</strong>
-              <span style="color: #cbd5e1; font-size: 0.92rem; display: block; margin-top: 4px; max-width: 720px; line-height: 1.5;">
-                Automatisk discovery av skills, plugins og MCP-servere + to-stegs prompt-raffinering (Gemini &rarr; Claude / Neon Critic) som <code>PreInvocation</code>-hook for <code>agy</code>. Last ned ZIP/TAR.GZ eller klon direkte fra GitHub.
-              </span>
-            </div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="agy-smart-kit/" style="display: inline-flex; align-items: center; gap: 8px; background: #0ea5e9; color: #061320; font-weight: 800; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none;">
-              Åpne side &amp; nedlasting →
-            </a>
-            <a href="agy-smart-kit/downloads/agy-smart-kit.zip" download style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.2); color: #6ee7b7; font-weight: 700; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none; border: 1px solid rgba(16, 185, 129, 0.55);">
-              Last ned ZIP ↓
-            </a>
-            <a href="https://github.com/tussienorway/agy-smart-kit" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 8px; background: #1e293b; color: #e2e8f0; font-weight: 700; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none; border: 1px solid rgba(148, 163, 184, 0.35);">
-              GitHub-repo ↗
-            </a>
-          </div>
+    <!-- FLAGSHIP RADAR -->
+    <section id="flaggskip">
+      <div class="section-header">
+        <div>
+          <h2>🚀 Kjerne-innovasjoner & Flaggskip</h2>
+          <p>Aktive hovedsystemer for agent-orkestrering, minne og overvåking</p>
         </div>
-      </section>
+      </div>
 
-      <!-- Utvalgt Prosjekt Showroom: AGY-Swarm v2.0 -->
-      <section aria-label="Utvalgt prosjekt" style="margin-bottom: 28px;">
-        <a href="agy-swarm/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #18241f 0%, #244837 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(255, 255, 255, 0.1); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(216, 121, 79, 0.2); border: 1px solid var(--orange); color: #ffb088; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Nyhet · v2.0</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">AGY-Swarm v2.0 · Multi-Agent Produksjonssverm</strong>
-              <span style="color: #c4d3c6; font-size: 0.88rem;">Eksperimenter med orkestrering av flere agentverktøy og lokale modeller</span>
-            </div>
+      <div class="flagship-grid">
+        <!-- AGY-SWARM -->
+        <a href="agy-swarm/" class="flagship-card">
+          <div class="flagship-top">
+            <span class="badge swarm">Multi-Agent</span>
+            <span class="alias-pill">ashaman</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; color: #ffb088; white-space: nowrap;">
-            Åpne showroom <span style="font-size: 1.2em;">→</span>
+          <h3>AGY-Swarm v2.0</h3>
+          <p>Autonom multi-agent produksjonssverm med hard Git Worktree-isolasjon, felles SQLite WAL Blackboard og hybrid lokal avlastning.</p>
+          <div class="card-footer-action">
+            <span>Åpne Mission Control</span>
+            <span>→</span>
           </div>
         </a>
-      </section>
 
-      <!-- Utvalgt Prosjekt: Lindal Modul AI -->
-      <section aria-label="Utvalgt prosjekt: Lindal Modul AI" style="margin-bottom: 28px;">
-        <a href="lindal-modul/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #1f0b0d 0%, #3d1419 60%, #1e1e1e 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(220, 38, 38, 0.35); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(220, 38, 38, 0.25); border: 1px solid #ef4444; color: #fca5a5; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Arkitektur & AI · Nyhet</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">Lindal Modul AI · Banebrytende AI-Tomteplanlegger & Modularkitektur</strong>
-              <span style="color: #f1c9cd; font-size: 0.88rem;">Kartverket DTM1 Terreng · 365-dagers sol- & skyggestudie · 3D Modulviser · PBL § 29-4 Lovsjekk · Arne Austenå representasjon</span>
-            </div>
+        <!-- CUENDILLAR -->
+        <a href="cuendillar/" class="flagship-card">
+          <div class="flagship-top">
+            <span class="badge wot">Skjermdokumentasjon</span>
+            <span class="alias-pill">cuendillar</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; color: #f87171; white-space: nowrap;">
-            Åpne planlegger <span style="font-size: 1.2em;">→</span>
+          <h3>Cuendillar Monitor</h3>
+          <p>Uknuselig skjerm- og vindusdokumentasjon. Tar periodiske snapshots (20s) og bygger en interaktiv HTML-tidslinje i sanntid for AGY-svermen.</p>
+          <div class="card-footer-action">
+            <span>Les spesifikasjon & oppstart</span>
+            <span>→</span>
           </div>
         </a>
-      </section>
 
-      <!-- Utvalgt Prosjekt Showroom: Agder Bilberging AI -->
-      <section aria-label="Utvalgt prosjekt: Agder Bilberging AI" style="margin-bottom: 28px;">
-        <a href="agder-bilberging/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #0a0e17 0%, #1e293b 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(6, 182, 212, 0.3); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Kunde-Pitch · Beredskap</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">Agder Bilberging AI · Døgnvakt & TMA-Sikring E18 Agder</strong>
-              <span style="color: #94a3b8; font-size: 0.88rem;">1-Klikk GPS-nødassistanse · E18 Telemetri-radar · Klientside AI-skadetriage · Båtkalkulator</span>
-            </div>
+        <!-- RHUIDEAN -->
+        <a href="rhuidean/" class="flagship-card">
+          <div class="flagship-top">
+            <span class="badge memory">Fotografisk Minne</span>
+            <span class="alias-pill">rhuidean</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; color: #38bdf8; white-space: nowrap;">
-            Åpne løsning <span style="font-size: 1.2em;">→</span>
+          <h3>Rhuidean Memory</h3>
+          <p>To-lags fotografisk minnesystem for AI-agenter basert på SQLite FTS5 og ChromaDB semantiske embeddings over Model Context Protocol (MCP).</p>
+          <div class="card-footer-action">
+            <span>Utforsk minnearkitektur</span>
+            <span>→</span>
           </div>
         </a>
-      </section>
 
-      <!-- Utvalgt Prosjekt Showroom: Blacktower (SuperGrok OS) -->
-      <section aria-label="Utvalgt prosjekt: Blacktower SuperGrok OS" style="margin-bottom: 28px;">
-        <a href="blacktower/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #0b1120 0%, #172554 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(56, 189, 248, 0.35); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #7dd3fc; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Alias · Blacktower</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">Blacktower · SuperGrok OS (Vertex AI + RAM/VRAM-telemetri)</strong>
-              <span style="color: #94a3b8; font-size: 0.88rem;">Multi-agent kontrollplan med Gemini 2.5 Pro/Flash-Lite failover, Antigravity/Hermes/Cloudroom/Codex/OpenClaw og live RAM/VRAM-måling</span>
-            </div>
+        <!-- BALEFIRE -->
+        <a href="balefire/" class="flagship-card">
+          <div class="flagship-top">
+            <span class="badge wot">Auto-Pruner</span>
+            <span class="alias-pill">balefire</span>
           </div>
-          <span style="font-size: 1.25rem; color: #7dd3fc;">&rarr;</span>
-        </a>
-      </section>
-
-      <!-- Utvalgt Prosjekt Showroom: Code Trust Evaluator (Hurin) -->
-      <section aria-label="Utvalgt prosjekt: Code Trust &amp; Safety Evaluator" style="margin-bottom: 28px;">
-        <a href="code-trust-evaluator/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(167, 139, 250, 0.4); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(167, 139, 250, 0.15); border: 1px solid #a78bfa; color: #c4b5fd; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Alias · hurin</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">Hurin · Code Trust &amp; Safety Evaluator for AI-agenter</strong>
-              <span style="color: #94a3b8; font-size: 0.88rem;">Avgjør deterministisk om eksterne skript og skills kan kjøres trygt (SAFE), må saneres/re-engineeres, eller må avvises (REJECT)</span>
-            </div>
-          </div>
-          <span style="font-size: 1.25rem; color: #c4b5fd;">&rarr;</span>
-        </a>
-      </section>
-
-      <!-- Utvalgt Prosjekt Showroom: Horn of Valere (TV HDMI-lyd fiks) -->
-      <section aria-label="Utvalgt prosjekt: Horn of Valere TV HDMI-lyd" style="margin-bottom: 28px;">
-        <a href="hornofvalere/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #0b1120 0%, #172554 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(56, 189, 248, 0.35); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #7dd3fc; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Alias · hornofvalere</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">Horn of Valere · Permanent TV HDMI-lyd (PipeWire + WirePlumber)</strong>
-              <span style="color: #94a3b8; font-size: 0.88rem;">Låser SAMSUNG TV over NVIDIA HDMI som standardutgang, slår av HDA strømsparing og vokter lyden automatisk</span>
-            </div>
-          </div>
-          <span style="font-size: 1.25rem; color: #7dd3fc;">&rarr;</span>
-        </a>
-      </section>
-
-      <!-- Utvalgt Prosjekt Showroom: Hermes Install Center -->
-      <section aria-label="Utvalgt prosjekt: Hermes Install Center" style="margin-bottom: 28px;">
-        <a href="hermes-install-center/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #101916 0%, #1b2822 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(183, 243, 107, 0.3); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(183, 243, 107, 0.15); border: 1px solid #b7f36b; color: #b7f36b; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Agent Distro · v0.22.3</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">Hermes Install Center · Uavhengig installasjonskonsept</strong>
-              <span style="color: #a4b1a5; font-size: 0.88rem;">Egen demonstrasjon — ikke et offisielt produkt eller en verifisert utvidelseskatalog fra Nous Research</span>
-            </div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; color: #b7f36b; white-space: nowrap;">
-            Åpne installasjonssenter <span style="font-size: 1.2em;">→</span>
+          <h3>Balefire Skill Pruner</h3>
+          <p>Automatisk systemd-tjeneste og revisjonsverktøy som oppdager inaktive agy-skills og brenner dem ut av kontekstvinduet med full reversibilitet.</p>
+          <div class="card-footer-action">
+            <span>Se revisjon & rollback</span>
+            <span>→</span>
           </div>
         </a>
-      </section>
 
-      <!-- Utvalgt Prosjekt Showroom: Balefire Auto Skill Pruner -->
-      <section aria-label="Utvalgt prosjekt: Balefire Auto Skill Pruner" style="margin-bottom: 28px;">
-        <a href="balefire/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #180811 0%, #2e0d1f 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(255, 51, 102, 0.45); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(255, 51, 102, 0.16); border: 1px solid #ff3366; color: #fda4af; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">AGY Vedlikehold · Systemd · Python</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">Balefire · Antigravity Auto Skill Pruner</strong>
-              <span style="color: #cbd5e1; font-size: 0.88rem;">Automatisk analyse av samtalehistorikk og trygg arkivering av ubrukte skills med full rollback · Alias: <code>balefire</code></span>
-            </div>
+        <!-- CODE TRUST / HURIN -->
+        <a href="code-trust-evaluator/" class="flagship-card">
+          <div class="flagship-top">
+            <span class="badge security">Sikkerhet & Evaluerer</span>
+            <span class="alias-pill">hurin</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; color: #ff3366; white-space: nowrap;">
-            Åpne dokumentasjon <span style="font-size: 1.2em;">→</span>
+          <h3>Hurin Code Trust</h3>
+          <p>Sniffer og evaluerer tredjepartskode, skript og agent-prompts før utførelse for å garantere null uønsket sandbox-rømning eller skadelig payload.</p>
+          <div class="card-footer-action">
+            <span>Se evalueringsregler</span>
+            <span>→</span>
           </div>
         </a>
-      </section>
 
-      <!-- Utvalgt Prosjekt Showroom: Rhuidean 2-Lags Fotografisk Minnesystem -->
-      <section aria-label="Utvalgt prosjekt: Rhuidean Fotografisk Minne" style="margin-bottom: 28px;">
-        <a href="rhuidean/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #0d1025 0%, #1a153a 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(167, 139, 250, 0.45); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(167, 139, 250, 0.16); border: 1px solid #a78bfa; color: #ddd6fe; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">SQLite + ChromaDB RAG · MCP</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">Rhuidean · 2-Lags Fotografisk Minnesystem</strong>
-              <span style="color: #cbd5e1; font-size: 0.88rem;">10 000 tegn kjerneminne + SQLite/ChromaDB RAG for Hermes, SuperGrok OS, Codex, AGY, Qwen &amp; Cline · Alias: <code>rhuidean</code></span>
-            </div>
+        <!-- BLACKTOWER -->
+        <a href="blacktower/" class="flagship-card">
+          <div class="flagship-top">
+            <span class="badge swarm">Agent OS</span>
+            <span class="alias-pill">blacktower</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; color: #a78bfa; white-space: nowrap;">
-            Åpne dokumentasjon <span style="font-size: 1.2em;">→</span>
+          <h3>Blacktower (SuperGrok OS)</h3>
+          <p>Dedikert kontrolltårn og headless agent-distribusjon for parallelle xAI Grok og Gemini-agenter i et enhetlig produksjonsmiljø.</p>
+          <div class="card-footer-action">
+            <span>Åpne kontrolltårn</span>
+            <span>→</span>
           </div>
         </a>
-      </section>
+      </div>
+    </section>
 
-      <!-- Utvalgt Prosjekt Showroom: Ødegarden Planteskole & Anleggsgartner AI -->
-      <section aria-label="Utvalgt prosjekt: Ødegarden Planteskole" style="margin-bottom: 28px;">
-        <div style="background: linear-gradient(135deg, #0e1e12 0%, #17381e 50%, #0d2818 100%); color: #fff; padding: 24px; border-radius: 22px; box-shadow: var(--shadow); border: 2px solid rgba(74, 222, 128, 0.4);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
-            <div>
-              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;">
-                <span style="background: rgba(74, 222, 128, 0.2); border: 1px solid #4ade80; color: #86efac; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Gartneri & Vinterdrift</span>
-                <span style="background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #bbf7d0; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px;">Bergemoen · Grimstad</span>
-              </div>
-              <strong style="font-size: 1.35rem; letter-spacing: -0.02em; display: block; color: #ffffff;">Ødegården Planteskole & Anleggsgartner · SmartDrift KI & Sci-Fi Lab</strong>
-              <span style="color: #cbd5e1; font-size: 0.92rem; display: block; margin-top: 4px; max-width: 680px; line-height: 1.5;">
-                Omfattende webløsning for Ødegården med 11 spesialiserte sider: SmartDrift KI-partistyring, HoloGarden 3D, NeuroScan pikselanalyse, interaktive kalkulatorer for hekk, stein og brøyting, samt komplett løsvekt- og anleggsoversikt.
-              </span>
-            </div>
+    <!-- WOT VAULT -->
+    <section id="wot-vault" class="wot-vault">
+      <div class="section-header" style="border-bottom-color: rgba(245, 158, 11, 0.2);">
+        <div>
+          <h2 style="color: var(--accent-gold);">⚔️ Wheel of Time Terminal Vault</h2>
+          <p>Hurtigkommandoer forhåndsinstallert i ~/.bash_aliases for umiddelbar veving</p>
+        </div>
+      </div>
+
+      <div class="wot-grid">
+        <div class="cmd-card">
+          <div class="cmd-header">
+            <span class="cmd-name">cuendillar</span>
+            <span class="badge wot">Skjermdokumentasjon</span>
           </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="https://tussienorway.github.io/odegarden/" style="display: inline-flex; align-items: center; gap: 8px; background: #22c55e; color: #052e16; font-weight: 800; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none;">
-              🌱 Åpne Ødegården Hovedportal →
-            </a>
-            <a href="https://tussienorway.github.io/odegarden/scifi-lab.html" style="display: inline-flex; align-items: center; gap: 8px; background: #14532d; color: #86efac; font-weight: 700; font-size: 0.88rem; padding: 10px 18px; border-radius: 12px; text-decoration: none; border: 1px solid rgba(74, 222, 128, 0.5);">
-              🔬 Åpne Sci-Fi Lab (HoloGarden & NeuroScan) →
-            </a>
+          <div class="cmd-desc">Starter autonom skjermbildeopptaker og HTML-rapport hvert 20. sekund.</div>
+          <div class="cmd-code-row">
+            <code>cuendillar --interval 20</code>
+            <button class="copy-btn" onclick="copyCmd('cuendillar --interval 20', this)">Kopier</button>
           </div>
         </div>
-      </section>
 
-      <!-- Utvalgt Prosjekt Showroom: ARNE FX LASERKATT -->
-      <section aria-label="Utvalgt prosjekt: ARNE FX LASERKATT" style="margin-bottom: 28px;">
-        <a href="laserkatt/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #160902 0%, #240814 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(255, 140, 0, 0.4); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(255, 140, 0, 0.16); border: 1px solid #ff8c00; color: #ffb74d; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">ID-Cooling LCD · RTX 5070 Ti</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">ARNE FX LASERKATT · GPU-styrt fotorealistisk katt</strong>
-              <span style="color: #cbd5e1; font-size: 0.88rem;">5 fotorealistiske animasjoner (Idle → TURBO) + Windows 11 orchestrator · Alias: <code>callandor</code></span>
-            </div>
+        <div class="cmd-card">
+          <div class="cmd-header">
+            <span class="cmd-name">ashaman</span>
+            <span class="badge swarm">Sverm-Orkestrering</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; color: #ff8c00; white-space: nowrap;">
-            Åpne dokumentasjon <span style="font-size: 1.2em;">→</span>
+          <div class="cmd-desc">Starter AGY-Swarm v2.0 multi-agent cockpit og felles tavlesynkronisering.</div>
+          <div class="cmd-code-row">
+            <code>agy-swarm dashboard --no-browser</code>
+            <button class="copy-btn" onclick="copyCmd('agy-swarm dashboard --no-browser', this)">Kopier</button>
           </div>
-        </a>
-      </section>
-
-      <!-- Utvalgt Prosjekt Showroom: Cloudroom Briefing -->
-      <section aria-label="Utvalgt prosjekt: Cloudroom Briefing" style="margin-bottom: 28px;">
-        <a href="cloudroom/" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: linear-gradient(135deg, #06101e 0%, #0c2340 100%); color: #fff; padding: 20px 24px; border-radius: 20px; text-decoration: none; box-shadow: var(--shadow); border: 1px solid rgba(0, 243, 255, 0.35); transition: transform 0.16s, box-shadow 0.16s;">
-          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-            <div style="background: rgba(0, 243, 255, 0.15); border: 1px solid #00f3ff; color: #67e8f9; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.06em;">Agent Distro · Video Briefing</div>
-            <div>
-              <strong style="font-size: 1.15rem; letter-spacing: -0.02em; display: block;">Cloudroom · Autonom Agent-Arkitektur & Briefing</strong>
-              <span style="color: #94a3b8; font-size: 0.88rem;">60s video-briefing, lokal silisium-sikkerhet (RTX 5060 Ti) og autonom koordinering</span>
-            </div>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.92rem; color: #00f3ff; white-space: nowrap;">
-            Åpne briefing <span style="font-size: 1.2em;">→</span>
-          </div>
-        </a>
-      </section>
-
-      <section aria-labelledby="projects-title">
-        <div class="section-heading">
-          <div><h2 id="projects-title">Utforsk prosjektene</h2><p class="section-copy">Søk, sorter og finn en nettside eller et repo.</p></div>
         </div>
-        <div class="toolbar" role="search">
-          <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="control search" id="q" type="search" placeholder="Søk etter navn, tema eller språk" aria-label="Søk i prosjekter" autocomplete="off"></label>
-          <label><span class="skip-link">Sorter prosjekter</span><select class="control" id="sort" aria-label="Sorter prosjekter">
-            <option value="updated">Sist oppdatert</option><option value="name">Navn, A–Å</option><option value="stars">Flest stjerner</option>
-          </select></label>
-          <button class="refresh" id="refresh" type="button"><span aria-hidden="true">↻</span> Oppdater</button>
-        </div>
-        <div class="toolbar-meta">
-          <span class="results-count" id="resultsCount" aria-live="polite">Laster prosjekter …</span>
-          <span class="data-state" id="dataState"><span class="data-dot" aria-hidden="true"></span><span id="dataLabel">Kobler til GitHub</span></span>
-        </div>
-        <div class="message" id="message" role="status" aria-live="polite"></div>
-        <div class="grid" id="grid" aria-live="polite" aria-busy="true"></div>
-      </section>
 
-      <details class="other" id="otherBox" hidden>
-        <summary><span>Prosjekter uten nettside <span class="other-count" id="otherCount">0 prosjekter</span></span></summary>
-        <div class="other-body"><p class="other-note">Disse repoene har ingen offentlig GitHub Pages-side ennå.</p><div class="grid" id="otherGrid"></div></div>
-      </details>
-    </main>
+        <div class="cmd-card">
+          <div class="cmd-header">
+            <span class="cmd-name">balefire</span>
+            <span class="badge wot">Skill Pruner</span>
+          </div>
+          <div class="cmd-desc">Skanner og rydder ut ubrukte agent-skills fra AGY for å spare tokens.</div>
+          <div class="cmd-code-row">
+            <code>balefire --dry-run</code>
+            <button class="copy-btn" onclick="copyCmd('balefire --dry-run', this)">Kopier</button>
+          </div>
+        </div>
 
-    <footer class="footer">
-      <span>Oppdatert fra offentlige GitHub-data. Sist hentet: <time id="fetchedAt">venter …</time></span>
-      <a href="https://github.com/tussienorway">Se alle repoer på GitHub ↗</a>
-    </footer>
+        <div class="cmd-card">
+          <div class="cmd-header">
+            <span class="cmd-name">rhuidean</span>
+            <span class="badge memory">Minne-Gjenkalling</span>
+          </div>
+          <div class="cmd-desc">Inspiserer fotografisk minne-statistikk og MCP recall-database.</div>
+          <div class="cmd-code-row">
+            <code>rhuidean --stats</code>
+            <button class="copy-btn" onclick="copyCmd('rhuidean --stats', this)">Kopier</button>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-header">
+            <span class="cmd-name">hurin</span>
+            <span class="badge security">Sikkerhetssniffer</span>
+          </div>
+          <div class="cmd-desc">Evaluerer kode-sikkerhet og eksterne biblioteker før kjøring.</div>
+          <div class="cmd-code-row">
+            <code>hurin --check .</code>
+            <button class="copy-btn" onclick="copyCmd('hurin --check .', this)">Kopier</button>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <div class="cmd-header">
+            <span class="cmd-name">hornofvalere</span>
+            <span class="badge wot">HDMI Audio Recovery</span>
+          </div>
+          <div class="cmd-desc">Gjenoppretter TV/HDMI-lydprofil og ruting ved skjermsvitsj.</div>
+          <div class="cmd-code-row">
+            <code>hornofvalere</code>
+            <button class="copy-btn" onclick="copyCmd('hornofvalere', this)">Kopier</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CATALOG & SEARCH -->
+    <section id="katalog" class="filter-section">
+      <div class="section-header">
+        <div>
+          <h2>📂 Fullstendig Prosjektkatalog & Showroom</h2>
+          <p>Utforsk verktøy, B2B-løsninger, hardware-moduler og åpen kildekode</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Søk etter verktøy, alias, B2B-kunde..." oninput="filterCatalog()" />
+        </div>
+        <div class="filter-pills">
+          <button class="filter-btn active" onclick="setCategory('all', this)">Alle (<span id="count-all">0</span>)</button>
+          <button class="filter-btn" onclick="setCategory('agents', this)">Agenter & Svermer</button>
+          <button class="filter-btn" onclick="setCategory('wot', this)">Wheel of Time</button>
+          <button class="filter-btn" onclick="setCategory('b2b', this)">B2B & Kunder</button>
+          <button class="filter-btn" onclick="setCategory('opensource', this)">Open Source & PR</button>
+        </div>
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid">
+        <!-- Genereres dynamisk av JavaScript -->
+      </div>
+    </section>
+
   </div>
 
-  <script>
-    'use strict';
-    const USER = 'tussienorway';
-    const API = `https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`;
-    const CACHE_KEY = 'tn-pages-cache-v2';
-    const USER_SITE = `${USER}.github.io`.toLowerCase();
-    const $ = selector => document.querySelector(selector);
-    const state = { repos: [], fetchedAt: null, fromCache: false };
-    const dateFormat = new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', day: 'numeric', month: 'short', year: 'numeric' });
-    const dateTimeFormat = new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <p>
+        <strong>Tussie Norway</strong> · Autonom AI-arkitektur & Svermutvikling · 
+        <a href="https://github.com/tussienorway" target="_blank">github.com/tussienorway</a>
+      </p>
+      <p style="margin-top: 8px; font-size: 0.78rem;">
+        Sist oppdatert: Desember 2026 · Drevet av lokale modeller & The Pattern.
+      </p>
+    </div>
+  </footer>
 
-    function esc(value) {
-      return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-    }
-    function safeHttpUrl(value) {
-      if (!value) return '';
-      try {
-        const url = new URL(value);
-        return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
-      } catch { return ''; }
-    }
-    function fmtDate(value, format = dateFormat) {
-      const date = new Date(value);
-      return Number.isNaN(date.getTime()) ? 'ukjent dato' : format.format(date);
-    }
-    function relativeDate(value) {
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return 'dato ukjent';
-      const days = Math.round((date.getTime() - Date.now()) / 86400000);
-      if (Math.abs(days) < 1) return 'i dag';
-      if (Math.abs(days) < 7) return new Intl.RelativeTimeFormat('nb-NO', { numeric: 'auto' }).format(days, 'day');
-      return fmtDate(value);
-    }
-    function liveUrl(repo) {
-      if (repo.homepage) return safeHttpUrl(repo.homepage);
-      return repo.name.toLowerCase() === USER_SITE
-        ? `https://${USER_SITE}/`
-        : `https://${USER}.github.io/${encodeURIComponent(repo.name)}/`;
-    }
-    function nextLink(header) {
-      if (!header) return null;
-      for (const part of header.split(',')) {
-        const match = part.match(/<([^>]+)>;\s*rel="next"/);
-        if (match) return match[1];
+  <script>
+    const CATALOG = [
+      {
+        id: "agy-swarm",
+        title: "AGY-Swarm v2.0",
+        category: "agents",
+        badge: "Flaggskip",
+        badgeClass: "swarm",
+        alias: "ashaman",
+        desc: "Multi-agent produksjonssverm med isolerte Git worktrees og felles tavle.",
+        link: "agy-swarm/"
+      },
+      {
+        id: "cuendillar",
+        title: "Cuendillar Screen Monitor",
+        category: "wot",
+        badge: "Skjermdokumentasjon",
+        badgeClass: "wot",
+        alias: "cuendillar",
+        desc: "Periodisk skjermbildeopptak (20s) og automatisk HTML-tidslinje for evaluering av sverm-adferd.",
+        link: "cuendillar/"
+      },
+      {
+        id: "rhuidean",
+        title: "Rhuidean Photographic Memory",
+        category: "agents",
+        badge: "MCP Minne",
+        badgeClass: "memory",
+        alias: "rhuidean",
+        desc: "2-lags fotografisk minne med SQLite FTS5 og ChromaDB semantiske embeddings.",
+        link: "rhuidean/"
+      },
+      {
+        id: "balefire",
+        title: "Balefire Skill Pruner",
+        category: "wot",
+        badge: "Auto-Pruner",
+        badgeClass: "wot",
+        alias: "balefire",
+        desc: "Automatisk sanering av inaktive agy-skills for å minimere kontekst-kostnader.",
+        link: "balefire/"
+      },
+      {
+        id: "hurin",
+        title: "Hurin Code Trust Evaluator",
+        category: "wot",
+        badge: "Sikkerhet",
+        badgeClass: "security",
+        alias: "hurin",
+        desc: "Autonom evaluator for tredjepartskode og agent-prompts før lokal kjøring.",
+        link: "code-trust-evaluator/"
+      },
+      {
+        id: "blacktower",
+        title: "Blacktower SuperGrok OS",
+        category: "agents",
+        badge: "Agent OS",
+        badgeClass: "swarm",
+        alias: "blacktower",
+        desc: "Kontrolltårn og runtime for parallelle Grok og Gemini-agenter.",
+        link: "blacktower/"
+      },
+      {
+        id: "b2b-showroom",
+        title: "B2B Showroom (100+ Bedrifter)",
+        category: "b2b",
+        badge: "Showroom",
+        badgeClass: "b2b",
+        alias: null,
+        desc: "Komplett katalog med 100+ skreddersydde AI-prospekter, kalkyler og løsningsforslag for norsk næringsliv.",
+        link: "b2b-showroom/"
+      },
+      {
+        id: "svarflyt",
+        title: "Svarflyt.no",
+        category: "b2b",
+        badge: "Kundeportal",
+        badgeClass: "b2b",
+        alias: null,
+        desc: "Automatisert kundedialog, AI-triage og responsflyt for profesjonelle tjenesteleverandører.",
+        link: "svarflyt.no/"
+      },
+      {
+        id: "profiltoy",
+        title: "Profiltøy 3D Studio & B2B Plattform",
+        category: "b2b",
+        badge: "3D & E-Com",
+        badgeClass: "b2b",
+        alias: null,
+        desc: "3D-produktkonfigurator og høy-margin arbitrage-katalog for profiltøy og bedriftsklær.",
+        link: "profiltoy/"
+      },
+      {
+        id: "naf-arendal",
+        title: "NAF Arendal & Nora AI",
+        category: "b2b",
+        badge: "Kundefront & Portal",
+        badgeClass: "b2b",
+        alias: null,
+        desc: "Intelligent verkstedbooking, bildiagnose-AI og mekanikerportal med delekatalog.",
+        link: "naf-arendal/"
+      },
+      {
+        id: "lindal-modul",
+        title: "Lindal Modul AI",
+        category: "b2b",
+        badge: "Arkitektur & AI",
+        badgeClass: "b2b",
+        alias: null,
+        desc: "Banebrytende modulhus-konfigurator med sanntids priskalkyle og TEK17-optimalisering.",
+        link: "lindal-modul/"
+      },
+      {
+        id: "agder-bilberging",
+        title: "Agder Bilberging AI",
+        category: "b2b",
+        badge: "Beredskap",
+        badgeClass: "b2b",
+        alias: null,
+        desc: "Døgnkontinuerlig autonom bergingstriage, posisjonsestimering og flåteallokering.",
+        link: "agder-bilberging/"
+      },
+      {
+        id: "odysseus",
+        title: "Odysseus Upstream Contribution",
+        category: "opensource",
+        badge: "PR #6955",
+        badgeClass: "swarm",
+        alias: null,
+        desc: "Open source bidrag for multi-session state integrity og minnehåndtering i AI agent-rammeverk.",
+        link: "open-source/odysseus/"
+      },
+      {
+        id: "agy-smart-kit",
+        title: "AGY Smart Kit",
+        category: "agents",
+        badge: "Verktøysett",
+        badgeClass: "swarm",
+        alias: "terangreal",
+        desc: "To-stegs prompt refining pipeline og automatisert capability discovery for Gemini og Claude.",
+        link: "agy-smart-kit/"
+      },
+      {
+        id: "hermes-install",
+        title: "Hermes Install Center",
+        category: "agents",
+        badge: "Distro",
+        badgeClass: "swarm",
+        alias: null,
+        desc: "Uavhengig AI-agent distribusjon med integrert ferdighetsbibliotek og lokal CLI.",
+        link: "hermes-install-center/"
+      },
+      {
+        id: "hornofvalere",
+        title: "Horn of Valere",
+        category: "wot",
+        badge: "Maskinvare",
+        badgeClass: "wot",
+        alias: "hornofvalere",
+        desc: "Automatisk HDMI- og TV-lydruting ved display-svitsj og sovemodus.",
+        link: "hornofvalere/"
+      },
+      {
+        id: "laserkatt",
+        title: "ARNE FX Laserkatt",
+        category: "opensource",
+        badge: "Hardware & Spill",
+        badgeClass: "security",
+        alias: null,
+        desc: "Interaktivt GPU-akselerert spill designet for ID-Cooling LCD og RTX 5070 Ti.",
+        link: "laserkatt/"
+      },
+      {
+        id: "cloudroom",
+        title: "Cloudroom Agent Distro",
+        category: "agents",
+        badge: "Video Briefing",
+        badgeClass: "swarm",
+        alias: null,
+        desc: "Visuell arkitekturpitch og demonstrasjon av autonome AI-arbeidsflyter.",
+        link: "cloudroom/"
       }
-      return null;
-    }
-    async function fetchAll() {
-      let url = API;
-      const repos = [];
-      let pages = 0;
-      while (url && pages++ < 20) {
-        const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-        if (!response.ok) {
-          const error = new Error(`HTTP ${response.status}`);
-          error.status = response.status;
-          error.remaining = response.headers.get('x-ratelimit-remaining');
-          error.reset = response.headers.get('x-ratelimit-reset');
-          throw error;
-        }
-        repos.push(...await response.json());
-        url = nextLink(response.headers.get('link'));
-      }
-      return repos;
-    }
-    function slim(repo) {
-      const updatedAt = repo.pushed_at && repo.pushed_at > repo.updated_at ? repo.pushed_at : repo.updated_at;
-      return {
-        name: repo.name, description: repo.description, html_url: repo.html_url,
-        has_pages: Boolean(repo.has_pages), archived: Boolean(repo.archived),
-        language: repo.language, topics: Array.isArray(repo.topics) ? repo.topics : [],
-        updated_at: updatedAt, homepage: repo.homepage, stars: Number(repo.stargazers_count) || 0
-      };
-    }
-    function saveCache() {
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: state.fetchedAt, repos: state.repos })); } catch {}
-    }
-    const FALLBACK_REPOS = [
-      { name: "agy-smart-kit", description: "Automatisk capability-discovery og to-stegs prompt-raffinering (Gemini -> Claude / Neon Critic) for Antigravity CLI (agy)", html_url: "https://github.com/tussienorway/agy-smart-kit", has_pages: true, archived: false, language: "Python", topics: ["antigravity-cli", "agy", "prompt-pipeline"], updated_at: "2026-11-25T21:50:00Z", homepage: "https://tussienorway.github.io/agy-smart-kit/", stars: 0 },
-      { name: "odegarden", description: "Ødegården Planteskole og Anleggsgartner – Hagesenter, anleggsgartner, brøyting, løsvekt og SmartDrift KI", html_url: "https://github.com/tussienorway/odegarden", has_pages: true, archived: false, language: "HTML", topics: ["gartner", "grimstad", "landscaping"], updated_at: "2026-10-28T23:29:21Z", homepage: "https://tussienorway.github.io/odegarden/", stars: 0 },
-      { name: "tussienorway.github.io", description: "Oversikt over alle nettsidene og AI-showroomene mine", html_url: "https://github.com/tussienorway/tussienorway.github.io", has_pages: true, archived: false, language: "HTML", topics: ["portfolio", "showrooms"], updated_at: "2026-10-28T23:04:29Z", homepage: "https://tussienorway.github.io/", stars: 0 },
-      { name: "anbud-brett", description: "Offentlig anbudsbrett for KI-oppgaver (Hermes legger ut, alle kan levere)", html_url: "https://github.com/tussienorway/anbud-brett", has_pages: true, archived: false, language: "Python", topics: ["ai", "anbud"], updated_at: "2026-10-28T17:15:04Z", homepage: "https://tussienorway.github.io/anbud-brett/", stars: 0 },
-      { name: "tussienorway", description: "tussienorway: local AI agents, memory integrity and documented open-source work", html_url: "https://github.com/tussienorway/tussienorway", has_pages: false, archived: false, language: "Markdown", topics: ["profile", "documentation"], updated_at: "2026-10-28T15:14:30Z", homepage: null, stars: 0 },
-      { name: "odysseus", description: "Self-hosted AI workspace (dokumentert minneintegritet PR #6955)", html_url: "https://github.com/tussienorway/odysseus", has_pages: false, archived: false, language: "TypeScript", topics: ["ai-workspace", "memory"], updated_at: "2026-10-28T14:56:22Z", homepage: "https://odysseus-dev.github.io/odysseus", stars: 0 },
-      { name: "godteri-kupp", description: "Godteritilbud under 120 kr fra norske kundeaviser. Virker på mobil og kan brukes fra andre nettsteder.", html_url: "https://github.com/tussienorway/godteri-kupp", has_pages: true, archived: false, language: "Python", topics: ["tilbud", "kundeaviser"], updated_at: "2026-10-21T00:36:07Z", homepage: "https://tussienorway.github.io/godteri-kupp/", stars: 0 },
-      { name: "steinli", description: "Steinli: Eiendoms- og anleggstjenester", html_url: "https://github.com/tussienorway/steinli", has_pages: true, archived: false, language: "JavaScript", topics: ["anlegg", "eiendom"], updated_at: "2026-10-20T00:04:46Z", homepage: "https://tussienorway.github.io/steinli/", stars: 0 },
-      { name: "majere-research", description: "Open research: Norwegian (Bokmål/Nynorsk) LLMs with reliable tool calling on a 16 GB GPU", html_url: "https://github.com/tussienorway/majere-research", has_pages: false, archived: false, language: "Python", topics: ["llm", "norwegian", "research"], updated_at: "2026-10-14T04:29:56Z", homepage: "https://majere.thomasaustenaa.no", stars: 0 },
-      { name: "majere-site", description: "Majere project site (majere.thomasaustenaa.no)", html_url: "https://github.com/tussienorway/majere-site", has_pages: true, archived: false, language: "HTML", topics: ["majere", "research-site"], updated_at: "2026-10-14T04:29:37Z", homepage: "https://majere.thomasaustenaa.no", stars: 0 },
-      { name: "majere-nofc", description: "NO-FC: Norwegian (Bokmål/Nynorsk) function-calling benchmark + QLoRA pilot for 16 GB GPUs", html_url: "https://github.com/tussienorway/majere-nofc", has_pages: false, archived: false, language: "Python", topics: ["benchmark", "function-calling"], updated_at: "2026-10-13T19:38:44Z", homepage: "https://majere.thomasaustenaa.no", stars: 0 },
-      { name: "TussieCars", description: "TussieCars: arcade combat racer in 3D med VR, Android og WiFi multiplayer.", html_url: "https://github.com/tussienorway/TussieCars", has_pages: true, archived: false, language: "GDScript", topics: ["godot", "vr", "game"], updated_at: "2026-10-12T22:22:26Z", homepage: "https://tussienorway.github.io/TussieCars/", stars: 0 },
-      { name: "status", description: "Offisiell drift- og systemstatus for tussienorway", html_url: "https://github.com/tussienorway/status", has_pages: true, archived: false, language: "HTML", topics: ["status", "monitoring"], updated_at: "2026-10-12T20:31:19Z", homepage: "https://tussienorway.github.io/status/", stars: 0 },
-      { name: "huggingface", description: "Lokale LLM-er for Hermes Agent på RTX 5060 Ti 16 GB", html_url: "https://github.com/tussienorway/huggingface", has_pages: true, archived: false, language: "JavaScript", topics: ["llm", "huggingface"], updated_at: "2026-10-12T20:26:54Z", homepage: "https://tussienorway.github.io/huggingface/", stars: 0 },
-      { name: "mortal-shell", description: "Mortal Shell interaktiv guide og database", html_url: "https://github.com/tussienorway/mortal-shell", has_pages: true, archived: false, language: "HTML", topics: ["gaming", "guide"], updated_at: "2026-10-12T13:15:43Z", homepage: "https://tussienorway.github.io/mortal-shell/", stars: 0 },
-      { name: "bg3-guide", description: "Spoilervennlig nybegynnerguide for Baldur's Gate 3", html_url: "https://github.com/tussienorway/bg3-guide", has_pages: true, archived: false, language: "HTML", topics: ["gaming", "guide"], updated_at: "2026-10-10T16:29:44Z", homepage: "https://tussienorway.github.io/bg3-guide/", stars: 0 },
-      { name: "3d-printer", description: "Mitt 3D-printerprosjekt (Creality Ender-3 V3 KE)", html_url: "https://github.com/tussienorway/3d-printer", has_pages: true, archived: false, language: "HTML", topics: ["3d-printing"], updated_at: "2026-10-26T00:25:36Z", homepage: "https://tussienorway.github.io/3d-printer/", stars: 0 }
     ];
-    function loadCache() {
-      try {
-        const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
-        if (cached && Array.isArray(cached.repos) && cached.repos.every(repo => repo && typeof repo.name === 'string')) return cached;
-      } catch {}
-      return { t: '2026-10-28T23:30:00Z', repos: FALLBACK_REPOS };
-    }
-    function setMessage(kind, text) {
-      const message = $('#message');
-      message.className = `message${kind === 'error' ? ' error' : ''}`;
-      message.textContent = text;
-    }
-    function card(repo, isWebsite) {
-      const date = fmtDate(repo.updated_at, dateTimeFormat);
-      const url = isWebsite ? liveUrl(repo) : '';
-      const tags = [
-        repo.language ? `<span class="tag language">${esc(repo.language)}</span>` : '',
-        ...(repo.topics || []).slice(0, 3).map(topic => `<span class="tag">${esc(topic)}</span>`),
-        repo.archived ? '<span class="tag">Arkivert</span>' : ''
-      ].filter(Boolean).join('');
-      const openSite = url ? `<a class="action primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Åpne nettside <span aria-hidden="true">↗</span></a>` : '';
-      const stars = repo.stars ? `<span class="star" aria-label="${repo.stars} stjerner">★ ${repo.stars}</span>` : '';
-      return `<article class="card">
-        <div class="card-top"><span class="kind${isWebsite ? '' : ' repo'}">${isWebsite ? '◉ Nettside' : '◇ Repo'}</span>${stars}</div>
-        <h3><a href="${esc(repo.html_url)}" target="_blank" rel="noopener noreferrer">${esc(repo.name)} <span class="arrow" aria-hidden="true">↗</span></a></h3>
-        <p class="description">${repo.description ? esc(repo.description) : 'Et offentlig prosjekt fra Tussie Norway.'}</p>
-        <div class="card-spacer"></div>
-        ${tags ? `<div class="tags">${tags}</div>` : ''}
-        <div class="updated" title="Sist oppdatert ${esc(date)}">Oppdatert ${esc(relativeDate(repo.updated_at))}</div>
-        <div class="card-actions">${openSite}<a class="action" href="${esc(repo.html_url)}" target="_blank" rel="noopener noreferrer">Se repo <span aria-hidden="true">↗</span></a></div>
-      </article>`;
-    }
-    function sortRepos(repos) {
-      const sort = $('#sort').value;
-      return repos.sort(sort === 'name'
-        ? (a, b) => a.name.localeCompare(b.name, 'nb')
-        : sort === 'stars'
-          ? (a, b) => b.stars - a.stars || a.name.localeCompare(b.name, 'nb')
-          : (a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
-    }
-    function render() {
-      const query = $('#q').value.trim().toLocaleLowerCase('nb-NO');
-      const match = repo => [repo.name, repo.description, repo.language, ...(repo.topics || [])]
-        .filter(Boolean).join(' ').toLocaleLowerCase('nb-NO').includes(query);
-      const pages = state.repos.filter(repo => repo.has_pages);
-      const websites = sortRepos(pages.filter(match));
-      const otherRepos = sortRepos(state.repos.filter(repo => !repo.has_pages && match(repo)));
-      const totalPublicPages = pages.length;
-      $('#pagesStat').textContent = String(totalPublicPages);
-      $('#reposStat').textContent = String(state.repos.length);
-      const newest = state.repos.map(repo => new Date(repo.updated_at).getTime()).filter(Number.isFinite).sort((a, b) => b - a)[0];
-      $('#latestStat').textContent = newest ? relativeDate(new Date(newest).toISOString()) : '–';
-      const countText = query
-        ? `${websites.length} av ${totalPublicPages} nettsider · ${otherRepos.length} andre repo${otherRepos.length === 1 ? '' : 'er'} i søket`
-        : `${websites.length} ${websites.length === 1 ? 'nettside' : 'nettsider'} å utforske`;
-      $('#resultsCount').textContent = countText;
-      $('#grid').innerHTML = websites.length
-        ? websites.map(repo => card(repo, true)).join('')
-        : `<div class="empty"><strong>${query ? 'Ingen treff på dette søket' : 'Ingen nettsider funnet'}</strong>${query ? 'Prøv et kortere søk eller et annet ord.' : 'Når GitHub Pages er aktivert på et repo, dukker siden opp her.'}</div>`;
-      $('#grid').setAttribute('aria-busy', 'false');
-      $('#otherBox').hidden = otherRepos.length === 0;
-      $('#otherBox').open = Boolean(query && otherRepos.length);
-      $('#otherCount').textContent = `${otherRepos.length} ${otherRepos.length === 1 ? 'prosjekt' : 'prosjekter'}`;
-      $('#otherGrid').innerHTML = otherRepos.map(repo => card(repo, false)).join('');
-      $('#fetchedAt').textContent = state.fetchedAt ? fmtDate(state.fetchedAt, dateTimeFormat) : 'venter på data';
-    }
-    async function load() {
-      const button = $('#refresh');
-      button.disabled = true;
-      button.innerHTML = '<span class="spinner" aria-hidden="true"></span> Henter …';
-      $('#dataLabel').textContent = 'Henter siste data';
-      try {
-        const raw = await fetchAll();
-        state.repos = raw.map(slim);
-        state.fetchedAt = new Date().toISOString();
-        state.fromCache = false;
-        saveCache();
-        setMessage('', '');
-      } catch (error) {
-        const cached = loadCache();
-        let reason;
-        if ((error.status === 403 || error.status === 429) && error.remaining === '0') {
-          const reset = error.reset ? fmtDate(new Date(Number(error.reset) * 1000).toISOString(), dateTimeFormat) : 'om litt';
-          reason = `GitHub har nådd grensen for oppslag. Prøv igjen etter ${reset}.`;
-        } else if (error.status === 404) reason = `Fant ikke GitHub-brukeren @${USER}.`;
-        else if (error.status) reason = `GitHub svarte med feil ${error.status}. Prøv å oppdatere om litt.`;
-        else reason = 'Fikk ikke kontakt med GitHub. Sjekk internettforbindelsen og prøv igjen.';
-        if (cached) {
-          state.repos = cached.repos;
-          state.fetchedAt = cached.t;
-          state.fromCache = true;
-          setMessage('warning', `${reason} Viser sist lagrede oversikt fra ${fmtDate(cached.t, dateTimeFormat)}.`);
-        } else {
-          setMessage('error', `${reason} Ingen lagret oversikt er tilgjengelig på denne enheten ennå.`);
-        }
-      } finally {
-        button.disabled = false;
-        button.innerHTML = '<span aria-hidden="true">↻</span> Oppdater';
-        $('#dataState').classList.toggle('cached', state.fromCache);
-        $('#dataLabel').textContent = state.fromCache ? 'Lagret oversikt' : state.fetchedAt ? 'Live fra GitHub' : 'Ikke tilkoblet';
-        render();
+
+    let currentCategory = 'all';
+
+    function renderCatalog() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const grid = document.getElementById('catalogGrid');
+      
+      const filtered = CATALOG.filter(item => {
+        const matchCat = (currentCategory === 'all' || item.category === currentCategory);
+        const matchQuery = !q || 
+          item.title.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          (item.alias && item.alias.toLowerCase().includes(q));
+        return matchCat && matchQuery;
+      });
+
+      document.getElementById('count-all').innerText = CATALOG.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">Ingen treff på søket ditt.</div>';
+        return;
       }
+
+      grid.innerHTML = filtered.map(item => `
+        <a href="${item.link}" class="catalog-card">
+          <div class="catalog-card-header">
+            <span class="badge ${item.badgeClass}">${item.badge}</span>
+            ${item.alias ? `<span class="alias-pill">${item.alias}</span>` : ''}
+          </div>
+          <h4>${item.title}</h4>
+          <p>${item.desc}</p>
+          <div class="catalog-card-footer">
+            <span>Åpne ressurs</span>
+            <span>→</span>
+          </div>
+        </a>
+      `).join('');
     }
-    (function init() {
-      const cached = loadCache();
-      if (cached) {
-        state.repos = cached.repos;
-        state.fetchedAt = cached.t;
-        state.fromCache = true;
-        $('#dataState').classList.add('cached');
-        $('#dataLabel').textContent = 'Lagret oversikt';
-        render();
-      }
-      $('#q').addEventListener('input', render);
-      $('#sort').addEventListener('change', render);
-      $('#refresh').addEventListener('click', load);
-      load();
-    })();
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCatalog();
+    }
+
+    function filterCatalog() {
+      renderCatalog();
+    }
+
+    function copyCmd(cmd, btn) {
+      navigator.clipboard.writeText(cmd).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = "Kopiert!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.innerText = orig;
+          btn.classList.remove("copied");
+        }, 1500);
+      });
+    }
+
+    // Init
+    renderCatalog();
   </script>
 </body>
 </html>

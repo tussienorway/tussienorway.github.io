@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="nb" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self';">
+  <title>Svarflyt Produkt-Showroom – Simulert interaktiv prototype</title>
+  <meta name="description" content="Simulert interaktivt produkt-showroom bygget rundt offentlig informasjon fra svarflyt.no. Prøv hvordan tilpassede AI-arbeidsflyter og menneske-i-løkken-kontroll fungerer uten eksterne kall eller sporing.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tussienorway.github.io/svarflyt.no/">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+
+  <!-- Open Graph (nb_NO) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nb_NO">
+  <meta property="og:site_name" content="Svarflyt – Simulert Produkt-Showroom">
+  <meta property="og:title" content="Svarflyt Produkt-Showroom – Simulert interaktiv prototype">
+  <meta property="og:description" content="Behovet først. Verktøyene etterpå. Utforsk 7 simulerte arbeidsflyter med menneske-i-løkken-kontroll basert på offentlig informasjon fra svarflyt.no.">
+  <meta property="og:url" content="https://tussienorway.github.io/svarflyt.no/">
+  <meta property="og:image" content="https://tussienorway.github.io/svarflyt.no/assets/og-preview.svg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Svarflyt Simulert Produkt-Showroom – Få AI på jobb. Uten å ansette.">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Svarflyt Produkt-Showroom – Simulert interaktiv prototype">
+  <meta name="twitter:description" content="Simulert prototype – ikke ekte integrasjon. Prøv interaktive arbeidsflyter inspirert av svarflyt.no.">
+  <meta name="twitter:image" content="https://tussienorway.github.io/svarflyt.no/assets/og-preview.svg">
+
+  <!-- Local Stylesheets -->
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/showroom.css">
+
+  <!-- Structured Data (JSON-LD WebPage — non-executable data block allowed under script-src 'self') -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Svarflyt Produkt-Showroom – Simulert interaktiv prototype",
+    "url": "https://tussienorway.github.io/svarflyt.no/",
+    "inLanguage": "nb-NO",
+    "description": "Simulert interaktivt produkt-showroom (teknisk prototype – ikke ekte integrasjon) bygget rundt offentlig verifisert informasjon fra https://svarflyt.no/. Viser eksempler på tilpassede AI-arbeidsflyter med menneske-i-løkken-kontroll uten sporing eller eksterne nettverkskall.",
+    "isBasedOn": "https://svarflyt.no/",
+    "about": {
+      "@type": "Organization",
+      "name": "Svarflyt",
+      "url": "https://svarflyt.no/",
+      "email": "Jonathan@svarflyt.no",
+      "description": "Norsk AI-partner for bedrifter som kartlegger tidstyver og bygger tilpassede arbeidsflyter."
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="sf-skip-link" href="#hovedinnhold">Hopp til hovedinnhold</a>
+
+  <!-- Top Prototype & Authority Disclaimer Banner -->
+  <aside id="simulation-banner" class="sf-sim-banner" aria-label="Prototypemerking">
+    <div class="sf-container sf-sim-banner-inner">
+      <span class="sf-sim-banner-label">
+        <span class="sf-status-dot sf-status-dot-amber" aria-hidden="true"></span>
+        Simulert prototype – ikke ekte integrasjon
+      </span>
+      <span class="sf-sim-banner-note">
+        Frittstående interaktivt showroom i nettleserminnet. Offisiell nettside og eneste produktautoritet:
+        <a href="https://svarflyt.no/" target="_blank" rel="noopener noreferrer">svarflyt.no</a>
+      </span>
+    </div>
+  </aside>
+
+  <!-- Sticky Header -->
+  <header class="sf-header">
+    <div class="sf-container sf-header-inner">
+      <a class="sf-brand" href="#hovedinnhold" aria-label="Svarflyt Produkt-Showroom start">
+        <img class="sf-brand-mark" src="./assets/favicon.svg" width="26" height="26" alt="">
+        <span>SVARFLYT.</span>
+        <span class="sf-brand-tag">Showroom</span>
+      </a>
+
+      <nav class="sf-desktop-nav" aria-label="Hovednavigasjon">
+        <a class="sf-nav-link" href="#offisielle-tjenester">Offisielle områder</a>
+        <a class="sf-nav-link" href="#showroom">7 interaktive demoer</a>
+        <a class="sf-nav-link" href="#aktivitetslogg">Hendelseslogg</a>
+      </nav>
+
+      <div class="sf-header-actions">
+        <button type="button" id="theme-toggle" class="sf-btn sf-btn-ghost sf-btn-sm" aria-pressed="false" aria-label="Bytt mellom mørkt og lyst tema">
+          Lyst tema
+        </button>
+        <button type="button" id="open-privacy-btn" class="sf-btn sf-btn-ghost sf-btn-sm sf-header-desktop-only" aria-haspopup="dialog" aria-controls="privacy-dialog">
+          Personvern
+        </button>
+        <button type="button" id="reset-sim-btn" class="sf-btn sf-btn-subtle sf-btn-sm sf-header-desktop-only">
+          Nullstill demo
+        </button>
+        <button type="button" id="mobile-menu-btn" class="sf-btn sf-btn-ghost sf-btn-sm sf-mobile-only" aria-expanded="false" aria-controls="mobile-nav" aria-label="Åpne meny">
+          Meny
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Mobile Navigation -->
+    <nav id="mobile-nav" class="sf-mobile-nav" aria-label="Mobilnavigasjon" hidden>
+      <div class="sf-container">
+        <ul class="sf-mobile-nav-list">
+          <li><a href="#offisielle-tjenester">Offisielle tjenesteområder</a></li>
+          <li><a href="#showroom">7 interaktive demoer</a></li>
+          <li><a href="#aktivitetslogg">Sanntids hendelseslogg</a></li>
+          <li><a href="https://svarflyt.no/" target="_blank" rel="noopener noreferrer">Besøk offisiell svarflyt.no</a></li>
+        </ul>
+        <div class="sf-mobile-nav-actions">
+          <button type="button" class="sf-btn sf-btn-ghost sf-btn-sm" data-open-privacy="true">Personvern og lagring</button>
+          <button type="button" class="sf-btn sf-btn-subtle sf-btn-sm" data-reset-sim="true">Nullstill simulering</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="hovedinnhold" tabindex="-1">
+    <!-- Hero & Live Status Strip -->
+    <section class="sf-hero" aria-labelledby="hero-heading">
+      <div class="sf-container">
+        <div class="sf-hero-grid">
+          <div class="sf-hero-copy">
+            <p class="sf-eyebrow">
+              <span class="sf-status-dot" aria-hidden="true"></span>
+              BEHOVET FØRST. VERKTØYENE ETTERPÅ.
+            </p>
+            <h1 id="hero-heading" class="sf-heading-hero">
+              Få AI på jobb.<br>
+              <span class="sf-heading-muted">Uten å ansette.</span>
+            </h1>
+            <p class="sf-lead-copy">
+              Bruk mindre tid på e-post, avtaler og dobbeltarbeid. Offisielle
+              <a href="https://svarflyt.no/" target="_blank" rel="noopener noreferrer">Svarflyt</a>
+              er en norsk AI-partner som finner hva som stjeler tid i bedriften og bygger en tilpasset løsning for dere — med avtalte rammer for hva som alltid skal sjekkes av et menneske.
+            </p>
+            <div class="sf-hero-actions">
+              <a class="sf-btn sf-btn-primary" href="#showroom">Prøv de 7 interaktive demoene</a>
+              <a class="sf-btn sf-btn-secondary" href="#offisielle-tjenester">Se hva Svarflyt tilbyr</a>
+            </div>
+          </div>
+
+          <aside class="sf-hero-card" aria-label="Om dette produkt-showroomet">
+            <div class="sf-card-header">
+              <span class="sf-badge sf-badge-prototype">Simulert prototype – ikke ekte integrasjon</span>
+              <span class="sf-badge sf-badge-mint">0 sporing</span>
+            </div>
+            <h2 class="sf-card-title">Slik leser du dette showroomet</h2>
+            <p class="sf-muted-copy">
+              Svarflyt selger ikke en låst selvbetjent SaaS-pakke med ferdigsertifiserte standard-connectorer. Dette showroomet lar deg klikke gjennom realistiske norske eksempel-flyter i nettleseren for å oppleve samspillet mellom forslag, regler og menneskelig kontroll.
+            </p>
+            <dl class="sf-kv-list">
+              <div class="sf-kv-item">
+                <dt>Kjøremiljø</dt>
+                <dd>100 % lokalt i minnet</dd>
+              </div>
+              <div class="sf-kv-item">
+                <dt>Sikkerhetsprinsipp</dt>
+                <dd>Menneske-i-løkken før utsending</dd>
+              </div>
+              <div class="sf-kv-item">
+                <dt>Offisiell kontakt</dt>
+                <dd><a href="mailto:Jonathan@svarflyt.no">Jonathan@svarflyt.no</a></dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+
+        <!-- Live Cross-Demo Status Strip -->
+        <div class="sf-status-strip">
+          <div class="sf-live-status-wrap">
+            <span class="sf-status-dot" aria-hidden="true"></span>
+            <div id="global-live-status" class="sf-live-status" role="status" aria-live="polite">
+              Klar til utforsking – alle simulerte handlinger kjører lokalt i nettleserminnet uten eksterne kall.
+            </div>
+          </div>
+          <div class="sf-status-metrics">
+            <span class="sf-metric-pill">
+              Hendelser i økten: <strong id="sim-event-count" class="sf-tabular">0</strong>
+            </span>
+            <span class="sf-metric-pill">CSP: <strong>strict self</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pre-rendered Official Services Section (#offisielle-tjenester) -->
+    <section id="offisielle-tjenester" class="sf-section" aria-labelledby="official-services-heading">
+      <div class="sf-container">
+        <div class="sf-section-header">
+          <p class="sf-eyebrow">VERIFISERT GRUNNLAG FRA SVARFLYT.NO</p>
+          <h2 id="official-services-heading" class="sf-heading-section">De 5 offisielle områdene Svarflyt hjelper med</h2>
+          <p class="sf-lead-copy">
+            Oppsummert fra offentlig informasjon på <a href="https://svarflyt.no/" target="_blank" rel="noopener noreferrer">svarflyt.no</a>. Hvert område tar utgangspunkt i konkrete tidstyver i hverdagen fremfor teknologisjargong.
+          </p>
+        </div>
+
+        <div id="official-services-grid" class="sf-services-grid">
+          <article class="sf-card sf-service-card" data-service-id="kundesvar">
+            <div class="sf-card-header">
+              <span class="sf-badge sf-badge-mint">01 · Kundesvar</span>
+            </div>
+            <h3>Gode svar. <em>Også når du er opptatt.</em></h3>
+            <p class="sf-muted-copy">
+              Bruker dere tid på de samme spørsmålene hver dag? En AI-assistent kan finne svar i bedriftens egne dokumenter og skrive forslag, mens dere tar over når kunden trenger en person.
+            </p>
+            <ul class="sf-service-bullets">
+              <li>Hjelp med vanlige kundespørsmål</li>
+              <li>Finn svar i bedriftens dokumenter</li>
+              <li>Send vanskelige spørsmål til riktig person</li>
+            </ul>
+            <p class="sf-service-fit">
+              Starter med spørsmålene kundene faktisk stiller. Dere bestemmer selv når en medarbeider skal ta over samtalen.
+            </p>
+          </article>
+
+          <article class="sf-card sf-service-card" data-service-id="rutinearbeid">
+            <div class="sf-card-header">
+              <span class="sf-badge sf-badge-mint">02 · Rutinearbeid</span>
+            </div>
+            <h3>Lei av å gjøre <em>samme jobb to ganger?</em></h3>
+            <p class="sf-muted-copy">
+              Kunden har sendt alt på e-post, men likevel må opplysningene skrives inn på nytt. Svarflyt ser hvordan programmene deres kan snakke sammen slik at dere slipper dobbeltarbeid.
+            </p>
+            <ul class="sf-service-bullets">
+              <li>Flytt opplysninger fra e-post til riktig sted</li>
+              <li>Slipp å skrive inn det samme på nytt</li>
+              <li>Få beskjed når noe må sjekkes</li>
+            </ul>
+            <p class="sf-service-fit">
+              Starter med én oppgave dere vil slippe å gjøre om igjen, og avklarer hva dere vil beholde manuell kontroll på.
+            </p>
+          </article>
+
+          <article class="sf-card sf-service-card" data-service-id="bli-funnet">
+            <div class="sf-card-header">
+              <span class="sf-badge sf-badge-mint">03 · Bli funnet</span>
+            </div>
+            <h3>Vis hva dere gjør. <em>Gjør det lett å velge.</em></h3>
+            <p class="sf-muted-copy">
+              Rydder i teksten på nettsiden med utgangspunkt i hva kundene lurer på, slik at tilbudet blir enklere å forstå for både mennesker, søkemotorer og AI-tjenester.
+            </p>
+            <ul class="sf-service-bullets">
+              <li>Se hva kundene finner om dere</li>
+              <li>Forklar tilbudet deres med enkle ord</li>
+              <li>Svar tydelig på det kundene lurer på</li>
+            </ul>
+            <p class="sf-service-fit">
+              Ærlig forventningsstyring fra svarflyt.no: <strong>Ingen kan love en bestemt plass i søkeresultatene.</strong>
+            </p>
+          </article>
+
+          <article class="sf-card sf-service-card" data-service-id="timebestilling">
+            <div class="sf-card-header">
+              <span class="sf-badge sf-badge-mint">04 · Timebestilling</span>
+            </div>
+            <h3>Færre meldinger. <em>Enklere avtaler.</em></h3>
+            <p class="sf-muted-copy">
+              Mange meldinger frem og tilbake for å finne ledig tid? La kunden velge blant ledige tidspunkter og forenkle bekreftelser, påminnelser og oppfølging.
+            </p>
+            <ul class="sf-service-bullets">
+              <li>Gjør det enkelt å bestille en time</li>
+              <li>Minn kunden på avtalen i forkant</li>
+              <li>Følg opp kunder som venter på svar</li>
+            </ul>
+            <p class="sf-service-fit">
+              Tilpasses kalenderen og arbeidsmåten bedriften allerede bruker i hverdagen.
+            </p>
+          </article>
+
+          <article class="sf-card sf-service-card" data-service-id="hjelp-i-gang">
+            <div class="sf-card-header">
+              <span class="sf-badge sf-badge-mint">05 · Hjelp i gang</span>
+            </div>
+            <h3>Usikker på AI? <em>Vi hjelper dere i gang.</em></h3>
+            <p class="sf-muted-copy">
+              Dere trenger ikke kunne AI eller ha valgt et verktøy på forhånd. Fortell hva som stjeler tid, så finner Svarflyt én konkret oppgave det er verdt å starte med.
+            </p>
+            <ul class="sf-service-bullets">
+              <li>Finn oppgaven som stjeler tid</li>
+              <li>Prøv én ting før dere går videre</li>
+              <li>Konkret forslag å ta stilling til før noe bygges</li>
+            </ul>
+            <p class="sf-service-fit">
+              Lav terskel: dere sier ja til planen før noe bygges, og avtaler oppfølgingen videre.
+            </p>
+          </article>
+        </div>
+
+        <!-- Human-in-the-loop official principle callout -->
+        <div class="sf-principle-banner">
+          <div>
+            <p class="sf-eyebrow">MENNESKE-I-LØKKEN · KJERNEPRINSIPP PÅ SVARFLYT.NO</p>
+            <p class="sf-principle-quote">
+              «Før en ekte løsning kan sende noe eller lage oppgaver, avtaler vi hva den får gjøre og hvem som sjekker.»
+            </p>
+          </div>
+          <a class="sf-btn sf-btn-ghost sf-btn-sm" href="mailto:Jonathan@svarflyt.no">
+            Kontakt: Jonathan@svarflyt.no
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 7-Demo Showroom (#showroom) -->
+    <section id="showroom" class="sf-section sf-showroom-section" aria-labelledby="showroom-heading">
+      <div class="sf-container">
+        <div class="sf-section-header">
+          <p class="sf-eyebrow">INTERAKTIVT PRODUKT-SHOWROOM · SIMULERTE ARBEIDSFLYTER</p>
+          <h2 id="showroom-heading" class="sf-heading-section">Prøv 7 klikkbare eksempel-flyter i praksis</h2>
+          <p class="sf-lead-copy">
+            Bruk mus eller piltaster (<kbd>←</kbd> / <kbd>→</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>) i fanelinjen. Alle faner deler samme lokale tilstandsbutikk slik at en godkjent telefonsak også dukker opp i CRM-tavlen og hendelsesloggen.
+          </p>
+        </div>
+
+        <!-- WAI-ARIA Tablist -->
+        <div class="sf-tablist-wrap">
+          <div id="demo-tablist" class="sf-tablist" role="tablist" aria-label="Interaktive produktdemoer">
+            <button type="button" role="tab" id="tab-telephony" class="sf-tab" data-demo="telephony" aria-controls="panel-telephony" aria-selected="true" tabindex="0">
+              <span class="sf-tab-num">01</span> Telefon &amp; anrop
+            </button>
+            <button type="button" role="tab" id="tab-chat" class="sf-tab" data-demo="chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">
+              <span class="sf-tab-num">02</span> Chat &amp; kundesvar
+            </button>
+            <button type="button" role="tab" id="tab-calendar" class="sf-tab" data-demo="calendar" aria-controls="panel-calendar" aria-selected="false" tabindex="-1">
+              <span class="sf-tab-num">03</span> Kalenderbooking
+            </button>
+            <button type="button" role="tab" id="tab-crm" class="sf-tab" data-demo="crm" aria-controls="panel-crm" aria-selected="false" tabindex="-1">
+              <span class="sf-tab-num">04</span> CRM &amp; leads
+            </button>
+            <button type="button" role="tab" id="tab-email" class="sf-tab" data-demo="email" aria-controls="panel-email" aria-selected="false" tabindex="-1">
+              <span class="sf-tab-num">05</span> E-postoppfølging
+            </button>
+            <button type="button" role="tab" id="tab-automation" class="sf-tab" data-demo="automation" aria-controls="panel-automation" aria-selected="false" tabindex="-1">
+              <span class="sf-tab-num">06</span> Automasjonsregler
+            </button>
+            <button type="button" role="tab" id="tab-integrations" class="sf-tab" data-demo="integrations" aria-controls="panel-integrations" aria-selected="false" tabindex="-1">
+              <span class="sf-tab-num">07</span> Integrasjoner / MCP
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel 1: Telephony -->
+        <section role="tabpanel" id="panel-telephony" class="sf-tabpanel" aria-labelledby="tab-telephony">
+          <div class="sf-tabpanel-header">
+            <div class="sf-tabpanel-title-group">
+              <h3 class="sf-tabpanel-title">1. Telefon og ubesvart kundehenvendelse</h3>
+              <p class="sf-muted-copy">Oppsummerer innkommende anrop når dere er opptatt, foreslår SMS-kvittering og krever medarbeidergodkjenning før oppfølging opprettes i CRM.</p>
+            </div>
+            <span class="sf-badge sf-badge-prototype">Simulert prototype – ikke ekte integrasjon</span>
+          </div>
+          <div id="mount-telephony" class="sf-demo-mount">
+            <p class="sf-mount-placeholder">Klargjør simulert telefonmodul…</p>
+          </div>
+        </section>
+
+        <!-- Panel 2: Chat -->
+        <section role="tabpanel" id="panel-chat" class="sf-tabpanel" aria-labelledby="tab-chat" hidden>
+          <div class="sf-tabpanel-header">
+            <div class="sf-tabpanel-title-group">
+              <h3 class="sf-tabpanel-title">2. Kundesvar og dokumentforankret chat</h3>
+              <p class="sf-muted-copy">Svarer ut fra bedriftens egne rutiner med tydelig kildehenvisning, og eskalerer automatisk til menneske ved usikkerhet eller prisspørsmål.</p>
+            </div>
+            <span class="sf-badge sf-badge-prototype">Simulert prototype – ikke ekte integrasjon</span>
+          </div>
+          <div id="mount-chat" class="sf-demo-mount">
+            <p class="sf-mount-placeholder">Klargjør simulert kundesvarsmodul…</p>
+          </div>
+        </section>
+
+        <!-- Panel 3: Calendar -->
+        <section role="tabpanel" id="panel-calendar" class="sf-tabpanel" aria-labelledby="tab-calendar" hidden>
+          <div class="sf-tabpanel-header">
+            <div class="sf-tabpanel-title-group">
+              <h3 class="sf-tabpanel-title">3. Kalenderbooking og påminnelser</h3>
+              <p class="sf-muted-copy">Velg ledig tidsluke med konfliktsjekk mot opptatte timer, sett påminnelse (24t / 2t) og inspiser generert .ics-invitasjon.</p>
+            </div>
+            <span class="sf-badge sf-badge-prototype">Simulert prototype – ikke ekte integrasjon</span>
+          </div>
+          <div id="mount-calendar" class="sf-demo-mount">
+            <p class="sf-mount-placeholder">Klargjør simulert kalendermodul…</p>
+          </div>
+        </section>
+
+        <!-- Panel 4: CRM -->
+        <section role="tabpanel" id="panel-crm" class="sf-tabpanel" aria-labelledby="tab-crm" hidden>
+          <div class="sf-tabpanel-header">
+            <div class="sf-tabpanel-title-group">
+              <h3 class="sf-tabpanel-title">4. Fra rotete e-post til strukturert CRM-kort</h3>
+              <p class="sf-muted-copy">Trekk ut kontaktfelter fra fritekst, oppdag manglende opplysninger eller duplikater, og flytt saker mellom Ny, Trenger sjekk, Klar og Avtalt.</p>
+            </div>
+            <span class="sf-badge sf-badge-prototype">Simulert prototype – ikke ekte integrasjon</span>
+          </div>
+          <div id="mount-crm" class="sf-demo-mount">
+            <p class="sf-mount-placeholder">Klargjør simulert CRM-modul…</p>
+          </div>
+        </section>
+
+        <!-- Panel 5: Email -->
+        <section role="tabpanel" id="panel-email" class="sf-tabpanel" aria-labelledby="tab-email" hidden>
+          <div class="sf-tabpanel-header">
+            <div class="sf-tabpanel-title-group">
+              <h3 class="sf-tabpanel-title">5. E-postoppfølging med obligatorisk menneskesjekk</h3>
+              <p class="sf-muted-copy">Generer norske svar- og oppfølgingsutkast med valgfri inkludering av ledige tider — utsending er teknisk låst til en medarbeider bekrefter.</p>
+            </div>
+            <span class="sf-badge sf-badge-prototype">Simulert prototype – ikke ekte integrasjon</span>
+          </div>
+          <div id="mount-email" class="sf-demo-mount">
+            <p class="sf-mount-placeholder">Klargjør simulert e-postmodul…</p>
+          </div>
+        </section>
+
+        <!-- Panel 6: Automation -->
+        <section role="tabpanel" id="panel-automation" class="sf-tabpanel" aria-labelledby="tab-automation" hidden>
+          <div class="sf-tabpanel-header">
+            <div class="sf-tabpanel-title-group">
+              <h3 class="sf-tabpanel-title">6. Regler og stoppunkter for rutinearbeid</h3>
+              <p class="sf-muted-copy">Definer «Når + Hvis → Handling», skru regler av/på og kjør testhendelser som viser nøyaktig hvor arbeidsflyten stopper for menneskelig sjekk.</p>
+            </div>
+            <span class="sf-badge sf-badge-prototype">Simulert prototype – ikke ekte integrasjon</span>
+          </div>
+          <div id="mount-automation" class="sf-demo-mount">
+            <p class="sf-mount-placeholder">Klargjør simulert regelmotor…</p>
+          </div>
+        </section>
+
+        <!-- Panel 7: Integrations / API / MCP -->
+        <section role="tabpanel" id="panel-integrations" class="sf-tabpanel" aria-labelledby="tab-integrations" hidden>
+          <div class="sf-tabpanel-header">
+            <div class="sf-tabpanel-title-group">
+              <h3 class="sf-tabpanel-title">7. Tekniske integrasjonsmønstre &amp; MCP / JSON-RPC Sandkasse</h3>
+              <p class="sf-muted-copy">Verifiserte API- og Model Context Protocol-spesifikasjoner vist som tekniske arkitektureksempler (ikke offisielle Svarflyt-connectorer).</p>
+            </div>
+            <span class="sf-badge sf-badge-prototype">Simulert prototype – ikke ekte integrasjon</span>
+          </div>
+          <div id="mount-integrations" class="sf-demo-mount">
+            <p class="sf-mount-placeholder">Klargjør simulert integrasjons- og MCP-sandkasse…</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Cross-Demo Live Activity Log (#aktivitetslogg, #activity-log-list) -->
+    <section id="aktivitetslogg" class="sf-section" aria-labelledby="activity-log-heading">
+      <div class="sf-container">
+        <div class="sf-activity-card">
+          <div class="sf-card-header">
+            <div>
+              <p class="sf-eyebrow">SANNTIDSLOGG PÅ TVERS AV MODULENE</p>
+              <h2 id="activity-log-heading" class="sf-card-title">Hendelses- og kontrollspor i denne økten</h2>
+            </div>
+            <span class="sf-badge sf-badge-prototype">Kun i lokalt minne som standard</span>
+          </div>
+          <ul id="activity-log-list" class="sf-activity-list" aria-live="polite">
+            <li class="sf-activity-item">
+              <span>Showroom klart – utforsk en av de 7 fanene over for å registrere simulerte hendelser.</span>
+              <span class="sf-activity-time">00:00</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Privacy & Local Storage Consent Dialog -->
+  <dialog id="privacy-dialog" class="sf-dialog" aria-labelledby="privacy-dialog-title">
+    <div class="sf-dialog-header">
+      <div>
+        <p class="sf-eyebrow">PERSONVERN OG LOKAL LAGRING</p>
+        <h2 id="privacy-dialog-title" class="sf-dialog-title">Null sporing – du styrer lokal lagring</h2>
+      </div>
+    </div>
+
+    <div class="sf-dialog-body">
+      <p>
+        <strong>Dette interaktive showroomet har 0 sporing:</strong> Vi laster ingen tredjepartsskript (ingen Google Analytics, ingen Clarity, ingen eksterne fonter) og sender ingenting du skriver i demoene ut av nettleseren din.
+      </p>
+      <p>
+        Som standard lever alle endringer kun i nettleserminnet og forsvinner når du lukker fanen. Kun dersom du selv krysser av under, lagres prøvetilstanden lokalt på din egen enhet under nøkkelen <code>svarflyt_showroom_prototype_v1</code>.
+      </p>
+
+      <div class="sf-dialog-consent-box">
+        <label class="sf-checkbox-row" for="consent-local-storage">
+          <input type="checkbox" id="consent-local-storage">
+          <span>
+            <strong>Husk mine demo-endringer lokalt i denne nettleseren</strong><br>
+            <span class="sf-hint">Valgfritt (av som standard). Skrur du av bryteren, slettes lagrede demodata umiddelbart.</span>
+          </span>
+        </label>
+      </div>
+
+      <p class="sf-muted-copy">
+        For offisiell kontakt eller spørsmål om personvern på hovedsiden <a href="https://svarflyt.no/" target="_blank" rel="noopener noreferrer">svarflyt.no</a>, send e-post til <a href="mailto:Jonathan@svarflyt.no">Jonathan@svarflyt.no</a>. Skriv aldri sensitive personopplysninger i åpne demoskjemaer.
+      </p>
+    </div>
+
+    <div class="sf-dialog-actions">
+      <button type="button" id="clear-local-data-btn" class="sf-btn sf-btn-danger-outline sf-btn-sm">
+        Slett lokale data nå
+      </button>
+      <button type="button" id="close-privacy-btn" class="sf-btn sf-btn-primary sf-btn-sm">
+        Lukk
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Footer -->
+  <footer class="sf-footer">
+    <div class="sf-container">
+      <div class="sf-footer-grid">
+        <div class="sf-stack">
+          <p class="sf-brand">
+            <img class="sf-brand-mark" src="./assets/favicon.svg" width="22" height="22" alt="">
+            <span>SVARFLYT.</span>
+            <span class="sf-brand-tag">Simulert Showroom</span>
+          </p>
+          <p>
+            <strong>Simulert prototype – ikke ekte integrasjon.</strong> Dette produkt-showroomet er bygget som en frittstående teknisk demonstrasjon rundt offentlig informasjon fra
+            <a href="https://svarflyt.no/" target="_blank" rel="noopener noreferrer">https://svarflyt.no/</a>.
+          </p>
+        </div>
+
+        <div class="sf-stack">
+          <p class="sf-label">Lenker og offisiell kontakt</p>
+          <div class="sf-footer-links">
+            <a href="https://svarflyt.no/" target="_blank" rel="noopener noreferrer">Offisiell svarflyt.no</a>
+            <a href="mailto:Jonathan@svarflyt.no">Jonathan@svarflyt.no</a>
+            <button type="button" id="footer-privacy-btn" class="sf-link-btn" data-open-privacy="true">
+              Personvern og lagring
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sf-footer-bottom">
+        <span>Behovet først. Verktøyene etterpå. · Få AI på jobb. Uten å ansette.</span>
+        <span>Ingen informasjonskapsler for sporing · Kun lokale ressurser</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./scripts/app.js"></script>
+</body>
+</html>
