@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rhuidean // 2-Lags Fotografisk Minnesystem for AI-Agenter</title>
+  <meta name="description" content="To-lags fotografisk langtidsminne for Hermes, SuperGrok OS, Codex, AGY, Qwen og Cline: 10 000 tegn Tier 1 kjerneminne + SQLite FTS5/WAL og ChromaDB RAG-søk.">
+  <link rel="canonical" href="https://tussienorway.github.io/rhuidean/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080b14;
+      --surface: #0f1628;
+      --surface-alt: #141e36;
+      --border: #1e293b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --violet: #a78bfa;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --code-bg: #050811;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(167, 139, 250, 0.14), transparent),
+        radial-gradient(ellipse 50% 35% at 90% 10%, rgba(56, 189, 248, 0.10), transparent),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .top-nav a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .hero { margin-bottom: 36px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(167, 139, 250, 0.15);
+      border: 1px solid var(--violet);
+      color: #ddd6fe;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 780px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .grid .card { margin-bottom: 0; }
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    p { color: var(--muted); margin-bottom: 12px; }
+    p:last-child { margin-bottom: 0; }
+    ul {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      color: #cbd5e1;
+    }
+    li strong { color: #fff; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      line-height: 1.55;
+      margin-top: 10px;
+    }
+    code {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88em;
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .pill {
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .alias-box {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.14), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+    }
+    .alias-cmd {
+      font-family: 'Fira Code', monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 6px 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a href="../">← Tilbake til tussienorway.github.io</a>
+      <span style="color: var(--muted); font-size: 0.85rem;">Wheel of Time Alias: <code>rhuidean</code></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">2-Lags Fotografisk Minne · SQLite + ChromaDB RAG</div>
+      <h1>Rhuidean — Fotografisk Langtidsminne</h1>
+      <p class="subtitle">
+        Et permanent, to-lags minnesystem for AI-agenter som kombinerer utvidet kjerneminne i systemprompten med en lokal SQLite-katalog og semantisk ChromaDB RAG-søk for presis gjenfinning over måneder og år — inkludert vage spørsmål på norsk og engelsk.
+      </p>
+    </header>
+
+    <section class="alias-box">
+      <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: #ddd6fe; font-weight: 700;">Valgt Wheel of Time-alias</div>
+      <div class="alias-cmd">rhuidean</div>
+      <p>
+        Oppkalt etter glassøylene i <strong>Rhuidean</strong> — byen i Aiel Waste der hele historien og alle tidligere liv huskes feilfritt. Registrert i <code>~/.bash_aliases</code> til <code>/home/tussie/.hermes/plugins/photographic_memory/rhuidean.sh</code>.
+      </p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>Lag 1 · Kjerneminne (MEMORY.md)</h3>
+        <p>Hermes sitt innebygde kjerneminne økt fra <strong>2 200 → 10 000 tegn</strong> (ca. 4,5× større aktiv kontekst).</p>
+        <p>Når kjerneminnet nærmer seg grensen eller eldre fakta skiftes ut, blir de automatisk speilet over i Lag 2 slik at ingenting går tapt.</p>
+      </div>
+      <div class="card">
+        <h3>Lag 2 · SQLite + ChromaDB RAG</h3>
+        <p><strong>SQLite WAL + FTS5</strong> er autoritativ hovedkatalog med BM25-søk, tidsstempler, kategorier og <code>reconcile()</code>-selvreparasjon.</p>
+        <p><strong>ChromaDB + FastEmbed</strong> (<code>paraphrase-multilingual-MiniLM-L12-v2</code>, tuned HNSW) finner minner på tvers av formuleringer og språk med &lt;10 ms p50-latens på 10 000 rader.</p>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top: 24px;">
+      <h2>Hva som er bygget</h2>
+      <ul>
+        <li><strong>Hybrid gjenfinning for vage og presise spørsmål:</strong> Støyord i spørringer som «husker du noe som skjedde for en stund siden…» strippes før embedding, kombineres med FTS5 AND-first/OR-backfill, monoton BM25-normalisering og myk tidsforsterkning (<code>extract_temporal_hint</code>).</li>
+        <li><strong>Fakta-sikker deduplisering:</strong> Semantisk dedup på <code>0.96</code> blokkeres automatisk hvis tall, koder, stedsnavn eller entitetstokens skiller seg (forhindrer datatap ved like mal-notater).</li>
+        <li><strong>Produksjonsherdet samtidighet:</strong> <code>fcntl.flock</code> + generasjonsteller beskytter ChromaDB på tvers av samtidige prosesser, kombinert med 15 s SQLite <code>busy_timeout</code>, tråd-grenser (<code>threads=2</code>) og automatisk nedstengnings-checkpoint.</li>
+        <li><strong>Stresstestet og multi-modell-revidert:</strong> Verifisert med 10 000-rads skala/parafraze/tverrspråklig benchmark (9/9 hits@1, 0 falske positiver, 9,85 ms p50) og 6-scenariers stresstest under live ressursmonitorering, med revisjonsrunder via Gemini Neon/Argon.</li>
+      </ul>
+      <div class="pill-row">
+        <span class="pill">Hermes (default + 5 profiler)</span>
+        <span class="pill">SuperGrok OS</span>
+        <span class="pill">Codex CLI (MCP)</span>
+        <span class="pill">Antigravity / AGY (MCP)</span>
+        <span class="pill">Qwen CLI (MCP)</span>
+        <span class="pill">Cline CLI (MCP)</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Hvordan man starter og bruker det</h2>
+      <p>Etter ny terminal (eller <code>source ~/.bash_aliases</code>) kan <code>rhuidean</code> kjøres direkte:</p>
+      <pre><code># Vis status for Lag 1 (MEMORY.md), Lag 2 (SQLite + ChromaDB) og sync-helse
+rhuidean
+rhuidean status
+
+# Lagre et nytt langtidsminne direkte
+rhuidean remember "Vi installerte nytt solcellepanel og 12V litiumbatteri på hytta." --category fact
+
+# Semantisk / vagt søk på norsk eller engelsk
+rhuidean recall "husker du noe vi gjorde med hytta i sommer?" --top-k 5
+
+# Selvreparer eventuell usynkronisert vektorindeks og arkiver et minne
+rhuidean reconcile
+rhuidean archive &lt;memory_id&gt;
+
+# Start Hermes-chat eller MCP-server (stdio)
+rhuidean chat
+rhuidean mcp</code></pre>
+      <p style="margin-top: 14px;">
+        For alle CLI- og IDE-agenter med MCP-støtte (Codex, AGY, Qwen, Cline) og i SuperGrok OS er verktøyene <code>photographic_remember</code>, <code>photographic_recall</code>, <code>photographic_archive</code> og <code>photographic_memory_stats</code> allerede registrert.
+      </p>
+    </section>
+  </div>
+</body>
+</html>
