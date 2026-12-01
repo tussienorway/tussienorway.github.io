@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuendillar — AGY Skjermdokumentasjon & Svarm-monitor</title>
+    <style>
+        :root {
+            --bg: #090d13;
+            --card: #151b23;
+            --border: #30363d;
+            --text: #e6edf3;
+            --accent: #58a6ff;
+            --gold: #d29922;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 30px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1, h2, h3 { color: #fff; margin-top: 24px; margin-bottom: 12px; }
+        h1 { font-size: 2.2rem; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .wot-tag {
+            display: inline-block;
+            background: #d2992222;
+            color: var(--gold);
+            border: 1px solid #d2992244;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        code, pre {
+            background: #1f242c;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: monospace;
+        }
+        code { padding: 2px 6px; color: #79c0ff; }
+        pre { padding: 16px; overflow-x: auto; margin: 16px 0; }
+        .box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 8px; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <span class="wot-tag">Wheel of Time: Heartstone (Cuendillar)</span>
+    <h1>🛡️ Cuendillar — Skjermdokumentasjon for AGY-svermen</h1>
+
+    <p>
+        <strong>Cuendillar</strong> er et autonomt verktøy som tar periodiske skjermbilder av skrivebordet (standard hvert 20. sekund) og bygger en interaktiv, visuell HTML-tidslinje i sanntid. Dette gjør det enkelt for Dragen / operatøren å evaluere hvordan AGY-svermen jobber, oppdage eventuelle stalls eller rare vindusfaser, og dokumentere fullstendige arbeidsøkter.
+    </p>
+
+    <div class="box">
+        <h3>⚡ Hva er laget?</h3>
+        <ul>
+            <li><strong>Skjermbildeopptak:</strong> Benytter <code>scrot</code> / <code>maim</code> med lav ressursbruk.</li>
+            <li><strong>Aktiv kontekst-logging:</strong> Logger aktivt vindunavn (via <code>xdotool</code>) og antall kjørende AGY/Gemini prosesser per snapshot.</li>
+            <li><strong>Interaktiv HTML-rapport:</strong> Bygger automatisk <code>index.html</code> i sesjonsmappen med mørkt tema, tidsstempel, statistikk og fullskjerm-visning.</li>
+            <li><strong>Automatisk indeksering:</strong> Nyeste bilde vises alltid først, med live statusoppdatering for hver syklus.</li>
+        </ul>
+    </div>
+
+    <h2>🚀 Hvordan starte</h2>
+    <p>Verktøyet kan startes direkte med det nye Wheel of Time-aliaset eller skriptstien:</p>
+    <pre><code># Standard oppstart (tar bilde hvert 20. sekund til du trykker Ctrl+C):
+cuendillar
+
+# Egendefinert intervall (f.eks. hvert 10. sekund):
+cuendillar --interval 10
+
+# Testkjøring med et bestemt antall bilder (f.eks. 5 bilder):
+cuendillar --interval 5 --max-shots 5</code></pre>
+
+    <h2>🔍 Vise fremdriften etterpå</h2>
+    <p>Når økten kjører eller er ferdig, åpner du bare den genererte rapporten i nettleseren:</p>
+    <pre><code>xdg-open ~/screenshots/session_&lt;tidsstempel&gt;/index.html</code></pre>
+
+    <h2>⚔️ Wheel of Time Alias</h2>
+    <div class="box">
+        <p>Lagt inn i <code>~/.bash_aliases</code>:</p>
+        <pre><code>alias cuendillar='/home/tussie/bin/agy-screen-monitor'
+alias agy-monitor='/home/tussie/bin/agy-screen-monitor'</code></pre>
+        <p><em>"Cuendillar, også kjent som hjerte-stein, kan ikke ødelegges og absorberer all energi rettet mot det. På samme måte bevarer dette verktøyet en uforgjengelig historikk over hele AGY-svermens skapelse."</em></p>
+    </div>
+
+    <p><a href="../">← Tilbake til tussienorway.github.io</a></p>
+</body>
+</html>
