@@ -3,47 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tussie Norway · Autonome AI-agenter, Svermer & WoT Tooling</title>
-  <meta name="description" content="Autonome multi-agent svermer (AGY-Swarm), fotografisk minne (Rhuidean), sanntids skjermmonitor (Cuendillar), auto-pruner (Balefire) og B2B AI-løsninger." />
+  <title>Tussie Norway · AI Architecture, Multi-Agent Swarms & WoT Tooling</title>
+  <meta name="description" content="Next-gen autonom AI-arkitektur på GitHub Pages. Multi-agent svermer (AGY-Swarm), fotografisk minne (Rhuidean), sanntids skjermmonitor (Cuendillar), auto-pruner (Balefire) og B2B-løsninger." />
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml" />
 
   <style>
     :root {
-      --bg: #090d16;
-      --card-bg: #121824;
-      --card-hover: #182232;
-      --border: #222f44;
-      --border-bright: #384d6f;
-      --text: #c9d5e8;
-      --text-bright: #ffffff;
-      --text-muted: #7e8fa6;
-      --accent-blue: #3b82f6;
-      --accent-cyan: #06b6d4;
-      --accent-gold: #f59e0b;
-      --accent-green: #10b981;
-      --accent-purple: #8b5cf6;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      --bg: #07090e;
+      --card-bg: rgba(16, 22, 34, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-hover-border: rgba(99, 102, 241, 0.4);
+      --text-main: #e2e8f0;
+      --text-muted: #8492a6;
+      --text-white: #ffffff;
+      
+      --glow-blue: rgba(59, 130, 246, 0.15);
+      --glow-purple: rgba(147, 51, 234, 0.15);
+      --glow-amber: rgba(245, 158, 11, 0.15);
+      --glow-emerald: rgba(16, 185, 129, 0.15);
+
+      --color-primary: #6366f1;
+      --color-cyan: #06b6d4;
+      --color-emerald: #10b981;
+      --color-amber: #f59e0b;
+      --color-rose: #f43f5e;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    
     body {
-      background: var(--bg);
-      color: var(--text);
+      background-color: var(--bg);
+      color: var(--text-main);
       font-family: var(--font-sans);
       line-height: 1.6;
-      padding-bottom: 80px;
       overflow-x: hidden;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(147, 51, 234, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
     }
 
-    /* TOPBAR */
+    /* GLASS TOPBAR */
     header.topbar {
       position: sticky;
       top: 0;
-      z-index: 100;
-      backdrop-filter: blur(12px);
-      background: rgba(9, 13, 22, 0.85);
-      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 9, 14, 0.8);
+      border-bottom: 1px solid var(--card-border);
       padding: 14px 28px;
       display: flex;
       justify-content: space-between;
@@ -54,50 +66,51 @@
       align-items: center;
       gap: 12px;
       text-decoration: none;
-      color: var(--text-bright);
+      color: var(--text-white);
       font-weight: 700;
       font-size: 1.15rem;
     }
-    .brand-logo {
-      width: 32px;
-      height: 32px;
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
-      border-radius: 8px;
+    .brand-avatar {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      border-radius: 9px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
       font-weight: 900;
       font-size: 0.95rem;
-      box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
     }
-    .status-badge {
+    .live-status {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--accent-green);
+      gap: 7px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--color-emerald);
       font-size: 0.78rem;
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 20px;
       font-weight: 600;
     }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      background: var(--accent-green);
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--color-emerald);
       border-radius: 50%;
-      box-shadow: 0 0 8px var(--accent-green);
+      box-shadow: 0 0 8px var(--color-emerald);
       animation: pulse 2s infinite;
     }
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
+      50% { opacity: 0.3; transform: scale(0.8); }
     }
+
     nav.top-nav {
       display: flex;
-      gap: 18px;
+      gap: 20px;
       align-items: center;
     }
     nav.top-nav a {
@@ -105,410 +118,502 @@
       text-decoration: none;
       font-size: 0.88rem;
       font-weight: 500;
-      transition: color 0.15s;
+      transition: color 0.15s ease;
     }
     nav.top-nav a:hover {
-      color: var(--text-bright);
+      color: var(--text-white);
     }
-    .btn-github {
-      background: #1e293b;
-      border: 1px solid var(--border-bright);
-      color: #fff;
+    .btn-gh {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-white);
       padding: 6px 14px;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 0.85rem;
-      text-decoration: none;
       font-weight: 600;
-      transition: all 0.2s;
+      text-decoration: none;
+      transition: all 0.2s ease;
     }
-    .btn-github:hover {
-      background: #334155;
-      border-color: var(--accent-blue);
+    .btn-gh:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--color-primary);
     }
 
     /* CONTAINER */
     .container {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
     /* HERO */
     .hero {
-      padding: 64px 0 40px;
+      padding: 72px 0 48px;
       text-align: center;
+      position: relative;
     }
     .hero-badge {
-      display: inline-block;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      color: var(--accent-gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 5px 14px;
-      border-radius: 20px;
-      margin-bottom: 20px;
+      padding: 5px 16px;
+      border-radius: 30px;
+      margin-bottom: 24px;
       letter-spacing: 0.5px;
-      text-transform: uppercase;
     }
     .hero h1 {
-      font-size: 2.8rem;
+      font-size: 3.4rem;
       font-weight: 800;
-      color: var(--text-bright);
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 16px;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      color: var(--text-white);
     }
-    .hero h1 span {
-      background: linear-gradient(135deg, #60a5fa, #38bdf8);
+    .hero h1 span.gradient-text {
+      background: linear-gradient(135deg, #a5b4fc 0%, #38bdf8 50%, #c084fc 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .hero p {
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       color: var(--text-muted);
-      max-width: 760px;
-      margin: 0 auto 32px;
+      max-width: 740px;
+      margin: 0 auto 36px;
       line-height: 1.6;
     }
 
-    /* HERO STATS */
+    /* STATS STRIP */
     .hero-stats {
-      display: flex;
-      justify-content: center;
-      gap: 24px;
-      margin-bottom: 48px;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 900px;
+      margin: 0 auto 64px;
     }
-    .stat-pill {
+    .stat-box {
       background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 24px;
-      text-align: left;
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 16px 20px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .stat-pill .num {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--text-bright);
+    .stat-box:hover {
+      transform: translateY(-2px);
+      border-color: var(--card-hover-border);
+    }
+    .stat-box .val {
+      font-size: 1.7rem;
+      font-weight: 800;
       font-family: var(--font-mono);
+      color: var(--text-white);
     }
-    .stat-pill .lbl {
-      font-size: 0.78rem;
+    .stat-box .lbl {
+      font-size: 0.75rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
+      margin-top: 4px;
     }
 
-    /* SECTION TITLE */
-    .section-header {
+    /* SECTION HEADER */
+    .sec-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+      margin-bottom: 28px;
     }
-    .section-header h2 {
-      font-size: 1.45rem;
+    .sec-head h2 {
+      font-size: 1.6rem;
       font-weight: 700;
-      color: var(--text-bright);
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      color: var(--text-white);
+      letter-spacing: -0.02em;
     }
-    .section-header p {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    /* FLAGSHIP RADAR */
-    .flagship-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-      gap: 20px;
-      margin-bottom: 56px;
-    }
-    .flagship-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      text-decoration: none;
-      color: inherit;
-    }
-    .flagship-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-bright);
-      background: var(--card-hover);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-    }
-    .flagship-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 5px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .badge.swarm { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
-    .badge.wot { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .badge.memory { background: rgba(139, 92, 246, 0.2); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.4); }
-    .badge.security { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .badge.b2b { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4); }
-
-    .alias-pill {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      background: #1e293b;
-      color: #94a3b8;
-      padding: 2px 8px;
-      border-radius: 4px;
-      border: 1px solid #334155;
-    }
-    .flagship-card h3 {
-      font-size: 1.25rem;
-      color: var(--text-bright);
-      margin-bottom: 8px;
-      font-weight: 700;
-    }
-    .flagship-card p {
+    .sec-head p {
       font-size: 0.9rem;
       color: var(--text-muted);
-      line-height: 1.5;
-      margin-bottom: 20px;
-      flex-grow: 1;
+      margin-top: 4px;
     }
-    .card-footer-action {
+
+    /* ==========================================================================
+       MODERN BENTO-GRID LAYOUT (Industry Standard AI Developer Showcase)
+       ========================================================================== */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-auto-rows: minmax(220px, auto);
+      gap: 20px;
+      margin-bottom: 72px;
+    }
+
+    .bento-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bento-item::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    }
+    .bento-item:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-hover-border);
+      background: rgba(22, 30, 46, 0.85);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Sizing in Bento */
+    .col-span-8 { grid-column: span 8; }
+    .col-span-4 { grid-column: span 4; }
+    .col-span-6 { grid-column: span 6; }
+    .col-span-12 { grid-column: span 12; }
+
+    /* Card Glow Accents */
+    .glow-blue:hover { box-shadow: 0 16px 36px var(--glow-blue); }
+    .glow-purple:hover { box-shadow: 0 16px 36px var(--glow-purple); }
+    .glow-amber:hover { box-shadow: 0 16px 36px var(--glow-amber); }
+    .glow-emerald:hover { box-shadow: 0 16px 36px var(--glow-emerald); }
+
+    .bento-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent-blue);
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
+      margin-bottom: 16px;
+    }
+    .bento-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .tag-swarm { background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3); }
+    .tag-wot { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .tag-mem { background: rgba(147, 51, 234, 0.15); color: #c084fc; border: 1px solid rgba(147, 51, 234, 0.3); }
+    .tag-sec { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .alias-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      padding: 3px 9px;
+      border-radius: 6px;
     }
 
-    /* WOT VAULT SECTION */
-    .wot-vault {
-      background: linear-gradient(180deg, #121824 0%, #0c121b 100%);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px;
-      margin-bottom: 56px;
+    .bento-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-white);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
     }
-    .wot-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-      margin-top: 20px;
+    .bento-desc {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 24px;
     }
-    .cmd-card {
+
+    /* Live preview simulation widget inside card */
+    .card-preview-bar {
       background: #090e17;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #38bdf8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .bento-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #818cf8;
+    }
+    .bento-item:hover .bento-footer span:last-child {
+      transform: translateX(4px);
+    }
+    .bento-footer span:last-child {
+      transition: transform 0.2s ease;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE LIVE TERMINAL PLAYGROUND (Wheel of Time Vault)
+       ========================================================================== */
+    .terminal-section {
+      background: rgba(10, 14, 22, 0.8);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 72px;
+      position: relative;
+    }
+    .term-window {
+      background: #070a10;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      margin-top: 24px;
+    }
+    .term-header {
+      background: #0f141f;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .term-dot.red { background: #ef4444; }
+    .term-dot.yellow { background: #f59e0b; }
+    .term-dot.green { background: #10b981; }
+    .term-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .term-body {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .cmd-pill-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 8px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      transition: border-color 0.15s ease;
     }
-    .cmd-header {
+    .cmd-pill-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+    .cmd-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
     .cmd-name {
       font-family: var(--font-mono);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
-      color: var(--accent-gold);
+      color: var(--color-amber);
     }
     .cmd-desc {
       font-size: 0.82rem;
       color: var(--text-muted);
     }
-    .cmd-code-row {
+    .cmd-exec-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #030712;
-      border: 1px solid #1f2937;
+      background: #030508;
+      border: 1px solid rgba(255, 255, 255, 0.05);
       border-radius: 6px;
       padding: 6px 10px;
     }
-    .cmd-code-row code {
+    .cmd-exec-row code {
       font-family: var(--font-mono);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #38bdf8;
+      flex-grow: 1;
       overflow-x: auto;
       white-space: nowrap;
-      flex-grow: 1;
     }
     .copy-btn {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: var(--text);
-      padding: 3px 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      padding: 4px 10px;
       font-size: 0.72rem;
       border-radius: 4px;
       cursor: pointer;
-      transition: all 0.15s;
+      font-weight: 600;
+      transition: all 0.15s ease;
     }
     .copy-btn:hover {
-      background: var(--accent-blue);
+      background: var(--color-primary);
       color: #fff;
-      border-color: var(--accent-blue);
     }
     .copy-btn.copied {
-      background: var(--accent-green);
+      background: var(--color-emerald);
       color: #fff;
-      border-color: var(--accent-green);
     }
 
-    /* FILTER & SEARCH BAR */
-    .filter-section {
-      margin-bottom: 24px;
-    }
-    .filter-bar {
+    /* ==========================================================================
+       CLIENT-SIDE SEARCH & FILTERABLE CATALOG
+       ========================================================================== */
+    .filter-ctrls {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 16px;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 24px;
     }
-    .search-input-wrapper {
+    .search-box {
       position: relative;
-      flex-grow: 1;
-      max-width: 450px;
+      flex: 1;
+      max-width: 460px;
     }
-    .search-input-wrapper input {
+    .search-box input {
       width: 100%;
       background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px 10px 38px;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px 16px 12px 42px;
       color: #fff;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: all 0.2s;
     }
-    .search-input-wrapper input:focus {
-      border-color: var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    .search-box input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
     }
     .search-icon {
       position: absolute;
-      left: 12px;
+      left: 14px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
-      font-size: 0.85rem;
     }
-    .filter-pills {
+
+    .filter-chips {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .filter-btn {
+    .chip {
       background: var(--card-bg);
-      border: 1px solid var(--border);
+      border: 1px solid var(--card-border);
       color: var(--text-muted);
-      padding: 6px 14px;
-      border-radius: 20px;
+      padding: 8px 16px;
+      border-radius: 30px;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
     }
-    .filter-btn:hover, .filter-btn.active {
-      background: var(--accent-blue);
+    .chip:hover, .chip.active {
+      background: var(--color-primary);
       color: #fff;
-      border-color: var(--accent-blue);
+      border-color: var(--color-primary);
     }
 
-    /* CATALOG GRID */
-    .catalog-grid {
+    .catalog-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+      margin-bottom: 80px;
     }
-    .catalog-card {
+    .cat-card {
       background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       text-decoration: none;
       color: inherit;
-      transition: all 0.15s;
+      transition: all 0.2s;
     }
-    .catalog-card:hover {
-      border-color: var(--border-bright);
-      transform: translateY(-2px);
-      background: var(--card-hover);
+    .cat-card:hover {
+      border-color: var(--card-hover-border);
+      transform: translateY(-3px);
+      background: rgba(22, 30, 46, 0.9);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.4);
     }
-    .catalog-card-header {
+    .cat-card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 12px;
+    }
+    .cat-card h3 {
+      font-size: 1.15rem;
+      color: var(--text-white);
       margin-bottom: 8px;
     }
-    .catalog-card h4 {
-      font-size: 1.05rem;
-      color: var(--text-bright);
-      margin-bottom: 6px;
-    }
-    .catalog-card p {
-      font-size: 0.84rem;
+    .cat-card p {
+      font-size: 0.88rem;
       color: var(--text-muted);
       line-height: 1.5;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
       flex-grow: 1;
     }
-    .catalog-card-footer {
-      font-size: 0.78rem;
-      color: var(--accent-blue);
-      font-weight: 600;
+    .cat-card-action {
       display: flex;
       align-items: center;
-      gap: 4px;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--color-cyan);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 12px;
     }
 
     /* FOOTER */
     footer {
-      border-top: 1px solid var(--border);
-      padding: 40px 0 20px;
-      margin-top: 60px;
+      border-top: 1px solid var(--card-border);
+      padding: 48px 0 24px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: var(--text-muted);
     }
-    footer a {
-      color: var(--accent-blue);
-      text-decoration: none;
-    }
-    footer a:hover {
-      text-decoration: underline;
-    }
+    footer a { color: var(--color-cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
 
-    @media (max-width: 768px) {
-      .hero h1 { font-size: 2rem; }
+    @media (max-width: 992px) {
+      .col-span-8, .col-span-4, .col-span-6 { grid-column: span 12; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .hero h1 { font-size: 2.5rem; }
+    }
+    @media (max-width: 640px) {
       nav.top-nav { display: none; }
-      .search-input-wrapper { max-width: 100%; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.1rem; }
     }
   </style>
 </head>
@@ -517,19 +622,19 @@
   <!-- TOPBAR -->
   <header class="topbar">
     <a href="/" class="brand">
-      <div class="brand-logo">TN</div>
+      <div class="brand-avatar">TN</div>
       <span>Tussie Norway</span>
     </a>
-    <div class="status-badge">
-      <span class="status-dot"></span>
-      <span>Multi-Agent Swarm Operativ</span>
+    <div class="live-status">
+      <span class="pulse-dot"></span>
+      <span>Autonomous Swarm Active</span>
     </div>
     <nav class="top-nav">
-      <a href="#flaggskip">Flaggskip</a>
-      <a href="#wot-vault">WoT Aliaser</a>
+      <a href="#bento">Flaggskip</a>
+      <a href="#wot-vault">WoT Vault</a>
       <a href="#katalog">Katalog</a>
-      <a href="/b2b-showroom/">B2B Showroom</a>
-      <a href="https://github.com/tussienorway" target="_blank" class="btn-github">GitHub ↗</a>
+      <a href="b2b-showroom/">Showroom (100+)</a>
+      <a href="https://github.com/tussienorway" target="_blank" class="btn-gh">GitHub ↗</a>
     </nav>
   </header>
 
@@ -537,238 +642,270 @@
 
     <!-- HERO -->
     <section class="hero">
-      <div class="hero-badge">⚡ The Pattern Weaves · High-Density AI Stack</div>
-      <h1>Autonome AI-agenter, Svermer & <span>Wheel of Time Tooling</span></h1>
+      <div class="hero-badge">
+        <span>⚡</span>
+        <span>The Pattern Weaves · High-Density AI Agent Stack</span>
+      </div>
+      <h1>Autonome AI-agenter, Svermer & <br><span class="gradient-text">Wheel of Time Tooling</span></h1>
       <p>
-        Produksjonsklare lokale AI-agenter, isolerte multi-agent worktrees, fotografisk RAG-minne,
-        sanntids skjermdokumentasjon og spesialiserte B2B-plattformer.
+        Next-generation lokal AI-arkitektur: isolerte Git worktrees, fotografisk minne med MCP,
+        sanntids skjermdokumentasjon og spesialiserte B2B AI-plattformer.
       </p>
 
       <div class="hero-stats">
-        <div class="stat-pill">
-          <div class="num">100%</div>
+        <div class="stat-box">
+          <div class="val">100%</div>
           <div class="lbl">Lokal & Ufiltrert Kjøring</div>
         </div>
-        <div class="stat-pill">
-          <div class="num">12+</div>
+        <div class="stat-box">
+          <div class="val">12+</div>
           <div class="lbl">Wheel of Time Aliaser</div>
         </div>
-        <div class="stat-pill">
-          <div class="num">100+</div>
+        <div class="stat-box">
+          <div class="val">100+</div>
           <div class="lbl">B2B Prototyper & Kunder</div>
         </div>
-        <div class="stat-pill">
-          <div class="num">Sub-20s</div>
+        <div class="stat-box">
+          <div class="val">Sub-20s</div>
           <div class="lbl">Live Skjermdokumentasjon</div>
         </div>
       </div>
     </section>
 
-    <!-- FLAGSHIP RADAR -->
-    <section id="flaggskip">
-      <div class="section-header">
+    <!-- BENTO GRID SHOWCASE (MODERN BEST-PRACTICE) -->
+    <section id="bento">
+      <div class="sec-head">
         <div>
-          <h2>🚀 Kjerne-innovasjoner & Flaggskip</h2>
-          <p>Aktive hovedsystemer for agent-orkestrering, minne og overvåking</p>
+          <h2>⚡ Kjerne-innovasjoner (Bento Grid)</h2>
+          <p>Autonome multi-agent orkestreringer, minnearkitektur og overvåking</p>
         </div>
       </div>
 
-      <div class="flagship-grid">
-        <!-- AGY-SWARM -->
-        <a href="agy-swarm/" class="flagship-card">
-          <div class="flagship-top">
-            <span class="badge swarm">Multi-Agent</span>
-            <span class="alias-pill">ashaman</span>
+      <div class="bento-grid">
+
+        <!-- 1. AGY-SWARM (Large Hero Bento Card: Span 8) -->
+        <a href="agy-swarm/" class="bento-item col-span-8 glow-blue">
+          <div>
+            <div class="bento-header">
+              <span class="bento-tag tag-swarm">Multi-Agent Swarm</span>
+              <span class="alias-badge">ashaman</span>
+            </div>
+            <h3 class="bento-title">AGY-Swarm v2.0 · Autonom Produksjonssverm</h3>
+            <p class="bento-desc">
+              Fullstendig tilstandssikker multi-agent-sverm med hard Git Worktree-isolasjon,
+              felles SQLite WAL Blackboard og hybrid lokal avlastning. Koordinerer Gemini, Codex og Grok i sanntid.
+            </p>
+            <div class="card-preview-bar">
+              <span>● TAVLE STATUS: LIVE</span>
+              <span>76 Enhetstester Grønne (pytest)</span>
+            </div>
           </div>
-          <h3>AGY-Swarm v2.0</h3>
-          <p>Autonom multi-agent produksjonssverm med hard Git Worktree-isolasjon, felles SQLite WAL Blackboard og hybrid lokal avlastning.</p>
-          <div class="card-footer-action">
-            <span>Åpne Mission Control</span>
+          <div class="bento-footer">
+            <span>Åpne Hermes Live Swarm Cockpit</span>
             <span>→</span>
           </div>
         </a>
 
-        <!-- CUENDILLAR -->
-        <a href="cuendillar/" class="flagship-card">
-          <div class="flagship-top">
-            <span class="badge wot">Skjermdokumentasjon</span>
-            <span class="alias-pill">cuendillar</span>
+        <!-- 2. CUENDILLAR (Bento Card: Span 4) -->
+        <a href="cuendillar/" class="bento-item col-span-4 glow-amber">
+          <div>
+            <div class="bento-header">
+              <span class="bento-tag tag-wot">Skjermdokumentasjon</span>
+              <span class="alias-badge">cuendillar</span>
+            </div>
+            <h3 class="bento-title">Cuendillar Monitor</h3>
+            <p class="bento-desc">
+              Uknuselig skjerm- og prosessdokumentasjon. Tar periodiske snapshots (standard 20s) og bygger en interaktiv, visuell HTML-tidslinje.
+            </p>
+            <div class="card-preview-bar">
+              <span>EWMH + xdotool + scrot</span>
+            </div>
           </div>
-          <h3>Cuendillar Monitor</h3>
-          <p>Uknuselig skjerm- og vindusdokumentasjon. Tar periodiske snapshots (20s) og bygger en interaktiv HTML-tidslinje i sanntid for AGY-svermen.</p>
-          <div class="card-footer-action">
+          <div class="bento-footer">
             <span>Les spesifikasjon & oppstart</span>
             <span>→</span>
           </div>
         </a>
 
-        <!-- RHUIDEAN -->
-        <a href="rhuidean/" class="flagship-card">
-          <div class="flagship-top">
-            <span class="badge memory">Fotografisk Minne</span>
-            <span class="alias-pill">rhuidean</span>
+        <!-- 3. RHUIDEAN (Bento Card: Span 4) -->
+        <a href="rhuidean/" class="bento-item col-span-4 glow-purple">
+          <div>
+            <div class="bento-header">
+              <span class="bento-tag tag-mem">Fotografisk Minne</span>
+              <span class="alias-badge">rhuidean</span>
+            </div>
+            <h3 class="bento-title">Rhuidean Memory</h3>
+            <p class="bento-desc">
+              2-lags fotografisk agentminne med SQLite FTS5 for eksakte feilkoder og ChromaDB semantiske embeddings over MCP.
+            </p>
           </div>
-          <h3>Rhuidean Memory</h3>
-          <p>To-lags fotografisk minnesystem for AI-agenter basert på SQLite FTS5 og ChromaDB semantiske embeddings over Model Context Protocol (MCP).</p>
-          <div class="card-footer-action">
+          <div class="bento-footer">
             <span>Utforsk minnearkitektur</span>
             <span>→</span>
           </div>
         </a>
 
-        <!-- BALEFIRE -->
-        <a href="balefire/" class="flagship-card">
-          <div class="flagship-top">
-            <span class="badge wot">Auto-Pruner</span>
-            <span class="alias-pill">balefire</span>
+        <!-- 4. BALEFIRE (Bento Card: Span 4) -->
+        <a href="balefire/" class="bento-item col-span-4 glow-amber">
+          <div>
+            <div class="bento-header">
+              <span class="bento-tag tag-wot">Auto-Pruner</span>
+              <span class="alias-badge">balefire</span>
+            </div>
+            <h3 class="bento-title">Balefire Skill Pruner</h3>
+            <p class="bento-desc">
+              Systemd-tjeneste og revisjonsverktøy som oppdager inaktive agy-skills og brenner dem ut av kontekstvinduet for å spare tokens.
+            </p>
           </div>
-          <h3>Balefire Skill Pruner</h3>
-          <p>Automatisk systemd-tjeneste og revisjonsverktøy som oppdager inaktive agy-skills og brenner dem ut av kontekstvinduet med full reversibilitet.</p>
-          <div class="card-footer-action">
+          <div class="bento-footer">
             <span>Se revisjon & rollback</span>
             <span>→</span>
           </div>
         </a>
 
-        <!-- CODE TRUST / HURIN -->
-        <a href="code-trust-evaluator/" class="flagship-card">
-          <div class="flagship-top">
-            <span class="badge security">Sikkerhet & Evaluerer</span>
-            <span class="alias-pill">hurin</span>
+        <!-- 5. HURIN (Bento Card: Span 4) -->
+        <a href="code-trust-evaluator/" class="bento-item col-span-4 glow-emerald">
+          <div>
+            <div class="bento-header">
+              <span class="bento-tag tag-sec">Code Trust</span>
+              <span class="alias-badge">hurin</span>
+            </div>
+            <h3 class="bento-title">Hurin Evaluator</h3>
+            <p class="bento-desc">
+              Sniffer og evaluerer tredjepartskode, skript og agent-prompts før lokal kjøring. Garanterer null uønsket sandbox-rømning.
+            </p>
           </div>
-          <h3>Hurin Code Trust</h3>
-          <p>Sniffer og evaluerer tredjepartskode, skript og agent-prompts før utførelse for å garantere null uønsket sandbox-rømning eller skadelig payload.</p>
-          <div class="card-footer-action">
+          <div class="bento-footer">
             <span>Se evalueringsregler</span>
             <span>→</span>
           </div>
         </a>
 
-        <!-- BLACKTOWER -->
-        <a href="blacktower/" class="flagship-card">
-          <div class="flagship-top">
-            <span class="badge swarm">Agent OS</span>
-            <span class="alias-pill">blacktower</span>
-          </div>
-          <h3>Blacktower (SuperGrok OS)</h3>
-          <p>Dedikert kontrolltårn og headless agent-distribusjon for parallelle xAI Grok og Gemini-agenter i et enhetlig produksjonsmiljø.</p>
-          <div class="card-footer-action">
-            <span>Åpne kontrolltårn</span>
-            <span>→</span>
-          </div>
-        </a>
       </div>
     </section>
 
-    <!-- WOT VAULT -->
-    <section id="wot-vault" class="wot-vault">
-      <div class="section-header" style="border-bottom-color: rgba(245, 158, 11, 0.2);">
+    <!-- INTERACTIVE TERMINAL PLAYGROUND (Wheel of Time Vault) -->
+    <section id="wot-vault" class="terminal-section">
+      <div class="sec-head" style="margin-bottom: 0;">
         <div>
-          <h2 style="color: var(--accent-gold);">⚔️ Wheel of Time Terminal Vault</h2>
+          <h2>⚔️ Wheel of Time Terminal Vault</h2>
           <p>Hurtigkommandoer forhåndsinstallert i ~/.bash_aliases for umiddelbar veving</p>
         </div>
       </div>
 
-      <div class="wot-grid">
-        <div class="cmd-card">
-          <div class="cmd-header">
-            <span class="cmd-name">cuendillar</span>
-            <span class="badge wot">Skjermdokumentasjon</span>
+      <div class="term-window">
+        <div class="term-header">
+          <div class="term-dots">
+            <span class="term-dot red"></span>
+            <span class="term-dot yellow"></span>
+            <span class="term-dot green"></span>
           </div>
-          <div class="cmd-desc">Starter autonom skjermbildeopptaker og HTML-rapport hvert 20. sekund.</div>
-          <div class="cmd-code-row">
-            <code>cuendillar --interval 20</code>
-            <button class="copy-btn" onclick="copyCmd('cuendillar --interval 20', this)">Kopier</button>
-          </div>
+          <div class="term-title">tussie@tussiertx: ~ (bash_aliases)</div>
         </div>
 
-        <div class="cmd-card">
-          <div class="cmd-header">
-            <span class="cmd-name">ashaman</span>
-            <span class="badge swarm">Sverm-Orkestrering</span>
-          </div>
-          <div class="cmd-desc">Starter AGY-Swarm v2.0 multi-agent cockpit og felles tavlesynkronisering.</div>
-          <div class="cmd-code-row">
-            <code>agy-swarm dashboard --no-browser</code>
-            <button class="copy-btn" onclick="copyCmd('agy-swarm dashboard --no-browser', this)">Kopier</button>
-          </div>
-        </div>
+        <div class="term-body">
 
-        <div class="cmd-card">
-          <div class="cmd-header">
-            <span class="cmd-name">balefire</span>
-            <span class="badge wot">Skill Pruner</span>
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">cuendillar</span>
+              <span class="bento-tag tag-wot">Monitor</span>
+            </div>
+            <div class="cmd-desc">Autonom skjermbildeopptaker og live HTML-rapport hvert 20s.</div>
+            <div class="cmd-exec-row">
+              <code>cuendillar --interval 20</code>
+              <button class="copy-btn" onclick="copyCmd('cuendillar --interval 20', this)">Kopier</button>
+            </div>
           </div>
-          <div class="cmd-desc">Skanner og rydder ut ubrukte agent-skills fra AGY for å spare tokens.</div>
-          <div class="cmd-code-row">
-            <code>balefire --dry-run</code>
-            <button class="copy-btn" onclick="copyCmd('balefire --dry-run', this)">Kopier</button>
-          </div>
-        </div>
 
-        <div class="cmd-card">
-          <div class="cmd-header">
-            <span class="cmd-name">rhuidean</span>
-            <span class="badge memory">Minne-Gjenkalling</span>
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">ashaman</span>
+              <span class="bento-tag tag-swarm">Sverm</span>
+            </div>
+            <div class="cmd-desc">Starter AGY-Swarm v2.0 multi-agent cockpit og felles tavle.</div>
+            <div class="cmd-exec-row">
+              <code>agy-swarm dashboard --no-browser</code>
+              <button class="copy-btn" onclick="copyCmd('agy-swarm dashboard --no-browser', this)">Kopier</button>
+            </div>
           </div>
-          <div class="cmd-desc">Inspiserer fotografisk minne-statistikk og MCP recall-database.</div>
-          <div class="cmd-code-row">
-            <code>rhuidean --stats</code>
-            <button class="copy-btn" onclick="copyCmd('rhuidean --stats', this)">Kopier</button>
-          </div>
-        </div>
 
-        <div class="cmd-card">
-          <div class="cmd-header">
-            <span class="cmd-name">hurin</span>
-            <span class="badge security">Sikkerhetssniffer</span>
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">balefire</span>
+              <span class="bento-tag tag-wot">Pruner</span>
+            </div>
+            <div class="cmd-desc">Sanerer og rydder ut ubrukte agent-skills fra konteksten.</div>
+            <div class="cmd-exec-row">
+              <code>balefire --dry-run</code>
+              <button class="copy-btn" onclick="copyCmd('balefire --dry-run', this)">Kopier</button>
+            </div>
           </div>
-          <div class="cmd-desc">Evaluerer kode-sikkerhet og eksterne biblioteker før kjøring.</div>
-          <div class="cmd-code-row">
-            <code>hurin --check .</code>
-            <button class="copy-btn" onclick="copyCmd('hurin --check .', this)">Kopier</button>
-          </div>
-        </div>
 
-        <div class="cmd-card">
-          <div class="cmd-header">
-            <span class="cmd-name">hornofvalere</span>
-            <span class="badge wot">HDMI Audio Recovery</span>
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">rhuidean</span>
+              <span class="bento-tag tag-mem">Minne</span>
+            </div>
+            <div class="cmd-desc">Inspiserer fotografisk minne-statistikk og MCP recall-database.</div>
+            <div class="cmd-exec-row">
+              <code>rhuidean --stats</code>
+              <button class="copy-btn" onclick="copyCmd('rhuidean --stats', this)">Kopier</button>
+            </div>
           </div>
-          <div class="cmd-desc">Gjenoppretter TV/HDMI-lydprofil og ruting ved skjermsvitsj.</div>
-          <div class="cmd-code-row">
-            <code>hornofvalere</code>
-            <button class="copy-btn" onclick="copyCmd('hornofvalere', this)">Kopier</button>
+
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">hurin</span>
+              <span class="bento-tag tag-sec">Sikkerhet</span>
+            </div>
+            <div class="cmd-desc">Evaluerer kode-sikkerhet og eksterne biblioteker før kjøring.</div>
+            <div class="cmd-exec-row">
+              <code>hurin --check .</code>
+              <button class="copy-btn" onclick="copyCmd('hurin --check .', this)">Kopier</button>
+            </div>
           </div>
+
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">hornofvalere</span>
+              <span class="bento-tag tag-wot">Hardware</span>
+            </div>
+            <div class="cmd-desc">Gjenoppretter TV/HDMI-lydprofil og ruting ved skjermsvitsj.</div>
+            <div class="cmd-exec-row">
+              <code>hornofvalere</code>
+              <button class="copy-btn" onclick="copyCmd('hornofvalere', this)">Kopier</button>
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE CATALOG & SEARCH -->
-    <section id="katalog" class="filter-section">
-      <div class="section-header">
+    <!-- LIVE SEARCH & FILTERABLE CATALOG -->
+    <section id="katalog">
+      <div class="sec-head">
         <div>
           <h2>📂 Fullstendig Prosjektkatalog & Showroom</h2>
           <p>Utforsk verktøy, B2B-løsninger, hardware-moduler og åpen kildekode</p>
         </div>
       </div>
 
-      <div class="filter-bar">
-        <div class="search-input-wrapper">
+      <div class="filter-ctrls">
+        <div class="search-box">
           <span class="search-icon">🔍</span>
           <input type="text" id="searchInput" placeholder="Søk etter verktøy, alias, B2B-kunde..." oninput="filterCatalog()" />
         </div>
-        <div class="filter-pills">
-          <button class="filter-btn active" onclick="setCategory('all', this)">Alle (<span id="count-all">0</span>)</button>
-          <button class="filter-btn" onclick="setCategory('agents', this)">Agenter & Svermer</button>
-          <button class="filter-btn" onclick="setCategory('wot', this)">Wheel of Time</button>
-          <button class="filter-btn" onclick="setCategory('b2b', this)">B2B & Kunder</button>
-          <button class="filter-btn" onclick="setCategory('opensource', this)">Open Source & PR</button>
+        <div class="filter-chips">
+          <button class="chip active" onclick="setCategory('all', this)">Alle (<span id="cat-count">0</span>)</button>
+          <button class="chip" onclick="setCategory('agents', this)">Agenter & Svermer</button>
+          <button class="chip" onclick="setCategory('wot', this)">Wheel of Time</button>
+          <button class="chip" onclick="setCategory('b2b', this)">B2B & Kunder</button>
+          <button class="chip" onclick="setCategory('opensource', this)">Open Source</button>
         </div>
       </div>
 
-      <div class="catalog-grid" id="catalogGrid">
-        <!-- Genereres dynamisk av JavaScript -->
+      <div class="catalog-cards" id="catalogGrid">
+        <!-- Renderes dynamisk av JavaScript -->
       </div>
     </section>
 
@@ -782,7 +919,7 @@
         <a href="https://github.com/tussienorway" target="_blank">github.com/tussienorway</a>
       </p>
       <p style="margin-top: 8px; font-size: 0.78rem;">
-        Sist oppdatert: Desember 2026 · Drevet av lokale modeller & The Pattern.
+        Sist oppdatert: Desember 2026 · Hostet på GitHub Pages med static zero-dependency ytelse.
       </p>
     </div>
   </footer>
@@ -794,7 +931,7 @@
         title: "AGY-Swarm v2.0",
         category: "agents",
         badge: "Flaggskip",
-        badgeClass: "swarm",
+        badgeClass: "tag-swarm",
         alias: "ashaman",
         desc: "Multi-agent produksjonssverm med isolerte Git worktrees og felles tavle.",
         link: "agy-swarm/"
@@ -803,8 +940,8 @@
         id: "cuendillar",
         title: "Cuendillar Screen Monitor",
         category: "wot",
-        badge: "Skjermdokumentasjon",
-        badgeClass: "wot",
+        badge: "Monitor",
+        badgeClass: "tag-wot",
         alias: "cuendillar",
         desc: "Periodisk skjermbildeopptak (20s) og automatisk HTML-tidslinje for evaluering av sverm-adferd.",
         link: "cuendillar/"
@@ -814,7 +951,7 @@
         title: "Rhuidean Photographic Memory",
         category: "agents",
         badge: "MCP Minne",
-        badgeClass: "memory",
+        badgeClass: "tag-mem",
         alias: "rhuidean",
         desc: "2-lags fotografisk minne med SQLite FTS5 og ChromaDB semantiske embeddings.",
         link: "rhuidean/"
@@ -824,7 +961,7 @@
         title: "Balefire Skill Pruner",
         category: "wot",
         badge: "Auto-Pruner",
-        badgeClass: "wot",
+        badgeClass: "tag-wot",
         alias: "balefire",
         desc: "Automatisk sanering av inaktive agy-skills for å minimere kontekst-kostnader.",
         link: "balefire/"
@@ -834,7 +971,7 @@
         title: "Hurin Code Trust Evaluator",
         category: "wot",
         badge: "Sikkerhet",
-        badgeClass: "security",
+        badgeClass: "tag-sec",
         alias: "hurin",
         desc: "Autonom evaluator for tredjepartskode og agent-prompts før lokal kjøring.",
         link: "code-trust-evaluator/"
@@ -844,7 +981,7 @@
         title: "Blacktower SuperGrok OS",
         category: "agents",
         badge: "Agent OS",
-        badgeClass: "swarm",
+        badgeClass: "tag-swarm",
         alias: "blacktower",
         desc: "Kontrolltårn og runtime for parallelle Grok og Gemini-agenter.",
         link: "blacktower/"
@@ -854,7 +991,7 @@
         title: "B2B Showroom (100+ Bedrifter)",
         category: "b2b",
         badge: "Showroom",
-        badgeClass: "b2b",
+        badgeClass: "tag-wot",
         alias: null,
         desc: "Komplett katalog med 100+ skreddersydde AI-prospekter, kalkyler og løsningsforslag for norsk næringsliv.",
         link: "b2b-showroom/"
@@ -864,7 +1001,7 @@
         title: "Svarflyt.no",
         category: "b2b",
         badge: "Kundeportal",
-        badgeClass: "b2b",
+        badgeClass: "tag-sec",
         alias: null,
         desc: "Automatisert kundedialog, AI-triage og responsflyt for profesjonelle tjenesteleverandører.",
         link: "svarflyt.no/"
@@ -874,7 +1011,7 @@
         title: "Profiltøy 3D Studio & B2B Plattform",
         category: "b2b",
         badge: "3D & E-Com",
-        badgeClass: "b2b",
+        badgeClass: "tag-sec",
         alias: null,
         desc: "3D-produktkonfigurator og høy-margin arbitrage-katalog for profiltøy og bedriftsklær.",
         link: "profiltoy/"
@@ -884,7 +1021,7 @@
         title: "NAF Arendal & Nora AI",
         category: "b2b",
         badge: "Kundefront & Portal",
-        badgeClass: "b2b",
+        badgeClass: "tag-sec",
         alias: null,
         desc: "Intelligent verkstedbooking, bildiagnose-AI og mekanikerportal med delekatalog.",
         link: "naf-arendal/"
@@ -894,7 +1031,7 @@
         title: "Lindal Modul AI",
         category: "b2b",
         badge: "Arkitektur & AI",
-        badgeClass: "b2b",
+        badgeClass: "tag-sec",
         alias: null,
         desc: "Banebrytende modulhus-konfigurator med sanntids priskalkyle og TEK17-optimalisering.",
         link: "lindal-modul/"
@@ -904,7 +1041,7 @@
         title: "Agder Bilberging AI",
         category: "b2b",
         badge: "Beredskap",
-        badgeClass: "b2b",
+        badgeClass: "tag-sec",
         alias: null,
         desc: "Døgnkontinuerlig autonom bergingstriage, posisjonsestimering og flåteallokering.",
         link: "agder-bilberging/"
@@ -914,7 +1051,7 @@
         title: "Odysseus Upstream Contribution",
         category: "opensource",
         badge: "PR #6955",
-        badgeClass: "swarm",
+        badgeClass: "tag-swarm",
         alias: null,
         desc: "Open source bidrag for multi-session state integrity og minnehåndtering i AI agent-rammeverk.",
         link: "open-source/odysseus/"
@@ -924,7 +1061,7 @@
         title: "AGY Smart Kit",
         category: "agents",
         badge: "Verktøysett",
-        badgeClass: "swarm",
+        badgeClass: "tag-swarm",
         alias: "terangreal",
         desc: "To-stegs prompt refining pipeline og automatisert capability discovery for Gemini og Claude.",
         link: "agy-smart-kit/"
@@ -934,7 +1071,7 @@
         title: "Hermes Install Center",
         category: "agents",
         badge: "Distro",
-        badgeClass: "swarm",
+        badgeClass: "tag-swarm",
         alias: null,
         desc: "Uavhengig AI-agent distribusjon med integrert ferdighetsbibliotek og lokal CLI.",
         link: "hermes-install-center/"
@@ -943,8 +1080,8 @@
         id: "hornofvalere",
         title: "Horn of Valere",
         category: "wot",
-        badge: "Maskinvare",
-        badgeClass: "wot",
+        badge: "Hardware",
+        badgeClass: "tag-wot",
         alias: "hornofvalere",
         desc: "Automatisk HDMI- og TV-lydruting ved display-svitsj og sovemodus.",
         link: "hornofvalere/"
@@ -954,7 +1091,7 @@
         title: "ARNE FX Laserkatt",
         category: "opensource",
         badge: "Hardware & Spill",
-        badgeClass: "security",
+        badgeClass: "tag-sec",
         alias: null,
         desc: "Interaktivt GPU-akselerert spill designet for ID-Cooling LCD og RTX 5070 Ti.",
         link: "laserkatt/"
@@ -964,7 +1101,7 @@
         title: "Cloudroom Agent Distro",
         category: "agents",
         badge: "Video Briefing",
-        badgeClass: "swarm",
+        badgeClass: "tag-swarm",
         alias: null,
         desc: "Visuell arkitekturpitch og demonstrasjon av autonome AI-arbeidsflyter.",
         link: "cloudroom/"
@@ -986,23 +1123,25 @@
         return matchCat && matchQuery;
       });
 
-      document.getElementById('count-all').innerText = CATALOG.length;
+      document.getElementById('cat-count').innerText = CATALOG.length;
 
       if (filtered.length === 0) {
-        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">Ingen treff på søket ditt.</div>';
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 48px; color: var(--text-muted);">Ingen treff på søket ditt.</div>';
         return;
       }
 
       grid.innerHTML = filtered.map(item => `
-        <a href="${item.link}" class="catalog-card">
-          <div class="catalog-card-header">
-            <span class="badge ${item.badgeClass}">${item.badge}</span>
-            ${item.alias ? `<span class="alias-pill">${item.alias}</span>` : ''}
+        <a href="${item.link}" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag ${item.badgeClass}">${item.badge}</span>
+              ${item.alias ? `<span class="alias-badge">${item.alias}</span>` : ''}
+            </div>
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
           </div>
-          <h4>${item.title}</h4>
-          <p>${item.desc}</p>
-          <div class="catalog-card-footer">
-            <span>Åpne ressurs</span>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
             <span>→</span>
           </div>
         </a>
@@ -1011,7 +1150,7 @@
 
     function setCategory(cat, btn) {
       currentCategory = cat;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       renderCatalog();
     }
@@ -1032,7 +1171,6 @@
       });
     }
 
-    // Init
     renderCatalog();
   </script>
 </body>
