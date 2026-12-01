@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portalstone — Multi-Account Antigravity CLI (agy)</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --card-bg: rgba(16, 22, 34, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e2e8f0;
+      --text-muted: #8492a6;
+      --accent-gold: #f59e0b;
+      --accent-blue: #38bdf8;
+      --accent-green: #10b981;
+      --font-mono: monospace;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    h1, h2, h3 { color: #fff; margin-top: 24px; margin-bottom: 12px; }
+    h1 { font-size: 2.2rem; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .wot-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--accent-gold); }
+    code, pre {
+      background: #020408;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+    }
+    code { padding: 2px 6px; color: var(--accent-blue); }
+    pre { padding: 16px; overflow-x: auto; margin: 16px 0; }
+    a { color: var(--accent-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <span class="wot-badge">Wheel of Time: Portal Stone (Parallelle Verdener)</span>
+  <h1>Portalstone — Multi-Account Antigravity CLI (<code>agy</code>)</h1>
+
+  <div class="box">
+    <h2>1. Hva som er laget</h2>
+    <p>
+      En lettvekts profillanserer (<code>~/bin/agy-profile</code>) som lar deg kjøre
+      <strong>Antigravity CLI (<code>agy</code>)</strong> med flere separate Google-kontoer parallelt,
+      uten å røre standardinnloggingen i <code>~/.gemini/antigravity-cli</code> eller GNOME Keyring.
+    </p>
+    <p>
+      Hver profil bruker <code>--app_data_dir</code> til sin egen <code>0700</code>-beskyttede mappe under
+      <code>~/.gemini/antigravity-cli-&lt;profil&gt;</code> med isolert filbasert OAuth-tokenlagring, mens
+      <code>~/.gemini/config</code> (regler, skills, plugins, hooks og MCP) fortsatt deles automatisk.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Kommando / Alias</th>
+          <th>Profil</th>
+          <th>Tiltenkt konto</th>
+          <th>Data- og token-mappe</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>agy</code></td>
+          <td><code>default</code> (urørt)</td>
+          <td>Eksisterende innlogging (GNOME Keyring)</td>
+          <td><code>~/.gemini/antigravity-cli</code></td>
+        </tr>
+        <tr>
+          <td><code>agy-fam</code></td>
+          <td><code>fam</code></td>
+          <td>famaustenaa@gmail.com</td>
+          <td><code>~/.gemini/antigravity-cli-fam</code></td>
+        </tr>
+        <tr>
+          <td><code>agy-tussie</code></td>
+          <td><code>tussie</code></td>
+          <td>tussieaustenaa@gmail.com</td>
+          <td><code>~/.gemini/antigravity-cli-tussie</code></td>
+        </tr>
+        <tr>
+          <td><code>agy-majere</code></td>
+          <td><code>majere</code></td>
+          <td>tussiemajere@gmail.com</td>
+          <td><code>~/.gemini/antigravity-cli-majere</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2. Hvordan man starter og bruker det</h2>
+  <pre><code># Første gangs innlogging per konto (åpner vanlig nettleser-OAuth):
+agy-fam
+agy-tussie
+agy-majere
+
+# Se status og hvilken e-post som faktisk ble bundet til hver profil:
+portalstone status
+
+# Gi nytt navn til en profil eller opprett en ny når som helst:
+portalstone rename fam nyttnavn
+portalstone arbeid
+
+# Standard agy fortsetter å fungere helt uendret:
+agy</code></pre>
+
+  <h2>3. Alias (Wheel of Time)</h2>
+  <div class="box">
+    <p>Registrert i <code>~/.bash_aliases</code>:</p>
+    <pre><code>alias portalstone='/home/tussie/bin/agy-profile'
+alias agy-fam='/home/tussie/bin/agy-profile fam'
+alias agy-tussie='/home/tussie/bin/agy-profile tussie'
+alias agy-majere='/home/tussie/bin/agy-profile majere'</code></pre>
+    <p>
+      <em>«Portal Stones er eldgamle søyler som lar vandrere tre inn i parallelle verdener — akkurat slik denne lanseren lar deg veksle sømløst mellom parallelle Google-kontoer i Antigravity.»</em>
+    </p>
+  </div>
+
+  <p><a href="../">← Tilbake til tussienorway.github.io</a></p>
+</body>
+</html>
