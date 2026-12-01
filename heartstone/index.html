@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heartstone (Cuendillar Engine) — Ultralett Langtidsminne</title>
+  <style>
+    :root {
+      --bg: #0b0e14; --panel: #121722; --border: #232b3d;
+      --text: #e6edf3; --muted: #8b949e; --accent: #7c5cff; --ok: #3fb950;
+    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    a { color: #a58bff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; background: rgba(124,92,255,.18); border: 1px solid rgba(124,92,255,.45); color: #cdbfff; margin-right: 0.4rem; }
+    h1 { font-size: 2rem; margin: 0.6rem 0 0.4rem; }
+    h2 { margin-top: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; font-size: 1.25rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.3rem; margin: 1rem 0; }
+    pre { background: #07090e; border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; font-size: 0.9rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .ok { color: var(--ok); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="../">← Tilbake til oversikten</a></p>
+    <div>
+      <span class="badge">Ultralett Minne</span>
+      <span class="badge">C99 SSE2 + SQLite FTS5</span>
+      <span class="badge">Alias: heartstone</span>
+    </div>
+    <h1>Heartstone — Cuendillar Standalone Memory Engine</h1>
+    <p style="color: var(--muted);">
+      Frittstående, null-avhengighets langtidsminne for AI-agenter som søker gjennom 100 000+ minner på eldre CPU-er (2010 SSE2) og ARM/mobil uten LLM, uten ONNX og uten ChromaDB.
+    </p>
+
+    <h2>1. Hva som er laget</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Ren C99 SSE2-kjerne (<code>libcuendillar.so</code>):</strong> Kompileres strengt med <code>-msse2 -mno-ssse3 -mno-sse4.1 -mno-sse4.2 -mno-popcnt -mno-avx</code> + bærbar skalar-fallback for ARM/mobil.</li>
+        <li><strong>CDLX v1 null-kopi <code>mmap</code>-leksikon:</strong> 191 192 norske og engelske ord destillert til 192-dim <code>int8</code>-vektorer (39,34 MB), åpnes på under 10 ms med konservativ bøynings- og sammensetningshåndtering.</li>
+        <li><strong>Krasj- og SIGBUS-sikkert dual-slab lager:</strong> SQLite WAL + FTS5 som autoritativ kilde, kombinert med 3 header-sikrede minnemappede slabs (<code>vectors.i8</code>, <code>norms.f32</code>, <code>vectors.b192</code>), <code>flock</code>-låsing, automatisk remap ved vekst, atomisk <code>compact()</code> og idempotent <code>reconcile()</code>.</li>
+        <li><strong>Ren stdlib CLI &amp; MCP-server:</strong> Null eksterne Python-pakker — fungerer rett på systemets <code>python3</code>. Inkluderer opt-in Hermes-provider (<code>cuendillar_memory</code>) og Antigravity CLI MCP-integrasjon.</li>
+      </ul>
+    </div>
+
+    <h2>Verifiserte stresstest-tall (100 000 poster)</h2>
+    <table>
+      <thead><tr><th>Måling</th><th>10 000 poster</th><th>100 000 poster</th></tr></thead>
+      <tbody>
+        <tr><td>Privat RAM (<code>RssAnon</code>)</td><td class="ok">12,66 MB</td><td class="ok">12,83 MB</td></tr>
+        <tr><td>Total <code>VmHWM</code> (inkl. OS file-cache)</td><td>31,59 MB</td><td>48,64 MB</td></tr>
+        <tr><td>Kald oppstart</td><td>1,61 ms</td><td>8,17 ms</td></tr>
+        <tr><td>Eksakt SSE2-søk (p50 / p95)</td><td class="ok">2,72 / 2,96 ms</td><td class="ok">15,82 / 22,37 ms</td></tr>
+        <tr><td>Referanse-scenarioer (<code>hits@1</code>)</td><td class="ok">9/9 (100 %)</td><td class="ok">9/9 (100 %)</td></tr>
+        <tr><td>Flerprosess + live komprimering</td><td colspan="2" class="ok">120 skriv + 80 les samtidig, sync_ok=true, 0 SIGBUS</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. Hvordan man starter og bruker det</h2>
+    <pre><code># Status og helsesjekk
+heartstone status
+
+# Lagre et minne
+heartstone remember --category project --tags hytte,solcelle "Vi installerte solcellepanel på hytta."
+
+# Hybrid semantisk + FTS5-søk (forstår parafraser over måneder og år)
+heartstone recall "Husker du strømforsyningen på feriestedet for et halvt år siden?"
+
+# Vedlikehold og MCP-server (stdio JSON-RPC 2.0)
+heartstone reconcile
+heartstone compact
+heartstone mcp</code></pre>
+    <p>
+      <strong>Hermes Agent (opt-in):</strong> Pluginen <code>cuendillar_memory</code> ligger under <code>~/.hermes/plugins/cuendillar_memory/</code> og kan velges i <code>~/.hermes/config.yaml</code> (<code>memory.provider: cuendillar_memory</code>) uten å røre <code>photographic_memory</code>.<br />
+      <strong>Antigravity CLI:</strong> Registrert som <code>cuendillar_memory</code> i <code>~/.gemini/config/mcp_config.json</code> med verktøyene <code>cuendillar_remember</code>, <code>cuendillar_recall</code>, <code>cuendillar_archive</code> og <code>cuendillar_stats</code>.
+    </p>
+
+    <h2>3. Wheel of Time-alias</h2>
+    <div class="card">
+      <p><strong>Alias:</strong> <code>heartstone</code> → <code>/home/tussie/projects/cuendillar/cuendillar.sh</code></p>
+      <p style="color: var(--muted); margin-bottom: 0;">
+        <em>Opprinnelse:</em> I <em>The Wheel of Time</em> er <strong>Heartstone</strong> (på det gamle språket <em>cuendillar</em>) et uforgjengelig materiale som bare blir sterkere under press — akkurat som et lokalt langtidsminne som tåler år, krasj og gammel maskinvare uten å miste en eneste bit.
+      </p>
+    </div>
+  </div>
+</body>
+</html>
