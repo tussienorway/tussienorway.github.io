@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/planner.css">
 </head>
 <body>
 
@@ -18,6 +19,7 @@
     <nav class="mainnav">
       <a href="studio.html" style="color: #f2b705; font-weight: 700;">Studio &amp; Romprogram ↗</a>
       <a href="#planlegger">Tomteplanlegger <span class="pill">AI</span></a>
+      <a href="#egenskaper">Egenskaper</a>
       <a href="#tjenester">Tjenester</a>
       <a href="#referanser">Referanser</a>
       <a href="#kontakt">Kontakt</a>
@@ -31,7 +33,7 @@
   <div class="wrap hero-inner">
     <p class="eyebrow">Lindal Modul Arkitekter</p>
     <h1>Se hvor huset ditt bør stå – før du tegner en eneste strek</h1>
-    <p class="lead">Skriv inn adressen din. Vår AI henter tomtegrensen fra Kartverket, finner den beste plasseringen for sol, hage og terreng, og sjekker avstander og høyder mot plan- og bygningsloven.</p>
+    <p class="lead">Skriv inn adressen. Tomtegrense, gnr/bnr og terreng hentes automatisk fra Kartverket — tallene står der før du har bedt om et tilbud.</p>
     <form class="hero-search" id="heroSearch" autocomplete="off">
       <input type="text" id="heroAddress" placeholder="Skriv adresse, f.eks. Vennevannsveien 5, Tvedestrand">
       <button class="btn btn-red" type="submit">Analyser tomta</button>
@@ -40,6 +42,36 @@
       <div><b>1 min</b><span>tomteanalyse</span></div>
       <div><b>365 dager</b><span>sol- og skyggestudie</span></div>
       <div><b>PBL §29-4</b><span>automatisk regelsjekk</span></div>
+      <div><b>Kartverket</b><span>grense og matrikkel, av seg selv</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="egenskaper" class="caps">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Det som fylles ut av seg selv</p>
+      <h2>Kartverket skriver tallene. Vi viser dem.</h2>
+      <p>Det kundene la merke til, er at tomta ikke er en tegning vi har lagt inn. Adressen slås opp, og grense, matrikkel og terreng kommer fra Kartverket der og da.</p>
+    </div>
+    <div class="caps-grid">
+      <article class="live-card" id="liveKart">
+        <p class="src-line">Hentes automatisk · Kartverket / Geonorge</p>
+        <h3 id="liveTitle">Henter eksempel fra Kartverket…</h3>
+        <p class="hint" id="liveNote">Eksempel: fabrikken i Tvedestrand. Skriv en adresse over for å bytte tomt.</p>
+        <div id="liveFacts" class="kv-list"></div>
+        <p class="hint live-caveat">Veiledende. Reguleringsplan og kommunens vedtak hentes ikke automatisk.</p>
+      </article>
+      <div class="cap-list">
+        <article class="cap"><span class="src">Kartverket · eiendom</span><b>Tomtegrense</b><p>Teigen tegnes på kartet fra matrikkelen. Ikke en frihåndstegning, med mindre oppslaget ikke treffer.</p></article>
+        <article class="cap"><span class="src">Kartverket · matrikkel</span><b>Gnr/bnr og nøyaktighet</b><p>Gårds- og bruksnummer, kommune, nøyaktighetsklasse og datoen teigen sist ble oppdatert.</p></article>
+        <article class="cap"><span class="src">Kartverket · høydedata</span><b>Terreng på tomta</b><p>DTM1-høyder gir moh. og høydeforskjell. Det er grunnlaget for hvor mye som må graves.</p></article>
+        <article class="cap"><span class="src">OpenStreetMap</span><b>Nabobygg og vei</b><p>Eksisterende bygg på tomta, naboer innen 150 meter, og avstand til kjørbar vei.</p></article>
+        <article class="cap"><span class="src">Egen solmodell</span><b>Sol og skygge</b><p>Vårjevndøgn, sankthans, høst og vinter. Dra i klokken, eller spill av dagen.</p></article>
+        <article class="cap"><span class="src">Plan- og bygningsloven</span><b>Avstand og BYA</b><p>Sjekk mot § 29-4 og valgt utnyttelse. Faller planen utenfor, sier vi fra — vi later ikke som kommunen har godkjent.</p></article>
+        <article class="cap"><span class="src">Plassering</span><b>AI foreslår, du flytter</b><p>Sol, hage, terreng, innkjørsel og utsikt veies. Huset kan dras og roteres etterpå.</p></article>
+        <article class="cap"><span class="src">Modul og arkitekt</span><b>3D, BIM og rapport</b><p>Kledning, IFC og OBJ, CO2 i trevirket, og en tomterapport som kan sendes til arkitekten.</p></article>
+      </div>
     </div>
   </div>
 </section>
@@ -170,6 +202,7 @@
 
       <div class="map-wrap">
         <div id="map"></div>
+        <div class="kart-badge" id="kartBadge"><small>Kartverket</small>Henter tomta automatisk…</div>
         <div class="map-tools">
           <button id="layerTopo" class="active">Kart</button>
           <button id="layerSat">Flyfoto</button>

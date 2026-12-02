@@ -1,0 +1,379 @@
+/* ============================================================
+   LINDAL MODUL — AI-tomteplanlegger
+   Premium-tema: snøhvit + varmt tre + dyp blågrå
+   Kun utseende — alle id-/klasse-navn brukt av js/*.js er beholdt.
+   ============================================================ */
+
+/* ---------- Design-tokens (planlegger) ---------- */
+#planlegger{
+  --ink:#1C2B3A;            /* dyp blågrå */
+  --ink-2:#41546A;
+  --muted:#718093;
+  --paper:#FDFCFA;          /* snøhvit */
+  --paper-2:#F5F2EC;        /* varm off-white */
+  --wood:#B08A5F;           /* varmt tre */
+  --wood-2:#8F6D46;
+  --wood-soft:rgba(176,138,95,.14);
+  --line-2:#E7E2D9;
+  --brand:#75151E;          /* Lindal-rød beholdes som aksent */
+  --brand-2:#8F1D28;
+  --ok:#2E7D57; --warn:#C08A1E; --bad:#B3262F;
+  --r-lg:18px; --r-md:12px; --r-sm:9px;
+  --shadow-lg:0 24px 60px -18px rgba(28,43,58,.22), 0 4px 16px rgba(28,43,58,.06);
+  --shadow-md:0 12px 32px -10px rgba(28,43,58,.18);
+  --shadow-sm:0 3px 12px rgba(28,43,58,.08);
+  --glass:rgba(255,255,255,.72);
+  --glass-border:rgba(255,255,255,.55);
+}
+
+/* ---------- Seksjon ---------- */
+.planner-section{
+  background:
+    radial-gradient(1100px 420px at 85% -10%, var(--wood-soft), transparent 60%),
+    linear-gradient(180deg,#F7F5F1 0%, #F2EFE9 100%);
+  padding:96px 0 110px;
+}
+.planner-section .section-head{text-align:left;margin-bottom:40px;position:relative}
+.planner-section .section-head h2{font-weight:600;letter-spacing:-.5px}
+.planner-section .section-head h2::after{
+  content:"";display:block;width:64px;height:3px;margin-top:14px;
+  background:linear-gradient(90deg,var(--wood),var(--brand));border-radius:2px;
+}
+.planner-section .section-head p:last-child{color:var(--ink-2);max-width:560px}
+
+/* ---------- Hovedramme ---------- */
+.planner{
+  grid-template-columns:420px 1fr;
+  background:var(--paper);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow-lg);
+  border:1px solid var(--line-2);
+  min-height:800px;
+}
+
+/* ---------- Venstrepanel ---------- */
+.panel{
+  padding:26px 24px 34px;
+  border-right:1px solid var(--line-2);
+  background:
+    linear-gradient(180deg,#FFFFFF 0%, #FCFAF7 100%);
+  max-height:860px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--wood) transparent;
+}
+.panel::-webkit-scrollbar{width:6px}
+.panel::-webkit-scrollbar-thumb{background:var(--wood);border-radius:3px}
+
+/* ---------- Stepper ---------- */
+.steps{
+  grid-template-columns:repeat(4,1fr);
+  gap:0;
+  margin-bottom:24px;
+  position:relative;
+}
+.steps::before{
+  content:"";position:absolute;top:19px;left:14%;right:14%;
+  height:2px;background:var(--line-2);z-index:0;border-radius:2px;
+}
+.step{
+  position:relative;z-index:1;
+  border:0;background:transparent;
+  border-radius:var(--r-sm);
+  padding:6px 2px 8px;
+  font:700 .68rem "Open Sans",sans-serif;
+  letter-spacing:.6px;text-transform:uppercase;
+  color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  transition:color .25s;
+}
+.step span{
+  width:28px;height:28px;border-radius:50%;
+  background:#fff;border:2px solid var(--line-2);
+  display:grid;place-items:center;
+  font-size:.78rem;color:var(--muted);
+  box-shadow:var(--shadow-sm);
+  transition:.3s cubic-bezier(.4,1.4,.6,1);
+}
+.step:hover{color:var(--ink)}
+.step:hover span{border-color:var(--wood);transform:translateY(-2px)}
+.step.active{color:var(--ink)}
+.step.active span{
+  background:linear-gradient(145deg,var(--wood),var(--wood-2));
+  border-color:var(--wood-2);color:#fff;
+  box-shadow:0 0 0 5px var(--wood-soft);
+  transform:scale(1.12);
+}
+.step.done span{
+  background:var(--ink);border-color:var(--ink);color:#fff;
+}
+.step.done span::before{content:"✓";font-size:.7rem}
+.step.done span{font-size:0}
+.step.active::after{
+  content:"";position:absolute;bottom:0;left:20%;right:20%;
+  height:3px;border-radius:2px;background:var(--wood);
+  animation:fadein .3s;
+}
+@keyframes fadein{from{opacity:0;transform:scaleX(.4)}to{opacity:1;transform:scaleX(1)}}
+
+/* ---------- Skjema-elementer ---------- */
+.lbl{
+  font:700 .78rem "Open Sans",sans-serif;
+  text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--ink);margin:18px 0 10px;
+}
+.panel label{color:var(--ink-2);font-weight:600}
+.panel input[type=text],.panel input[type=number],
+.panel input[type=date],.panel select,.ai-settings input{
+  border:1.5px solid var(--line-2);
+  border-radius:var(--r-sm);
+  padding:11px 12px;
+  background:#fff;
+  transition:border-color .2s, box-shadow .2s;
+}
+.panel input:focus,.panel select:focus,.ai-settings input:focus{
+  outline:none;border-color:var(--wood);
+  box-shadow:0 0 0 4px var(--wood-soft);
+}
+.search-box input#address{padding-left:38px}
+.search-box::before{
+  content:"";position:absolute;left:13px;top:50%;margin-top:-8px;
+  width:16px;height:16px;z-index:1;
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B08A5F' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+}
+.suggest{
+  border:1px solid var(--line-2);border-top:0;
+  border-radius:0 0 var(--r-md) var(--r-md);
+  box-shadow:var(--shadow-md);
+  animation:suggest-in .18s ease-out;
+}
+@keyframes suggest-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.suggest div{padding:11px 14px;border-bottom:1px solid #F4F1EB;transition:background .15s,padding-left .15s}
+.suggest div:hover{background:var(--wood-soft);padding-left:18px}
+
+/* ---------- Knapper ---------- */
+#planlegger .btn{
+  border-radius:var(--r-sm);
+  letter-spacing:.3px;
+  transition:transform .18s, box-shadow .18s, background .18s, color .18s;
+}
+#planlegger .btn-red{
+  background:linear-gradient(135deg,var(--brand-2),var(--brand));
+  box-shadow:0 8px 20px -6px rgba(117,21,30,.45);
+}
+#planlegger .btn-red:hover{
+  background:linear-gradient(135deg,#A12530,var(--brand-2));
+  transform:translateY(-2px);
+  box-shadow:0 14px 28px -8px rgba(117,21,30,.5);
+}
+#planlegger .btn-ghost{
+  border:1.5px solid var(--line-2);color:var(--ink);
+  background:#fff;
+}
+#planlegger .btn-ghost:hover{
+  border-color:var(--wood);color:var(--wood-2);
+  background:var(--wood-soft);transform:translateY(-1px);
+}
+
+/* ---------- Info-cards / resultater ---------- */
+.info-card{
+  background:linear-gradient(160deg,#FFFFFF,#FAF7F2);
+  border:1px solid var(--line-2);
+  border-left:3px solid var(--wood);
+  border-radius:var(--r-md);
+  box-shadow:var(--shadow-sm);
+  padding:14px 16px;
+}
+.info-card h4{letter-spacing:.2px}
+.kv b{font-weight:700}
+.eco-box{
+  background:linear-gradient(140deg,#EFF5F0,#F7FBF7);
+  border:1px solid #C9DECF;
+  border-radius:var(--r-md);
+  box-shadow:var(--shadow-sm);
+}
+
+/* ---------- Hustype-kort ---------- */
+.presets{gap:10px}
+.preset{
+  border:1.5px solid var(--line-2);
+  border-radius:var(--r-md);
+  padding:12px 14px;
+  background:#fff;
+  transition:.22s cubic-bezier(.4,1.2,.6,1);
+  position:relative;overflow:hidden;
+}
+.preset::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--wood-soft),transparent 55%);
+  opacity:0;transition:opacity .22s;
+}
+.preset:hover{border-color:var(--wood);transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.preset:hover::after{opacity:1}
+.preset.active{
+  border-color:var(--wood-2);
+  box-shadow:0 0 0 1px var(--wood-2), var(--shadow-md);
+}
+.preset.active b{color:var(--wood-2)}
+
+/* ---------- 3D-viser ---------- */
+.viewer-3d-box{
+  background:linear-gradient(180deg,#FBF9F6,#F0EDE6);
+  border:1px solid var(--line-2);
+  border-radius:var(--r-md);
+  box-shadow:inset 0 1px 0 #fff;
+}
+.viewer-3d-canvas{background:linear-gradient(180deg,#FDFCFA,#F1EEE8);border-radius:var(--r-sm)}
+.mat-btn,.bim-export-btns .btn{border-radius:8px}
+.mat-btn.active{background:var(--wood-soft);border-color:var(--wood-2);color:var(--wood-2);box-shadow:inset 0 0 0 1px var(--wood-2)}
+
+/* ---------- Gliderer / vekter ---------- */
+#planlegger input[type=range]{
+  -webkit-appearance:none;appearance:none;height:6px;border-radius:4px;
+  background:linear-gradient(90deg,var(--wood) var(--fill,50%),#E9E4DB var(--fill,50%));
+  margin:8px 0;cursor:pointer;
+}
+#planlegger input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;border:2.5px solid var(--wood-2);
+  box-shadow:var(--shadow-sm);transition:transform .15s;
+}
+#planlegger input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+#planlegger input[type=range]::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;border:2.5px solid var(--wood-2);box-shadow:var(--shadow-sm);
+}
+.chk input[type=checkbox]{accent-color:var(--wood-2);width:16px;height:16px}
+
+/* ---------- Fremdrift + AI-forslag ---------- */
+.progress{height:8px;border-radius:6px;background:#EDE9E1;box-shadow:inset 0 1px 3px rgba(0,0,0,.06)}
+.progress div{
+  background:linear-gradient(90deg,var(--wood),var(--brand));
+  border-radius:6px;
+}
+.sugg{
+  border:1.5px solid var(--line-2);
+  border-radius:var(--r-md);
+  background:linear-gradient(160deg,#fff,#FBF8F4);
+  box-shadow:var(--shadow-sm);
+  padding:14px 16px;
+  animation:sugg-in .35s cubic-bezier(.3,1.2,.5,1) backwards;
+}
+@keyframes sugg-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sugg:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.sugg:hover,.sugg.active{border-color:var(--wood-2);box-shadow:0 0 0 1px var(--wood-2),var(--shadow-md)}
+.sugg-head b{font-weight:600}
+.score{
+  background:linear-gradient(135deg,var(--wood-2),var(--wood));
+  border-radius:20px;padding:3px 12px;
+  box-shadow:0 4px 10px -3px rgba(143,109,70,.5);
+}
+.bar i em{background:linear-gradient(90deg,var(--wood),#D9B58C);border-radius:3px}
+
+/* ---------- Dato-chips / klokke ---------- */
+.chip{
+  border:1.5px solid var(--line-2);color:var(--ink-2);
+  border-radius:22px;background:#fff;
+  transition:.18s;
+}
+.chip:hover{border-color:var(--wood);color:var(--wood-2);transform:translateY(-1px)}
+.chip.active{
+  background:var(--ink);border-color:var(--ink);color:#fff;
+  box-shadow:0 6px 14px -4px rgba(28,43,58,.4);
+}
+.check{border-bottom:1px solid #F3F0EA;transition:background .15s}
+.check:hover{background:var(--wood-soft)}
+.ok .ic{background:var(--ok)}.warn .ic{background:var(--warn)}.bad .ic{background:var(--bad)}
+.ok .ic{box-shadow:0 0 0 3px rgba(46,125,87,.15)}
+.warn .ic{box-shadow:0 0 0 3px rgba(192,138,30,.15)}
+.bad .ic{box-shadow:0 0 0 3px rgba(179,38,47,.15)}
+
+/* ---------- Kart ---------- */
+.map-wrap{
+  position:relative;
+  background:#DCE3E9;
+}
+#map{position:absolute;inset:0;background:#DCE3E9}
+/* Premium kartfølelse: kjølig, lett desaturert tone */
+#map .leaflet-tile-pane{
+  filter:saturate(.82) brightness(1.04) contrast(.96);
+}
+#map .leaflet-control-zoom{
+  border:0!important;border-radius:var(--r-md)!important;
+  overflow:hidden;
+  box-shadow:var(--shadow-md)!important;
+  border:1px solid var(--glass-border)!important;
+}
+#map .leaflet-control-zoom a{
+  background:var(--glass)!important;color:var(--ink)!important;
+  border-bottom:1px solid var(--line-2)!important;
+  width:36px!important;height:36px!important;line-height:36px!important;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:background .15s;
+}
+#map .leaflet-control-zoom a:hover{background:#fff!important}
+#map .leaflet-control-attribution{
+  background:rgba(255,255,255,.75)!important;
+  backdrop-filter:blur(8px);
+  font-size:.68rem!important;color:var(--muted)!important;
+  border-radius:8px 0 0 0;padding:2px 8px!important;
+}
+#map .leaflet-control-attribution a{color:var(--ink-2)!important}
+
+/* ---------- Glassmorphism-overlays på kartet ---------- */
+.map-tools{
+  top:16px;right:16px;
+  background:var(--glass);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--glass-border);
+  border-radius:24px;
+  box-shadow:var(--shadow-md);
+  padding:3px;overflow:hidden;
+}
+.map-tools button{
+  padding:8px 16px;border-radius:20px;
+  font:700 .78rem "Open Sans",sans-serif;letter-spacing:.4px;
+  color:var(--ink-2);transition:.2s;
+}
+.map-tools button:hover{color:var(--ink);background:rgba(255,255,255,.6)}
+.map-tools button.active{
+  background:var(--ink);color:#fff;
+  box-shadow:0 4px 12px -3px rgba(28,43,58,.45);
+}
+.compass{
+  top:70px;right:16px;width:48px;height:48px;
+  background:var(--glass);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--glass-border);
+  border-radius:50%;box-shadow:var(--shadow-md);
+}
+.compass span{color:var(--ink);top:3px;font-size:.62rem}
+.compass .needle{background:linear-gradient(var(--wood) 50%,#B9C2CC 50%)}
+.legend{
+  left:16px;bottom:16px;
+  background:var(--glass);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--glass-border);
+  border-radius:var(--r-md);
+  box-shadow:var(--shadow-md);
+  padding:10px 14px;
+  color:var(--ink-2);
+}
+.toast{
+  top:16px;
+  background:rgba(28,43,58,.88);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:24px;
+  padding:11px 22px;
+  box-shadow:var(--shadow-md);
+  animation:toast-in .3s cubic-bezier(.3,1.3,.5,1);
+}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+.house-handle{box-shadow:0 4px 14px rgba(0,0,0,.35),0 0 0 6px rgba(176,138,95,.2)}
+
+/* ---------- Responsivt ---------- */
+@media (max-width:1000px){
+  .planner{grid-template-columns:1fr}
+  .map-wrap{height:480px;order:-1}
+  .planner-section{padding:64px 0 80px}
+}

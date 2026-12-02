@@ -41,6 +41,38 @@
     Planner.loadPlotAt(a.lat, a.lon, { text: a.text, sted: a.sted, kommune: a.kommune });
   }
 
+  function fillLive() {
+    const facts = $('liveFacts');
+    const title = $('liveTitle');
+    const note = $('liveNote');
+    if (!facts || !Planner.state.plot) return;
+    const S = Planner.state;
+    const a = S.address || {};
+    const p = S.plot;
+    const T = S.terrain;
+    const slope = T && isFinite(T.zmax) ? T.zmax - T.zmin : null;
+    const nOn = (S.env.buildings || []).filter(b => b.onPlot).length;
+    const demo = /Vennevannsveien 5/i.test(a.text || '');
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const num = (n, d = 0) => Number(n).toLocaleString('nb-NO', { maximumFractionDigits: d, minimumFractionDigits: d });
+    if (title) title.textContent = a.text || 'Tomt';
+    if (note) note.textContent = demo
+      ? 'Eksempel: Lindals fabrikk i Tvedestrand. Skriv din adresse over — da byttes tallene.'
+      : 'Tallene er hentet nå, fra adressen du skrev inn.';
+    const rows = [
+      ['Gnr/bnr', p.props.matrikkelnummertekst || '–'],
+      ['Kommune', a.kommune || p.props.kommunenummer || '–'],
+      ['Tomteareal', num(p.area) + ' m²'],
+      ['Terreng', T && isFinite(T.zmin) ? num(T.zmin) + '–' + num(T.zmax) + ' moh.' : '–'],
+      ['Høydeforskjell', slope != null ? num(slope, 1) + ' m' : '–'],
+      ['Nøyaktighet', p.props['nøyaktighetsklasseteig'] || '–'],
+      ['Matrikkel oppdatert', (p.props.oppdateringsdato || '–').slice(0, 10) || '–'],
+      ['Bygg på tomta', String(nOn)],
+      ['Nabobygg i 150 m', String((S.env.buildings || []).length - nOn)]
+    ];
+    facts.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     Planner.init();
     AI.init();
@@ -70,6 +102,7 @@
     document.addEventListener('plot-loaded', () => {
       const c = Planner.context();
       if (c && c.adresse) $('cfWhere').value = `${c.adresse} (gnr/bnr ${c.gnrbnr || '–'})`;
+      fillLive();
     });
     $('btnToContact').onclick = () => {
       $('cfDesc').value = AI.describe();

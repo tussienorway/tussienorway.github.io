@@ -7,6 +7,7 @@ const Planner = (() => {
   let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, handle, topo, sat;
   const $ = id => document.getElementById(id);
   const fmt = (n, d = 1) => Number(n).toLocaleString('nb-NO', { maximumFractionDigits: d, minimumFractionDigits: d });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const PRESETS = [
     { id: 'hytte', name: 'Hytte kompakt', desc: '2 moduler · 1 etg', n: 2, len: 8.4, w: 3.9, floors: 1, roof: 'saltak' },
@@ -170,15 +171,23 @@ const Planner = (() => {
     const slope = T && isFinite(T.zmax) ? T.zmax - T.zmin : null;
     const nOn = S.env.buildings.filter(b => b.onPlot).length;
     $('plotInfo').classList.remove('hidden');
-    $('plotInfo').innerHTML = `<h4>${a.text || 'Tomt'} ${a.sted ? '· ' + a.sted : ''}</h4>
-      <div class="kv"><span>Gnr/bnr</span><b>${p.props.matrikkelnummertekst || '–'} ${p.props.kommunenummer ? '(' + p.props.kommunenummer + ')' : ''}</b></div>
+    const updated = (p.props.oppdateringsdato || '').slice(0, 10);
+    const demo = /Vennevannsveien 5/i.test(a.text || '');
+    $('plotInfo').innerHTML = `<h4>${esc(a.text || 'Tomt')} ${a.sted ? '· ' + esc(a.sted) : ''}</h4>
+      <p class="src-line" style="margin:0 0 8px">Hentet automatisk fra Kartverket</p>
+      ${demo ? '<p class="hint">Eksempel: Lindals fabrikk. Skriv din adresse for å bytte.</p>' : ''}
+      <div class="kv"><span>Gnr/bnr</span><b>${esc(p.props.matrikkelnummertekst || '–')} ${p.props.kommunenummer ? '(' + esc(p.props.kommunenummer) + ')' : ''}</b></div>
+      <div class="kv"><span>Kommune</span><b>${esc(a.kommune || '–')}</b></div>
       <div class="kv"><span>Tomteareal</span><b>${fmt(p.area, 0)} m²</b></div>
       <div class="kv"><span>Høydeforskjell på tomta</span><b>${slope != null ? fmt(slope) + ' m' : '–'}</b></div>
       <div class="kv"><span>Terreng (moh.)</span><b>${T && isFinite(T.zmin) ? fmt(T.zmin, 0) + '–' + fmt(T.zmax, 0) : '–'}</b></div>
       <div class="kv"><span>Eksisterende bygg på tomta</span><b>${nOn}</b></div>
       <div class="kv"><span>Nabobygg i 150 m</span><b>${S.env.buildings.length - nOn}</b></div>
-      <div class="kv"><span>Nøyaktighet grense</span><b>${p.props['nøyaktighetsklasseteig'] || '–'}</b></div>
+      <div class="kv"><span>Nøyaktighet grense</span><b>${esc(p.props['nøyaktighetsklasseteig'] || '–')}</b></div>
+      <div class="kv"><span>Matrikkel oppdatert</span><b>${esc(updated || '–')}</b></div>
       <button class="btn btn-red full" onclick="Planner.goStep(2)">Neste: velg hus →</button>`;
+    const badge = $('kartBadge');
+    if (badge) badge.innerHTML = `<small>Kartverket · automatisk</small>${esc(p.props.matrikkelnummertekst || a.text || 'Tomt lastet')}`;
   }
 
   /* ---------- house ---------- */
