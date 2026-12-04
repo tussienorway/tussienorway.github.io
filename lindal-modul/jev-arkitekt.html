@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jev Regelmotor &amp; AI-tomteanalyse | Lindal Modul</title>
+<meta name="description" content="Se hvordan TypeSafe AI Jev (jev-1.14.0) analyserer tomt, reguleringsplan og PBL § 29-4 for Lindal Modul-kunder og arkitekter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  :root {
+    --red: #75151E;
+    --dark: #1E1E1E;
+    --blue: #4D87BD;
+  }
+  .jev-hero {
+    background: linear-gradient(135deg, #1E1E1E 0%, #2c1b1d 100%);
+    color: #fff;
+    padding: 56px 0 44px;
+  }
+  .jev-hero .eyebrow {
+    color: #f2b705;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .jev-hero h1 {
+    font-family: 'Roboto Slab', serif;
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.18;
+    margin: 0 0 14px;
+  }
+  .jev-hero .lead {
+    max-width: 780px;
+    color: #e4e4e7;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+  .jev-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(77, 135, 189, 0.16);
+    border: 1px solid rgba(77, 135, 189, 0.45);
+    color: #dbeafe;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    max-width: 820px;
+  }
+  .jev-pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .jev-pillar {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .jev-pillar b {
+    display: block;
+    color: #fff;
+    margin-bottom: 6px;
+    font-size: 15px;
+  }
+  .jev-pillar p {
+    margin: 0;
+    color: #d4d4d8;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .jev-workspace {
+    padding: 40px 0 64px;
+    background: #f6f6f7;
+  }
+  .jev-card {
+    background: #fff;
+    border: 1px solid #e2e2e6;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    margin-bottom: 22px;
+  }
+  .jev-card h2, .jev-card h3 {
+    font-family: 'Roboto Slab', serif;
+    margin-top: 0;
+    color: var(--dark);
+  }
+  .case-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .case-btn {
+    text-align: left;
+    background: #fafafa;
+    border: 1.5px solid #d4d4d8;
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all .15s ease;
+    font-family: inherit;
+  }
+  .case-btn:hover {
+    border-color: var(--blue);
+    background: #f0f7ff;
+  }
+  .case-btn.active {
+    border-color: var(--red);
+    background: #fdf2f3;
+  }
+  .case-btn .case-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--red);
+    margin-bottom: 4px;
+  }
+  .case-btn strong {
+    display: block;
+    font-size: 14px;
+    color: var(--dark);
+    margin-bottom: 3px;
+  }
+  .case-btn span {
+    font-size: 12px;
+    color: #52525b;
+  }
+  .addr-search-wrap {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid #ececef;
+  }
+  .addr-input-box {
+    position: relative;
+    flex: 1 1 320px;
+  }
+  .addr-input-box input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #d4d4d8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+  .addr-suggestions {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    z-index: 30;
+    max-height: 260px;
+    overflow-y: auto;
+    display: none;
+  }
+  .addr-suggestions button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid #f1f1f4;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-family: inherit;
+  }
+  .addr-suggestions button:hover {
+    background: #f4f7fb;
+  }
+  .addr-status {
+    font-size: 12.5px;
+    color: #52525b;
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: #f1f1f4;
+    padding: 4px;
+    border-radius: 8px;
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+  .mode-btn {
+    border: 0;
+    background: transparent;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    color: #3f3f46;
+    font-family: inherit;
+  }
+  .mode-btn.active {
+    background: var(--dark);
+    color: #fff;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+  }
+  .ctrl-item label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #27272a;
+    margin-bottom: 6px;
+  }
+  .ctrl-item label span.val {
+    color: var(--red);
+    font-weight: 700;
+  }
+  .ctrl-item input[type="range"] {
+    width: 100%;
+    accent-color: var(--red);
+  }
+  .ctrl-item select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #d4d4d8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .ctrl-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #27272a;
+    padding-top: 22px;
+  }
+  .panels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .panel-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .badge-det { background: #e0f2fe; color: #0369a1; }
+  .badge-jev { background: #fce7f3; color: #9d174d; }
+  .badge-api { background: #f3f4f6; color: #374151; }
+  .kv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .kv-table tr {
+    border-bottom: 1px solid #f0f0f3;
+  }
+  .kv-table td {
+    padding: 8px 4px;
+  }
+  .kv-table td:last-child {
+    text-align: right;
+    font-weight: 700;
+    color: var(--dark);
+  }
+  .esc-banner {
+    display: none;
+    background: #fef2f2;
+    border: 1.5px solid #dc2626;
+    color: #991b1b;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+  .esc-banner.show {
+    display: block;
+  }
+  .prob-block {
+    margin-bottom: 14px;
+  }
+  .prob-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .prob-bar-bg {
+    height: 9px;
+    background: #ececef;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .prob-bar-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 999px;
+    transition: width .2s ease;
+  }
+  .prob-bar-fill.warn { background: #d97706; }
+  .prob-bar-fill.danger { background: #dc2626; }
+  .prob-bar-fill.ok { background: #16a34a; }
+  .json-pre {
+    background: #141417;
+    color: #e4e4e7;
+    padding: 12px;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-x: auto;
+    max-height: 270px;
+    margin: 0 0 12px;
+  }
+  .brief-box {
+    width: 100%;
+    min-height: 170px;
+    padding: 12px;
+    border: 1.5px solid #d4d4d8;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+    background: #fafafa;
+    box-sizing: border-box;
+    resize: vertical;
+  }
+  .brief-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
+    <nav class="mainnav">
+      <a href="index.html">← Tilbake til forsiden</a>
+      <a href="studio.html" style="color: #f2b705; font-weight: 700;">Studio &amp; Romprogram ↗</a>
+      <a href="jev-arkitekt.html" style="color: #75151E; font-weight: 700;">Jev Regelmotor</a>
+    </nav>
+    <a href="index.html#kontakt" class="btn btn-red">Be om tilbud</a>
+  </div>
+</header>
+
+<section class="jev-hero">
+  <div class="wrap">
+    <p class="eyebrow">TypeSafe AI × Lindal Modul Arkitekter</p>
+    <h1>Jev Regelmotor &amp; AI-tomteanalyse</h1>
+    <p class="lead">Se konkret hvordan beslutningsmodellen <strong>Jev (<code>jev-1.14.0</code> / <code>typesafe/jev</code>)</strong> kan gjøre arbeidet enklere for både kunden og arkitektene hos Lindal Modul (Arne Austenå, Morten Birkedal, Ole Einar Johnsen).</p>
+    <div class="jev-notice">
+      <span>ℹ️</span>
+      <span><strong>Ærlig demo-merking:</strong> Denne nettsiden er statisk på GitHub Pages uten backend-nøkkel. Jev-svarene kjører derfor på <strong>kalibrert syntetisk Jev-simulering + ekte Kartverket-oppslag</strong>, men viser den faktiske JSON-strukturen til <code>POST /v1/systemone</code>.</span>
+    </div>
+    <div class="jev-pillars">
+      <div class="jev-pillar">
+        <b>Ikke en pratebot</b>
+        <p>Jev hallusinerer ikke fritekst. Den er en «System One»-beslutningsmodell bygget for strukturerte regelvurderinger.</p>
+      </div>
+      <div class="jev-pillar">
+        <b>Strukturert state + typede spørsmål</b>
+        <p>Tar inn matrikkel, planbestemmelser og mål på tiltak, og besvarer parallelle typede spørsmål (<code>noul</code>, <code>choice</code>, <code>score</code>).</p>
+      </div>
+      <div class="jev-pillar">
+        <b>70–500 ms + trygg eskalering</b>
+        <p>Gir kalibrerte sannsynligheter og <code>confidence</code>-score. Hvis <code>confidence &lt; 0.75</code>, eskalerer den automatisk til arkitekt i stedet for å gjette.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="jev-workspace">
+  <div class="wrap">
+
+    <!-- STEG 1: CASE ELLER EKTE ADRESSE -->
+    <section class="jev-card">
+      <h2>1. Velg ferdig case eller søk ekte adresse</h2>
+      <div class="case-tabs" id="caseTabs">
+        <button type="button" class="case-btn active" data-case="grimstad">
+          <span class="case-tag">Case 1 · Tilbygg</span>
+          <strong>Grimstad – eksisterende enebolig</strong>
+          <span>780 m² tomt · 25 % BYA · 41 m² rest-BYA · plan 2016</span>
+        </button>
+        <button type="button" class="case-btn" data-case="arendal">
+          <span class="case-tag">Case 2 · Nybygg</span>
+          <strong>Arendal – ubebygd skråtomt</strong>
+          <span>920 m² tomt · 30 % BYA · 3,4 m terrengfall · saltak</span>
+        </button>
+        <button type="button" class="case-btn" data-case="tvedestrand">
+          <span class="case-tag">Case 3 · Eskalering</span>
+          <strong>Tvedestrand – eldre plan (1979)</strong>
+          <span>Utdatert U-grad · kystnær sone · lav konfidens (0.58)</span>
+        </button>
+      </div>
+
+      <div class="addr-search-wrap">
+        <div class="addr-input-box">
+          <input type="text" id="jevAddrInput" placeholder="Eller søk ekte adresse / gnr/bnr via Kartverket (f.eks. Vennevannsveien 5, Tvedestrand)..." autocomplete="off">
+          <div class="addr-suggestions" id="jevAddrSuggestions"></div>
+        </div>
+        <span class="addr-status" id="jevAddrStatus">Aktivt case: Grimstad (syntetisk case)</span>
+      </div>
+    </section>
+
+    <!-- STEG 2: MODUS & KUNDENS ØNSKER -->
+    <section class="jev-card">
+      <h2>2. Modus &amp; kundens ønsker</h2>
+      <div class="mode-switch" id="modeSwitch">
+        <button type="button" class="mode-btn active" data-mode="tilbygg">Bygge på huset (Tilbygg / Anneks)</button>
+        <button type="button" class="mode-btn" data-mode="nybygg">Ubebygd tomt (Nybygg)</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-item">
+          <label for="inpBya">Ønsket grunnflate / BYA <span class="val" id="valBya">35 m²</span></label>
+          <input type="range" id="inpBya" min="10" max="240" step="1" value="35">
+        </div>
+        <div class="ctrl-item">
+          <label for="inpFloors">Etasjer <span class="val" id="valFloors">1</span></label>
+          <input type="range" id="inpFloors" min="1" max="3" step="1" value="1">
+        </div>
+        <div class="ctrl-item">
+          <label for="inpGesims">Gesimshøyde <span class="val" id="valGesims">3.2 m</span></label>
+          <input type="range" id="inpGesims" min="2.2" max="9.5" step="0.1" value="3.2">
+        </div>
+        <div class="ctrl-item">
+          <label for="inpMone">Mønehøyde <span class="val" id="valMone">4.4 m</span></label>
+          <input type="range" id="inpMone" min="2.5" max="11.5" step="0.1" value="4.4">
+        </div>
+        <div class="ctrl-item">
+          <label for="inpDist">Avstand til nabogrense <span class="val" id="valDist">4.5 m</span></label>
+          <input type="range" id="inpDist" min="1.0" max="15.0" step="0.5" value="4.5">
+        </div>
+        <div class="ctrl-item">
+          <label for="inpRoof">Takform</label>
+          <select id="inpRoof">
+            <option value="saltak">Saltak</option>
+            <option value="pulttak">Pulttak</option>
+            <option value="flatt">Flatt tak</option>
+          </select>
+        </div>
+        <div class="ctrl-check">
+          <input type="checkbox" id="inpHabitable" checked>
+          <label for="inpHabitable">Varig opphold / beboelse</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEG 3: TRE PANELER -->
+    <section class="panels-grid">
+      <!-- PANEL A -->
+      <article class="jev-card">
+        <span class="panel-badge badge-det">Panel A · Regnet i kode</span>
+        <h3>Deterministisk tallgrunnlag</h3>
+        <table class="kv-table" id="panelATable"></table>
+      </article>
+
+      <!-- PANEL B -->
+      <article class="jev-card">
+        <span class="panel-badge badge-jev">Panel B · Jev-beslutning</span>
+        <h3>Jev-beslutning og konfidens</h3>
+        <div class="esc-banner" id="escBanner"></div>
+        <div id="panelBContent"></div>
+      </article>
+
+      <!-- PANEL C -->
+      <article class="jev-card">
+        <span class="panel-badge badge-api">Panel C · Teknisk API</span>
+        <h3>Jev API-inspektør (<code>POST /v1/systemone</code>)</h3>
+        <p style="font-size:12.5px; color:#52525b; margin-top:0;">Live request JSON (<code>model: "jev-1.14.0"</code>):</p>
+        <pre class="json-pre" id="apiReqPre"></pre>
+        <p style="font-size:12.5px; color:#52525b; margin-top:0;">Simulert respons-JSON:</p>
+        <pre class="json-pre" id="apiResPre"></pre>
+      </article>
+    </section>
+
+    <!-- STEG 4: FERDIG ARKITEKT-BRIEF -->
+    <section class="jev-card" style="margin-top: 20px;">
+      <h2>4. Ferdig arkitekt-brief til Lindal Modul</h2>
+      <p style="font-size:13.5px; color:#52525b; margin-top:0;">Klar til å sendes til arkitekt (Arne Austenå, Morten Birkedal eller Ole Einar Johnsen) med tomtetall, Jev-konfidens og manuelle sjekkpunkter.</p>
+      <textarea class="brief-box" id="arkitektBrief" readonly></textarea>
+      <div class="brief-actions">
+        <button type="button" class="btn btn-red" id="copyBriefBtn">Kopier arkitekt-brief</button>
+        <span id="copyStatus" style="font-size:13px; color:#16a34a; font-weight:600;"></span>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p><strong>Lindal Modul</strong> · Jev Regelmotor Demo (syntetisk Jev-simulering + ekte Kartverket-oppslag)</p>
+    <p><a href="index.html" style="color:inherit;">Tilbake til hovedsiden</a></p>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/jev-demo.js"></script>
+</body>
+</html>

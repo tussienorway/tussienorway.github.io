@@ -1,0 +1,519 @@
+(() => {
+  'use strict';
+
+  const CASES = {
+    grimstad: {
+      id: 'grimstad',
+      label: 'Grimstad – eksisterende enebolig, enkel utvidelse',
+      source: 'Syntetisk case · Grimstad kommune',
+      gnrBnr: '42/118',
+      planYear: 2016,
+      planNote: 'Nyere reguleringsplan (2016), tydelige BYA- og høydekrav.',
+      lotArea: 780,
+      maxByaPct: 25,
+      existingHouseBya: 118,
+      parkingBya: 36,
+      maxGesims: 6.0,
+      maxMone: 8.5,
+      maxFloors: 2,
+      allowedRoofs: ['saltak', 'pulttak', 'flatt'],
+      roadDist: 8.5,
+      terrainDrop: 0.9,
+      coastalZone: false,
+      outdatedUGrad: false,
+      defaultMode: 'tilbygg',
+      defaults: { bya: 35, floors: 1, gesims: 3.2, mone: 4.4, dist: 4.5, roof: 'saltak', habitable: true }
+    },
+    arendal: {
+      id: 'arendal',
+      label: 'Arendal – ubebygd skråtomt, nybygg',
+      source: 'Syntetisk case · Arendal kommune',
+      gnrBnr: '108/44',
+      planYear: 2019,
+      planNote: 'Reguleringsplan (2019), krav om saltak, maks 2 etasjer.',
+      lotArea: 920,
+      maxByaPct: 30,
+      existingHouseBya: 0,
+      parkingBya: 36,
+      maxGesims: 6.5,
+      maxMone: 8.5,
+      maxFloors: 2,
+      allowedRoofs: ['saltak'],
+      roadDist: 15.0,
+      terrainDrop: 3.4,
+      coastalZone: false,
+      outdatedUGrad: false,
+      defaultMode: 'nybygg',
+      defaults: { bya: 135, floors: 2, gesims: 5.8, mone: 8.1, dist: 4.0, roof: 'saltak', habitable: true }
+    },
+    tvedestrand: {
+      id: 'tvedestrand',
+      label: 'Tvedestrand – eldre reguleringsplan fra 1979 i kystnær sone',
+      source: 'Syntetisk case · Tvedestrand kommune',
+      gnrBnr: '17/9',
+      planYear: 1979,
+      planNote: 'Utdatert U-grad fra 1979, uklare høydebestemmelser, nær 100-metersbeltet langs sjø.',
+      lotArea: 860,
+      maxByaPct: 22,
+      existingHouseBya: 95,
+      parkingBya: 36,
+      maxGesims: 5.5,
+      maxMone: 7.5,
+      maxFloors: 2,
+      allowedRoofs: ['saltak'],
+      roadDist: 22.0,
+      terrainDrop: 2.6,
+      coastalZone: true,
+      outdatedUGrad: true,
+      defaultMode: 'tilbygg',
+      defaults: { bya: 42, floors: 1, gesims: 3.6, mone: 5.2, dist: 4.0, roof: 'saltak', habitable: true }
+    }
+  };
+
+  let activeLot = { ...CASES.grimstad };
+  let activeMode = activeLot.defaultMode;
+
+  const els = {
+    caseBtns: document.querySelectorAll('.case-btn'),
+    modeBtns: document.querySelectorAll('.mode-btn'),
+    addrInput: document.getElementById('jevAddrInput'),
+    addrSuggestions: document.getElementById('jevAddrSuggestions'),
+    addrStatus: document.getElementById('jevAddrStatus'),
+    inpBya: document.getElementById('inpBya'),
+    inpFloors: document.getElementById('inpFloors'),
+    inpGesims: document.getElementById('inpGesims'),
+    inpMone: document.getElementById('inpMone'),
+    inpDist: document.getElementById('inpDist'),
+    inpRoof: document.getElementById('inpRoof'),
+    inpHabitable: document.getElementById('inpHabitable'),
+    valBya: document.getElementById('valBya'),
+    valFloors: document.getElementById('valFloors'),
+    valGesims: document.getElementById('valGesims'),
+    valMone: document.getElementById('valMone'),
+    valDist: document.getElementById('valDist'),
+    panelATable: document.getElementById('panelATable'),
+    escBanner: document.getElementById('escBanner'),
+    panelBContent: document.getElementById('panelBContent'),
+    apiReqPre: document.getElementById('apiReqPre'),
+    apiResPre: document.getElementById('apiResPre'),
+    arkitektBrief: document.getElementById('arkitektBrief'),
+    copyBriefBtn: document.getElementById('copyBriefBtn'),
+    copyStatus: document.getElementById('copyStatus')
+  };
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function round1(n) {
+    return Math.round(n * 10) / 10;
+  }
+
+  function round2(n) {
+    return Math.round(n * 100) / 100;
+  }
+
+  function getUserInput() {
+    return {
+      mode: activeMode,
+      bya: Number(els.inpBya.value),
+      floors: Number(els.inpFloors.value),
+      gesims: Number(els.inpGesims.value),
+      mone: Number(els.inpMone.value),
+      dist: Number(els.inpDist.value),
+      roof: els.inpRoof.value,
+      habitable: els.inpHabitable.checked
+    };
+  }
+
+  function syncLabels(u) {
+    els.valBya.textContent = `${u.bya} m²`;
+    els.valFloors.textContent = `${u.floors}`;
+    els.valGesims.textContent = `${u.gesims.toFixed(1)} m`;
+    els.valMone.textContent = `${u.mone.toFixed(1)} m`;
+    els.valDist.textContent = `${u.dist.toFixed(1)} m`;
+  }
+
+  function computeDeterministic(lot, u) {
+    const maxByaSqm = Math.round(lot.lotArea * (lot.maxByaPct / 100));
+    const usedBya = (u.mode === 'tilbygg' ? lot.existingHouseBya : 0) + lot.parkingBya;
+    const remainingBya = maxByaSqm - usedBya;
+    const afterProjectBya = remainingBya - u.bya;
+    const estBra = Math.round(u.bya * u.floors * 0.9);
+    const pblMinDist = round1(Math.max(4.0, u.gesims / 2));
+
+    let terrainClass = 'Flat / lett skråning';
+    if (lot.terrainDrop >= 2.5) terrainClass = 'Skråtomt (peker mot sokkeletasje)';
+    else if (lot.terrainDrop >= 1.5) terrainClass = 'Moderat fall';
+
+    return {
+      maxByaSqm,
+      usedBya,
+      remainingBya,
+      afterProjectBya,
+      estBra,
+      pblMinDist,
+      terrainClass,
+      byaOk: afterProjectBya >= 0,
+      gesimsOk: u.gesims <= lot.maxGesims,
+      moneOk: u.mone <= lot.maxMone,
+      floorsOk: u.floors <= lot.maxFloors,
+      roofOk: lot.allowedRoofs.includes(u.roof),
+      distOk: u.dist >= pblMinDist
+    };
+  }
+
+  function simulateJev(lot, u, det) {
+    const violations = [];
+    if (!det.byaOk) violations.push('BYA overstiger maks');
+    if (!det.gesimsOk) violations.push('Gesimshøyde overstiger maks');
+    if (!det.moneOk) violations.push('Mønehøyde overstiger maks');
+    if (!det.floorsOk) violations.push('Etasjetall overstiger maks');
+    if (!det.roofOk) violations.push('Takform avviker fra plan');
+    if (!det.distOk) violations.push('Avstand til nabo under PBL § 29-4');
+
+    // Dispensasjonsrisiko (0-100)
+    let dispRisk = 8;
+    if (!det.byaOk) dispRisk += 38;
+    if (!det.gesimsOk || !det.moneOk) dispRisk += 30;
+    if (!det.roofOk) dispRisk += 22;
+    if (!det.distOk) dispRisk += 32;
+    if (!det.floorsOk) dispRisk += 25;
+    if (lot.coastalZone) dispRisk += 26;
+    if (lot.outdatedUGrad) dispRisk += 14;
+    dispRisk = clamp(Math.round(dispRisk), 4, 96);
+
+    // Søknadsplikt
+    let permit = 'soknadspliktig_med_ansvarsrett';
+    if (violations.length > 0 || lot.coastalZone) {
+      permit = 'krever_dispensasjon';
+    } else if (u.mode === 'tilbygg' && !u.habitable && u.bya <= 50 && u.gesims <= 3.0 && u.mone <= 4.0 && det.distOk) {
+      permit = 'unntatt_soknadsplikt';
+    } else if (u.mode === 'tilbygg' && u.bya <= 50 && det.distOk && det.byaOk) {
+      permit = 'soknadspliktig_uten_ansvarsrett';
+    }
+
+    // Leveranseform
+    const delivery = (lot.roadDist <= 14 && lot.terrainDrop < 2.5)
+      ? 'Komplette moduler'
+      : 'Elementer (pga. vei-avstand / terrengfall)';
+
+    // Konfidens
+    let confidence = 0.91;
+    if (lot.outdatedUGrad) confidence -= 0.21;
+    if (lot.coastalZone) confidence -= 0.12;
+    if (violations.length === 1) confidence -= 0.08;
+    if (violations.length >= 2) confidence -= 0.15;
+    if (lot.id === 'tvedestrand' && u.bya === 42) confidence = 0.58;
+    confidence = round2(clamp(confidence, 0.42, 0.96));
+
+    const needsEscalation = confidence < 0.75 || dispRisk > 60;
+    const latencyMs = 115 + (violations.length * 24) + (lot.coastalZone ? 40 : 0);
+
+    const permitProbs = {
+      unntatt_soknadsplikt: permit === 'unntatt_soknadsplikt' ? 0.82 : 0.05,
+      soknadspliktig_uten_ansvarsrett: permit === 'soknadspliktig_uten_ansvarsrett' ? 0.79 : 0.12,
+      soknadspliktig_med_ansvarsrett: permit === 'soknadspliktig_med_ansvarsrett' ? 0.86 : 0.18,
+      krever_dispensasjon: permit === 'krever_dispensasjon' ? 0.84 : 0.08
+    };
+
+    const requestJson = {
+      model: 'jev-1.14.0',
+      state: {
+        source: lot.source,
+        gnr_bnr: lot.gnrBnr,
+        plan_year: lot.planYear,
+        lot_area_sqm: lot.lotArea,
+        max_bya_pct: lot.maxByaPct,
+        remaining_bya_sqm: det.remainingBya,
+        terrain_drop_m: lot.terrainDrop,
+        road_distance_m: lot.roadDist,
+        coastal_zone: lot.coastalZone,
+        proposal: {
+          mode: u.mode,
+          bya_sqm: u.bya,
+          floors: u.floors,
+          gesims_m: u.gesims,
+          mone_m: u.mone,
+          roof_type: u.roof,
+          neighbor_distance_m: u.dist,
+          habitable: u.habitable
+        }
+      },
+      questions: [
+        { id: 'permit_type', type: 'choice', options: Object.keys(permitProbs) },
+        { id: 'size_compliant', type: 'noul' },
+        { id: 'height_compliant', type: 'noul' },
+        { id: 'dispensation_risk', type: 'score', scale: '0-100' },
+        { id: 'delivery_method', type: 'choice', options: ['Komplette moduler', 'Elementer'] }
+      ]
+    };
+
+    const responseJson = {
+      model: 'jev-1.14.0',
+      simulated: true,
+      latency_ms: latencyMs,
+      confidence,
+      escalate_to_architect: needsEscalation,
+      answers: {
+        permit_type: { choice: permit, probabilities: permitProbs },
+        size_compliant: { value: det.byaOk ? 'yes' : 'no', probability: det.byaOk ? 0.95 : 0.93 },
+        height_compliant: { value: (det.gesimsOk && det.moneOk) ? 'yes' : 'no', probability: (det.gesimsOk && det.moneOk) ? 0.92 : 0.91 },
+        dispensation_risk: { score: dispRisk },
+        delivery_method: { choice: delivery.startsWith('Komplette') ? 'Komplette moduler' : 'Elementer', probability: 0.87 }
+      }
+    };
+
+    return {
+      permit,
+      dispRisk,
+      delivery,
+      confidence,
+      needsEscalation,
+      violations,
+      requestJson,
+      responseJson
+    };
+  }
+
+  function renderPanelA(lot, u, det) {
+    const rows = [
+      ['Tomteareal', `${lot.lotArea} m²`],
+      [`Regulert maks BYA (${lot.maxByaPct} %)`, `${det.maxByaSqm} m²`],
+      ['Eksisterende BYA + p-plass', `${det.usedBya} m²`],
+      ['Gjenstående byggbart areal', `${det.remainingBya} m²`],
+      ['Rest-BYA etter tiltak', `${det.afterProjectBya} m² ${det.byaOk ? '✓' : '⚠'}`],
+      ['Estimert BRA', `${det.estBra} m²`],
+      ['Gesims / Møne (maks)', `${u.gesims.toFixed(1)} / ${u.mone.toFixed(1)} m (${lot.maxGesims}/${lot.maxMone} m)`],
+      ['PBL § 29-4 minsteavstand', `${det.pblMinDist.toFixed(1)} m (valgt ${u.dist.toFixed(1)} m)`],
+      ['Terrengklasse', `${det.terrainClass} (${lot.terrainDrop.toFixed(1)} m fall)`]
+    ];
+    els.panelATable.innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+  }
+
+  function renderProbBar(label, valueText, pct, tone) {
+    return `
+      <div class="prob-block">
+        <div class="prob-head"><span>${label}</span><span>${valueText}</span></div>
+        <div class="prob-bar-bg"><div class="prob-bar-fill ${tone}" style="width:${clamp(pct, 0, 100)}%"></div></div>
+      </div>
+    `;
+  }
+
+  function renderPanelB(det, jev) {
+    if (jev.needsEscalation) {
+      els.escBanner.classList.add('show');
+      els.escBanner.innerHTML = `<strong>⚠ Arkitekt-eskalering aktivert:</strong> Konfidens er <code>${jev.confidence}</code> (&lt; 0.75) eller dispensasjonsrisiko er <code>${jev.dispRisk}%</code> (&gt; 60 %). Jev gjetter ikke videre – saken sendes til arkitekt for manuell avklaring.`;
+    } else {
+      els.escBanner.classList.remove('show');
+      els.escBanner.innerHTML = '';
+    }
+
+    const permitLabels = {
+      unntatt_soknadsplikt: 'Unntatt søknadsplikt (SAK10 § 4-1)',
+      soknadspliktig_uten_ansvarsrett: 'Søknadspliktig uten ansvarsrett',
+      soknadspliktig_med_ansvarsrett: 'Søknadspliktig med ansvarsrett',
+      krever_dispensasjon: 'Krever dispensasjon / avklaring'
+    };
+
+    const confPct = Math.round(jev.confidence * 100);
+    const confTone = jev.confidence >= 0.75 ? 'ok' : 'danger';
+    const dispTone = jev.dispRisk > 60 ? 'danger' : (jev.dispRisk > 30 ? 'warn' : 'ok');
+
+    els.panelBContent.innerHTML = [
+      renderProbBar('Jev-konfidens (terskel 0.75)', `${jev.confidence} (${confPct}%)`, confPct, confTone),
+      renderProbBar('Dispensasjonsrisiko (score)', `${jev.dispRisk} %`, jev.dispRisk, dispTone),
+      `<div class="prob-block">
+        <div class="prob-head"><span>Søknadsplikt</span><span>${permitLabels[jev.permit]}</span></div>
+      </div>`,
+      `<div class="prob-block">
+        <div class="prob-head"><span>Regelstatus</span><span>${jev.violations.length ? jev.violations.join(', ') : 'Innenfor plan & PBL § 29-4 ✓'}</span></div>
+      </div>`,
+      `<div class="prob-block">
+        <div class="prob-head"><span>Anbefalt leveranseform</span><span>${jev.delivery}</span></div>
+      </div>`
+    ].join('');
+  }
+
+  function renderBrief(lot, u, det, jev) {
+    const manualChecks = [];
+    if (lot.outdatedUGrad) manualChecks.push('- Kontrollere eldre reguleringsplan (U-grad fra ' + lot.planYear + ') mot dagens kommuneplan.');
+    if (lot.coastalZone) manualChecks.push('- Vurdere 100-metersbeltet langs sjø / strandsonedispensasjon.');
+    if (!det.byaOk) manualChecks.push('- Redusere grunnflate eller søke dispensasjon for overskridelse av BYA.');
+    if (!det.distOk) manualChecks.push('- Avklare nabosamtykke eller flytte tiltak for å møte PBL § 29-4.');
+    if (lot.terrainDrop >= 2.5) manualChecks.push('- Vurdere sokkeletasje og krantilkomst for moduler/elementer.');
+    if (!manualChecks.length) manualChecks.push('- Standard prosjektering og nabovarsling etter valgt søknadsform.');
+
+    els.arkitektBrief.value = [
+      `ARKITEKT-BRIEF · LINDAL MODUL (Jev-1.14.0 Demo)`,
+      `Tomt: ${lot.label} (gnr/bnr ${lot.gnrBnr})`,
+      `Modus: ${u.mode === 'tilbygg' ? 'Tilbygg / Anneks' : 'Nybygg på ubebygd tomt'}`,
+      `Tomteareal: ${lot.lotArea} m² | Maks BYA: ${det.maxByaSqm} m² (${lot.maxByaPct} %) | Rest-BYA før tiltak: ${det.remainingBya} m²`,
+      `Ønsket tiltak: ${u.bya} m² BYA, ${u.floors} etg, gesims ${u.gesims.toFixed(1)} m, møne ${u.mone.toFixed(1)} m, takform: ${u.roof}, naboavstand: ${u.dist.toFixed(1)} m`,
+      `Jev-konfidens: ${jev.confidence} | Dispensasjonsrisiko: ${jev.dispRisk}% | Eskalering: ${jev.needsEscalation ? 'JA' : 'NEI'}`,
+      `Anbefalt leveranse: ${jev.delivery}`,
+      ``,
+      `Arkitekt må sjekke manuelt:`,
+      ...manualChecks
+    ].join('\n');
+  }
+
+  function updateAll() {
+    const u = getUserInput();
+    syncLabels(u);
+    const det = computeDeterministic(activeLot, u);
+    const jev = simulateJev(activeLot, u, det);
+    renderPanelA(activeLot, u, det);
+    renderPanelB(det, jev);
+    els.apiReqPre.textContent = JSON.stringify(jev.requestJson, null, 2);
+    els.apiResPre.textContent = JSON.stringify(jev.responseJson, null, 2);
+    renderBrief(activeLot, u, det, jev);
+  }
+
+  function applyLot(lot) {
+    activeLot = { ...lot };
+    activeMode = lot.defaultMode || 'tilbygg';
+    els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === activeMode));
+    const d = lot.defaults;
+    els.inpBya.value = d.bya;
+    els.inpFloors.value = d.floors;
+    els.inpGesims.value = d.gesims;
+    els.inpMone.value = d.mone;
+    els.inpDist.value = d.dist;
+    els.inpRoof.value = d.roof;
+    els.inpHabitable.checked = d.habitable;
+    els.addrStatus.textContent = `Aktivt case: ${lot.label}`;
+    updateAll();
+  }
+
+  els.caseBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      els.caseBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyLot(CASES[btn.dataset.case]);
+    });
+  });
+
+  els.modeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeMode = btn.dataset.mode;
+      els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === activeMode));
+      updateAll();
+    });
+  });
+
+  [els.inpBya, els.inpFloors, els.inpGesims, els.inpMone, els.inpDist, els.inpRoof, els.inpHabitable]
+    .forEach(el => el.addEventListener('input', updateAll));
+
+  // Ekte Kartverket-adressesøk via Data (js/data.js)
+  let searchTimer = null;
+  els.addrInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    const q = els.addrInput.value.trim();
+    if (q.length < 3 || typeof Data === 'undefined') {
+      els.addrSuggestions.style.display = 'none';
+      return;
+    }
+    searchTimer = setTimeout(async () => {
+      try {
+        const hits = await Data.searchAddress(q);
+        if (!hits.length) {
+          els.addrSuggestions.style.display = 'none';
+          return;
+        }
+        els.addrSuggestions.innerHTML = hits.map((h, i) =>
+          `<button type="button" data-idx="${i}">${h.text} (${h.sted}, gnr ${h.gnr}/${h.bnr})</button>`
+        ).join('');
+        els.addrSuggestions.style.display = 'block';
+        els.addrSuggestions.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => selectRealAddress(hits[Number(btn.dataset.idx)]));
+        });
+      } catch {
+        els.addrSuggestions.style.display = 'none';
+      }
+    }, 260);
+  });
+
+  async function selectRealAddress(hit) {
+    els.addrSuggestions.style.display = 'none';
+    els.addrInput.value = hit.text;
+    els.addrStatus.textContent = `Henter matrikkel, høyder og vei fra Kartverket for ${hit.text}...`;
+    els.caseBtns.forEach(b => b.classList.remove('active'));
+
+    let lotArea = 850;
+    let terrainDrop = 1.6;
+    let roadDist = 12.0;
+
+    try {
+      const parcel = await Data.parcel(hit.lat, hit.lon);
+      if (parcel && parcel.ring && parcel.ring.length >= 3) {
+        // Enkel beregning av omtrentlig areal fra lat/lon-ring
+        const R = 6371000;
+        const lat0 = hit.lat * Math.PI / 180;
+        const pts = parcel.ring.map(([la, lo]) => [
+          (lo - hit.lon) * Math.PI / 180 * R * Math.cos(lat0),
+          (la - hit.lat) * Math.PI / 180 * R
+        ]);
+        let area = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const [x1, y1] = pts[i];
+          const [x2, y2] = pts[(i + 1) % pts.length];
+          area += x1 * y2 - x2 * y1;
+        }
+        const calcArea = Math.round(Math.abs(area) / 2);
+        if (calcArea > 120 && calcArea < 50000) lotArea = calcArea;
+      }
+      const hs = await Data.heights([
+        [hit.lat, hit.lon],
+        [hit.lat + 0.00015, hit.lon + 0.00015],
+        [hit.lat - 0.00015, hit.lon - 0.00015]
+      ]);
+      const validHs = hs.filter(v => typeof v === 'number' && !Number.isNaN(v));
+      if (validHs.length >= 2) {
+        terrainDrop = round1(Math.max(...validHs) - Math.min(...validHs));
+      }
+      if (typeof Data.surroundings === 'function') {
+        await Data.surroundings(hit.lat, hit.lon, 100);
+      }
+    } catch {
+      // Beholder trygge standardverdier hvis ekstern tjeneste feiler
+    }
+
+    applyLot({
+      id: 'kartverket-live',
+      label: `${hit.text}, ${hit.kommune}`,
+      source: 'Ekte Kartverket-oppslag + syntetisk reguleringsplan',
+      gnrBnr: `${hit.gnr}/${hit.bnr}`,
+      planYear: 2018,
+      planNote: 'Syntetisk reguleringsplan koblet på ekte Kartverket-matrikkel.',
+      lotArea,
+      maxByaPct: 25,
+      existingHouseBya: 0,
+      parkingBya: 36,
+      maxGesims: 6.5,
+      maxMone: 8.5,
+      maxFloors: 2,
+      allowedRoofs: ['saltak', 'pulttak'],
+      roadDist,
+      terrainDrop,
+      coastalZone: false,
+      outdatedUGrad: false,
+      defaultMode: 'nybygg',
+      defaults: { bya: 120, floors: 2, gesims: 5.5, mone: 7.8, dist: 4.5, roof: 'saltak', habitable: true }
+    });
+  }
+
+  els.copyBriefBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(els.arkitektBrief.value);
+      els.copyStatus.textContent = 'Kopiert til utklippstavlen ✓';
+      setTimeout(() => { els.copyStatus.textContent = ''; }, 2500);
+    } catch {
+      els.arkitektBrief.select();
+      document.execCommand('copy');
+      els.copyStatus.textContent = 'Kopiert ✓';
+    }
+  });
+
+  applyLot(CASES.grimstad);
+})();
