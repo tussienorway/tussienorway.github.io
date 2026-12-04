@@ -553,59 +553,58 @@ const Viewer3D = (() => {
     render();
   }
 
-  /* BIM & CAD Eksport: IFC2x3 og Wavefront OBJ */
-  function exportIFC() {
+  /* BIM & CAD Eksport: Ekte 3D IFC (ISO-10303-21 m/ NS 3451 & SweptSolid), glTF 2.0 og Wavefront OBJ */
+  function currentBuildingSpec(schema = 'IFC2X3') {
     const count = parseInt(document.getElementById('modCount')?.value || 3, 10);
     const modLen = parseFloat(document.getElementById('modLen')?.value || 10.2);
     const modWidth = parseFloat(document.getElementById('modWidth')?.value || 3.9);
     const floors = parseInt(document.getElementById('floors')?.value || 2, 10);
     const roof = document.getElementById('roof')?.value || 'saltak';
-    const totalW = count * modWidth;
-    const totalL = modLen;
-    const totalH = floors * 2.9;
+    const levelKey = document.getElementById('level')?.value || 'modul';
     const matObj = MATERIALS[material] || MATERIALS.furu;
+    const ctx = (typeof Planner !== 'undefined' && Planner.context) ? Planner.context() : null;
+    const pState = (typeof Planner !== 'undefined' && Planner.state) ? Planner.state : null;
+    const elev = pState?.terrain && Number.isFinite(pState.terrain.zmin)
+      ? +((pState.terrain.zmin + pState.terrain.zmax) / 2).toFixed(1)
+      : 42.0;
 
-    const timestamp = new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15);
-    const ifcContent = `ISO-10303-21;
-HEADER;
-FILE_DESCRIPTION(('ViewDefinition [CoordinationView_V2.0]'),'2;1');
-FILE_NAME('LindalModul_${count}x${floors}.ifc','${timestamp}',('Lindal Modul Arkitekter'),('Lindal Modul AS'),'Lindal Modul AI Platform','Lindal Modul BIM Exporter','');
-FILE_SCHEMA(('IFC2X3'));
-ENDSEC;
-DATA;
-#1=IFCORGANIZATION($,'Lindal Modul AS','Industriell tre- og elementproduksjon',$,$);
-#2=IFCAPPLICATION(#1,'2026.1','Lindal Modul AI','LMAI');
-#3=IFCPERSON($,'Arkitekter','Lindal Modul',$,$,$,$,$);
-#4=IFCPERSONANDORGANIZATION(#3,#1,$);
-#5=IFCOWNERHISTORY(#4,#2,$,.ADDED.,$,$,$,$);
-#6=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);
-#7=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
-#8=IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);
-#9=IFCUNITASSIGNMENT((#6,#7,#8));
-#10=IFCPROJECT('10000000-0000-0000-0000-000000000001',#5,'Lindal Modul Prosjekt - ${count} moduler ${floors} etg',$,$,$,$,(#11),#9);
-#11=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,#12,$);
-#12=IFCAXIS2PLACEMENT3D(#13,$,$);
-#13=IFCCARTESIANPOINT((0.,0.,0.));
-#14=IFCSITE('10000000-0000-0000-0000-000000000002',#5,'Byggetomt',$,$,#15,$,$,.ELEMENT.,$,$,$,$,$);
-#15=IFCLOCALPLACEMENT($,#12);
-#16=IFCBUILDING('10000000-0000-0000-0000-000000000003',#5,'Lindal Modulbygg (${matObj.name})',$,$,#17,$,$,.ELEMENT.,$,$,$);
-#17=IFCLOCALPLACEMENT(#15,#12);
-#18=IFCRELAGGREGATES('10000000-0000-0000-0000-000000000004',#5,'ProjectToSite',$,#10,(#14));
-#19=IFCRELAGGREGATES('10000000-0000-0000-0000-000000000005',#5,'SiteToBuilding',$,#14,(#16));
-#20=IFCPROPERTYSINGLEVALUE('Materiale','Kledning',IFCTEXT('${matObj.name}'),$);
-#21=IFCPROPERTYSINGLEVALUE('ModulBredde','Bredde per modul i meter',IFCLENGTHMEASURE(${modWidth.toFixed(2)}),$);
-#22=IFCPROPERTYSINGLEVALUE('ModulLengde','Lengde per modul i meter',IFCLENGTHMEASURE(${modLen.toFixed(2)}),$);
-#23=IFCPROPERTYSINGLEVALUE('Taktype','Type takkonstruksjon',IFCTEXT('${roof}'),$);
-#24=IFCPROPERTYSET('10000000-0000-0000-0000-000000000006',#5,'Pset_LindalModulSpec',$,(#20,#21,#22,#23));
-#25=IFCRELDEFINESBYPROPERTIES('10000000-0000-0000-0000-000000000007',#5,$,$,(#16),#24);
-#30=IFCBUILDINGSTOREY('10000000-0000-0000-0000-000000000010',#5,'1. Etasje',$,$,#17,$,$,.ELEMENT.,0.);
-#31=IFCRELAGGREGATES('10000000-0000-0000-0000-000000000011',#5,'BuildingToStorey',$,#16,(#30));
-#40=IFCBUILDINGELEMENTPROXY('10000000-0000-0000-0000-000000000020',#5,'Lindal Modulpakke (${totalW.toFixed(1)}x${totalL.toFixed(1)}m)',$,'Prefabrikkert modulenhet',#17,$,$,.USERDEFINED.);
-#41=IFCRELCONTAINEDINSPATIALSTRUCTURE('10000000-0000-0000-0000-000000000021',#5,'StoreyElements',$,(#40),#30);
-ENDSEC;
-END-ISO-10303-21;`;
+    return {
+      schema,
+      projectName: ctx?.adresse ? `Lindal_${ctx.adresse.split(',')[0].trim()}` : `LindalModul_${count}mod_${floors}etg`,
+      address: ctx?.adresse || 'Vennevannsveien 5, 4900 Tvedestrand',
+      gnrBnr: ctx?.gnrbnr || '42/1',
+      lat: pState?.address?.lat ?? 58.6128,
+      lon: pState?.address?.lon ?? 8.9010,
+      elevation: elev,
+      facingDeg: pState?.house?.facing ?? 180,
+      moduleCount: count,
+      moduleLength: modLen,
+      moduleWidth: modWidth,
+      floors,
+      roofType: roof,
+      cladding: matObj.name,
+      deliveryLevel: ctx?.hus?.type || levelKey
+    };
+  }
 
-    downloadFile(ifcContent, `LindalModul_${count}mod_${floors}etg_${roof}.ifc`, 'application/x-step');
+  function exportIFC(schema = 'IFC2X3') {
+    const spec = currentBuildingSpec(schema);
+    if (typeof IfcEngine !== 'undefined' && IfcEngine.generateModularBuildingIFC) {
+      const res = IfcEngine.generateModularBuildingIFC(spec);
+      downloadFile(res.ifcContent, res.fileName, 'application/x-step');
+      return res;
+    }
+    return null;
+  }
+
+  function exportGLTF() {
+    const spec = currentBuildingSpec('IFC4');
+    if (typeof IfcEngine !== 'undefined' && IfcEngine.exportGLTF) {
+      const res = IfcEngine.exportGLTF(spec);
+      downloadFile(res.gltfJson, res.fileName, 'model/gltf+json');
+      return res;
+    }
+    return null;
   }
 
   function exportOBJ() {
@@ -703,6 +702,7 @@ END-ISO-10303-21;`;
   }
 
   function downloadFile(content, filename, mimeType) {
+    if (typeof document === 'undefined' || typeof Blob === 'undefined' || !URL.createObjectURL) return;
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -711,7 +711,7 @@ END-ISO-10303-21;`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {
-      document.body.removeChild(a);
+      if (a.parentNode) document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }, 100);
     if (typeof Planner !== 'undefined' && Planner.toast) {
@@ -719,5 +719,5 @@ END-ISO-10303-21;`;
     }
   }
 
-  return { init, render, resize, setMaterial, resetView, exportIFC, exportOBJ, get materials() { return MATERIALS; } };
+  return { init, render, resize, setMaterial, resetView, exportIFC, exportGLTF, exportOBJ, currentBuildingSpec, get materials() { return MATERIALS; } };
 })();

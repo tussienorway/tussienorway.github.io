@@ -10,7 +10,8 @@ Leveransenivåer:
 3) Elementer ferdig kledd med belistning: Høyest ferdighetsgrad på element; ferdig grunnet/malt kledning, vinduer innsatt og ferdig belistet. Tett bygg på få dager.
 4) Komplette moduler: Ferdige 3D romvolumer (bad, kjøkken, overflater, elektro ferdig trukket). Montering på byggeplass på 1–3 dager med mobilkran.
 Miljø & Bærekraft: Sertifisert Miljøfyrtårn 2026, StartBANK, PEFC-sertifisert norsk trevirke. Treverk binder ca. 0,9 tonn CO2 per m³ konstruksjonstrevirke, noe som gir opptil 70% lavere karbonavtrykk enn tradisjonelt betong/stålbygg.
-Regelverk: PBL § 29-4 krever avstand til nabogrense minst halve byggets høyde og aldri under 4,0 m uten dispensasjon eller skriftlig samtykke fra nabo. Gesimshøyde maks 8,0 m og mønehøyde maks 9,0 m der reguleringsplan ikke angir annet. TEK17 stiller strenge krav til U-verdi, tetthet (lekkasjetall ≤ 0,6 luftvekslinger/time) og dagslys.`;
+Regelverk: PBL § 29-4 krever avstand til nabogrense minst halve byggets høyde og aldri under 4,0 m uten dispensasjon eller skriftlig samtykke fra nabo (unntak 1,0 m for frittliggende garasje/bod < 50 m² uten beboelse etter SAK10 § 4-1). Gesimshøyde maks 8,0 m og mønehøyde maks 9,0 m der reguleringsplan ikke angir annet (typiske småhusplaner har 20–30% BYA, 6,0–6,5 m gesims, 8,5 m møne og min. 150–200 m² MUA). TEK17 stiller strenge krav til U-verdi, tetthet (≤ 0,6 luftvekslinger/time), brannkrav EI 30 ved < 8 m mellom bygg og dagslys.
+AI IFC & BIM-Eksportvask (ifc-arkitekt.html): Arkitekter i Archicad, Revit og Vectorworks opplever ofte at rå IFC-eksport lager uklassifiserte IfcBuildingElementProxy-bokser, mangler norsk NS 3451-koding (216 såle, 231 yttervegg, 234 vindu/dør, 241 innervegg, 251 dekke, 261 yttertak), har feil etasjekobling eller ligger hundrevis av km fra origo i UTM-koordinater. Lindal AI IFC-vask fikser dette automatisk til gyldig IFC2X3/IFC4 med 22-tegns GUID, SweptSolid 3D-geometri, Pset_*Common, mengdelister (.csv) og lettvekts 3D (.gltf).`;
 
   const msgs = [];
   function settings() {
@@ -44,6 +45,36 @@ Regelverk: PBL § 29-4 krever avstand til nabogrense minst halve byggets høyde 
     const t = q.toLowerCase();
     const c = typeof Planner !== 'undefined' && Planner.context ? Planner.context() : null;
     const noPlot = 'Velg en tomt og en hustype i planleggeren over, så kan jeg gi nøyaktige beregninger for akkurat ditt prosjekt.';
+
+    if (/ifc|bim|archicad|revit|vectorworks|proxy|ns\s*3451|gltf|step-fil/.test(t)) {
+      return `📐 AI IFC-Eksportvask & BIM for arkitekter (Archicad / Revit / Vectorworks → Grenstøl):
+Vi vet hvorfor mange arkitekter misliker rå IFC-eksport:
+1. «Proxy-fellen»: Tegneprogram eksporterer ofte vegger, tak og moduler som uklassifiserte IfcBuildingElementProxy uten fagdata.
+2. Manglende NS 3451 & Pset_*Common: Uten IsExternal, LoadBearing og NS 3451-koder (216, 231, 234, 241, 251, 261) må RIB, energirådgiver og kalkulatør gjøre jobben på nytt.
+3. Nullpunkt- og GUID-trøbbel: Modeller i UTM-koordinater havner milevis fra (0,0,0) og gir visningsfeil i Solibri og andre fagmodeller.
+
+Løsning på siden her:
+• Klikk «AI IFC & BIM-vask ↗» i toppmenyen (ifc-arkitekt.html) og dra inn din rå .ifc-fil fra Archicad/Revit.
+• AI-motoren reklassifiserer Proxy-elementer, legger på NS 3451:2022, Pset_*Common og mengder (Qto), fikser 22-tegns IFC-GUID-er og sentrerer nullpunktet.
+• Du får ut produksjonsklar IFC2X3/IFC4, Excel-mengdeliste (.csv) og lynrask 3D (.gltf) som kunden kan åpne rett på mobilen!`;
+    }
+
+    if (/tilbygg|påbygg|pabygg|utvide|bygge på|reguleringsplan|hvor stort|hvor høyt|hvor hoyt|gesims|møne|mone|rest-bya|ubebygd/.test(t)) {
+      const plotArea = c ? c.tomteareal_m2 : 800;
+      const maxPct = c ? c.maks_bya : 25;
+      const isExt = /tilbygg|påbygg|pabygg|utvide|bygge på/.test(t);
+      const existingBya = isExt ? (c && c.eksisterende_bygg_paa_tomta > 0 ? Math.min(Math.round(plotArea * 0.16), 140) : 115) : 0;
+      const maxByaM2 = Math.round((plotArea * maxPct) / 100);
+      const parkingM2 = 36;
+      const restBya = Math.max(0, maxByaM2 - existingBya - parkingM2);
+      return `📏 Regulerings- og utnyttelsessjekk (${isExt ? 'Tilbygg / Påbygg på eksisterende hus' : 'Ubebygd tomt / Nybygg'}):
+• Tomtegrunnlag (${c?.adresse || 'eksempeltomt'}): ${plotArea} m² tomt · valgt utnyttelse maks ${maxPct}% BYA (= ${maxByaM2} m²).
+• Tilgjengelig byggbart fotavtrykk (Rest-BYA): ca. ${restBya} m² (etter fradrag for ${existingBya} m² eksisterende bygg og ${parkingM2} m² til 2 p-plasser á 18 m² etter TEK17).
+• Tillatte høyder: Typisk småhusplan tillater maks 6,0–6,5 m gesimshøyde og 8,5 m mønehøyde (PBL § 29-4 maks 8,0 / 9,0 m der plan ikke sier annet). ${restBya === 0 ? 'Tips: Påbygg i 2. etasje gir 0 m² ny BYA!' : ''}
+• Avstand til nabogrense (PBL § 29-4): Minst halve gesimshøyden og minimum 4,0 m (ned til 1,0 m kun for frittliggende bod/garasje < 50 m² uten varig opphold).
+• Andre viktige krav: Minste uteoppholdsareal (MUA, typisk 150–200 m² med sol kl. 15 ved vårjevndøgn), brannkrav EI 30 hvis nærmere nabobygg enn 8,0 m, takvinkel i plan og eventuelt 100-metersbelte langs sjø.
+Bruk seksjonen «Hva kan jeg bygge her?» rett over planleggeren for å finjustere tallene fra kommunens reguleringsplan!`;
+    }
 
     if (/co2|karbon|bærekraft|miljø|trevirke|klima/.test(t)) {
       const bra = c ? c.hus.BRA_m2 : 140;

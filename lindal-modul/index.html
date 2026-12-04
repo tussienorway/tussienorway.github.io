@@ -17,12 +17,12 @@
   <div class="wrap topbar-inner">
     <a href="#" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
     <nav class="mainnav">
+      <a href="ifc-arkitekt.html" style="color: #2E7D57; font-weight: 700;">AI IFC &amp; BIM-vask ↗</a>
       <a href="studio.html" style="color: #f2b705; font-weight: 700;">Studio &amp; Romprogram ↗</a>
       <a href="jev-arkitekt.html" style="color: #75151E; font-weight: 700;">Jev Regelmotor ↗</a>
+      <a href="#regulering">Tilbygg / Nybygg</a>
       <a href="#planlegger">Tomteplanlegger <span class="pill">AI</span></a>
-      <a href="#egenskaper">Egenskaper</a>
       <a href="#tjenester">Tjenester</a>
-      <a href="#referanser">Referanser</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
     <a href="#kontakt" class="btn btn-red">Be om tilbud</a>
@@ -71,8 +71,66 @@
         <article class="cap"><span class="src">Egen solmodell</span><b>Sol og skygge</b><p>Vårjevndøgn, sankthans, høst og vinter. Dra i klokken, eller spill av dagen.</p></article>
         <article class="cap"><span class="src">Plan- og bygningsloven</span><b>Avstand og BYA</b><p>Sjekk mot § 29-4 og valgt utnyttelse. Faller planen utenfor, sier vi fra — vi later ikke som kommunen har godkjent.</p></article>
         <article class="cap"><span class="src">Plassering</span><b>AI foreslår, du flytter</b><p>Sol, hage, terreng, innkjørsel og utsikt veies. Huset kan dras og roteres etterpå.</p></article>
-        <article class="cap"><span class="src">Modul og arkitekt</span><b>3D, BIM og rapport</b><p>Kledning, IFC og OBJ, CO2 i trevirket, og en tomterapport som kan sendes til arkitekten.</p></article>
+        <article class="cap"><span class="src">Modul og arkitekt</span><b>Ekte 3D IFC, NS 3451 og AI-vask</b><p>Eksporter gyldig IFC2X3/IFC4 og glTF, eller vask rå Archicad/Revit-filer i vår <a href="ifc-arkitekt.html">AI IFC-Eksportvask ↗</a>.</p></article>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TILBYGG VS. UBEBYGD TOMT REGULERINGSKALKULATOR ================= -->
+<section id="regulering" class="reg-section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Bygge på eksisterende hus eller ubebygd tomt?</p>
+      <h2>Se hvor stort og høyt du kan bygge – og hvilke krav du må huske på</h2>
+      <p>Tomteareal og eksisterende bygg hentes fra Kartverket/OSM når du søker opp adressen over. Velg om du planlegger <b>tilbygg</b> eller <b>nybygg på ubebygd tomt</b>, og juster mot kommunens reguleringsplan.</p>
+    </div>
+
+    <div class="reg-grid">
+      <aside class="reg-box">
+        <div class="reg-tabs" id="regScenarioTabs">
+          <button type="button" class="reg-tab active" data-scen="tilbygg">🏠 Bygge på huset (Tilbygg)</button>
+          <button type="button" class="reg-tab" data-scen="nybygg">🌲 Ubebygd tomt (Nybygg)</button>
+        </div>
+
+        <label class="reg-full-lbl">Reguleringsprofil / Områdetype
+          <select id="regProfile">
+            <option value="smahus">Småhusfelt reguleringsplan (25 % BYA · 6,5 / 8,5 m)</option>
+            <option value="sentrum">Tettsted / fortettingssone (30 % BYA · 7,0 / 9,0 m)</option>
+            <option value="kyst">Kystnær sone / hytte- og småhus (20 % BYA · 5,2 / 7,5 m)</option>
+            <option value="pbl_uregulert">PBL § 29-4 hovedregel (30 % BYA · 8,0 / 9,0 m)</option>
+          </select>
+        </label>
+
+        <div class="reg-form-grid">
+          <label>Tomteareal (m²)
+            <input type="number" id="regPlotArea" min="50" max="100000" step="10" value="820">
+          </label>
+          <label id="regExistingWrap">Eksisterende hus BYA (m²)
+            <input type="number" id="regExistingBya" min="0" max="50000" step="5" value="115">
+          </label>
+          <label>Maks tillatt BYA (%)
+            <input type="number" id="regMaxByaPct" min="5" max="100" step="1" value="25">
+          </label>
+          <label>P-plasser på terreng (á 18 m²)
+            <input type="number" id="regParking" min="0" max="6" step="1" value="2">
+          </label>
+          <label>Maks gesimshøyde (m)
+            <input type="number" id="regMaxGesims" min="2.5" max="12" step="0.1" value="6.5">
+          </label>
+          <label>Maks mønehøyde (m)
+            <input type="number" id="regMaxMone" min="3.0" max="14" step="0.1" value="8.5">
+          </label>
+        </div>
+
+        <label class="chk" style="margin-top:12px">
+          <input type="checkbox" id="regHabitable" checked> Tiltaket skal brukes til beboelse / varig opphold
+        </label>
+
+        <button type="button" class="btn btn-red full" id="btnApplyRegToPlanner">📐 Overfør anbefalte mål til 3D-planleggeren ↓</button>
+      </aside>
+
+      <div class="reg-box" id="regResultCard" aria-live="polite"></div>
     </div>
   </div>
 </section>
@@ -133,9 +191,11 @@
                 </div>
               </div>
               <div class="bim-export-btns">
-                <button type="button" class="btn btn-ghost small" id="btnExportIFC" title="Last ned IFC 2x3 BIM-modell for Archicad, Revit og Vectorworks">📥 IFC (BIM)</button>
+                <button type="button" class="btn btn-ghost small" id="btnExportIFC" title="Last ned ekte 3D IFC 2x3 BIM-modell med NS 3451 for Archicad, Revit og Solibri">📥 IFC (3D BIM)</button>
+                <button type="button" class="btn btn-ghost small" id="btnExportGLTF" title="Last ned lettvekts glTF 2.0 3D-modell for nett og mobil">🌐 3D (.glTF)</button>
                 <button type="button" class="btn btn-ghost small" id="btnExportOBJ" title="Last ned 3D Wavefront OBJ-modell">📦 3D (.OBJ)</button>
-                <a href="studio.html" class="btn btn-ghost small" style="background: #fdf5f5; color: var(--red); font-weight: 700; text-decoration: none;" title="Åpne fullt arkitekturstudio med romprogram, eksplodert 3D-visning og budsjett">📐 Åpne Studio &amp; Romprogram ↗</a>
+                <a href="ifc-arkitekt.html" class="btn btn-ghost small" style="background: #eef7f1; color: #1b5e3a; font-weight: 700; text-decoration: none;" title="Vask og oppgrader rå IFC-filer fra Archicad, Revit og Vectorworks med AI">✨ AI IFC-vask ↗</a>
+                <a href="studio.html" class="btn btn-ghost small" style="background: #fdf5f5; color: var(--red); font-weight: 700; text-decoration: none;" title="Åpne fullt arkitekturstudio med romprogram, eksplodert 3D-visning og budsjett">📐 Studio ↗</a>
               </div>
             </div>
           </div>
@@ -230,12 +290,13 @@
       <p>Assistenten kjenner tomteanalysen din, Lindals produkter og de viktigste reglene i plan- og bygningsloven. Den kan skrive prosjektbeskrivelsen til arkitekten for deg.</p>
       <div class="quick">
         <button data-q="Oppsummer tomteanalysen min">Oppsummer tomta</button>
-        <button data-q="Beregn CO2-besparelse i tre">🌱 CO2 & Bærekraft</button>
+        <button data-q="Hvor mye kan jeg bygge på huset mitt (tilbygg og gesimshøyde)?">🏠 Tilbygg &amp; gesims</button>
+        <button data-q="Hvordan gjør AI IFC-eksporten fra Archicad/Revit bedre?">✨ Bedre IFC-eksport</button>
+        <button data-q="Beregn CO2-besparelse i tre">🌱 CO2 &amp; Bærekraft</button>
         <button data-q="Hva koster et modulbygg?">Kostnadsestimat</button>
         <button data-q="Trenger jeg å søke om byggetillatelse?">Må jeg søke?</button>
         <button data-q="Hvilken leveranse fra Lindal passer meg?">Hvilken leveranse?</button>
         <button data-q="Lag en sjekkliste for byggesøknad">Sjekkliste byggesøknad</button>
-        <button data-q="Hvor lang tid tar det å bygge?">Byggetid</button>
         <button data-q="Skriv prosjektbeskrivelse til arkitekten">Skriv prosjektbeskrivelse</button>
       </div>
       <details class="ai-settings">
@@ -349,6 +410,8 @@
 <script src="js/geo.js"></script>
 <script src="js/sun.js"></script>
 <script src="js/data.js"></script>
+<script src="js/ifc-engine.js"></script>
+<script src="js/regulation.js"></script>
 <script src="js/viewer3d.js"></script>
 <script src="js/planner.js"></script>
 <script src="js/ai.js"></script>

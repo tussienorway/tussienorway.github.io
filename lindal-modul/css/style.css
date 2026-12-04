@@ -204,6 +204,23 @@ input[type=range]{accent-color:var(--red);width:100%}
 .eco-box{background:linear-gradient(135deg,#eaf5ed,#f6fbf7);border:1px solid #c0dfca;border-radius:8px;padding:12px 14px;margin:12px 0;font-size:.85rem;color:#1e4b2d}
 .eco-box h4{margin:0 0 4px;color:#1c592f;font:600 .92rem "Roboto Slab";display:flex;align-items:center;gap:6px}
 
+/* Tilbygg vs. Nybygg Reguleringskalkulator */
+.reg-section{padding:56px 0 64px;background:#faf9f6;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.reg-grid{display:grid;grid-template-columns:400px 1fr;gap:28px;align-items:start}
+.reg-box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.reg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.reg-tab{border:1.5px solid var(--line);background:#f9f9fb;border-radius:10px;padding:10px 12px;font:700 .84rem "Open Sans",sans-serif;color:var(--dark);cursor:pointer;text-align:center;transition:.16s}
+.reg-tab.active{background:var(--red);border-color:var(--red);color:#fff}
+.reg-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.reg-form-grid label,.reg-full-lbl{display:block;font-size:.8rem;font-weight:700;color:var(--dark)}
+.reg-form-grid input,.reg-full-lbl select{width:100%;margin-top:4px;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:.9rem}
+.reg-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 18px}
+.reg-kpi{background:#f7f5f0;border:1px solid #e6e1d6;border-radius:10px;padding:12px}
+.reg-kpi strong{display:block;font:700 1.35rem "Roboto Slab",serif;color:#1C2B3A}
+.reg-kpi span{font-size:.76rem;color:#5a6270}
+.reg-fit-banner{background:linear-gradient(135deg,#eef6f1,#f7fbf8);border-left:4px solid #2E7D57;border-radius:8px;padding:12px 15px;font-size:.88rem;color:#1b432c;margin-bottom:14px}
+@media (max-width:1000px){.reg-grid{grid-template-columns:1fr}.reg-kpis{grid-template-columns:1fr 1fr}}
+
 .contact-form input,.contact-form select,.contact-form textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:.92rem}
 .contact-form .btn-ghost{align-self:flex-start}
 

@@ -918,6 +918,8 @@
         <a href="#seksjon-leveranse" class="nav-link"><span class="num">02</span>Fire Leveransenivåer</a>
         <a href="#seksjon-studio" class="nav-link"><span class="num">03</span>Interaktivt Studio</a>
         <a href="#seksjon-verifikasjon" class="nav-link"><span class="num">04</span>Verifikasjon &amp; Test</a>
+        <a href="ifc-arkitekt.html" class="nav-link" style="color: var(--forest-deep); font-weight: 700;"><span class="num">✨</span>AI IFC &amp; BIM-vask ↗</a>
+        <a href="jev-arkitekt.html" class="nav-link"><span class="num">⚖️</span>Jev Regelmotor ↗</a>
         <a href="index.html" class="nav-link" style="color: var(--copper); font-weight: 700;"><span class="num">📍</span>AI-Tomteplanlegger ↗</a>
         <button type="button" id="btnJumpStudio" class="btn btn-primary">Åpne Studio</button>
       </nav>
@@ -1199,6 +1201,8 @@
 
         <div class="toolbar-group">
           <button type="button" id="btnSaveLocal" class="btn btn-sm btn-primary">Lagre lokalt</button>
+          <button type="button" id="btnExportStudioIfc" class="btn btn-sm btn-copper" title="Eksporter ekte ISO-10303-21 IFC med romprogram (IfcSpace), moduler og NS 3451">Eksporter IFC (BIM)</button>
+          <button type="button" id="btnExportStudioGltf" class="btn btn-sm" title="Eksporter lettvekts 3D glTF 2.0">Eksporter glTF 3D</button>
           <button type="button" id="btnExportJson" class="btn btn-sm">Eksporter JSON</button>
           <label for="inputImportJson" class="btn btn-sm" style="margin: 0;">
             Importer JSON
@@ -1729,6 +1733,7 @@
   <!-- ==========================================================================
        JAVASCRIPT: KJERNEBEREGNING, VALIDERING, 3D CANVAS, 2D SVG, VEILEDER & TESTER
        ========================================================================== -->
+  <script src="js/ifc-engine.js"></script>
   <script>
     (function () {
       'use strict';
@@ -3170,6 +3175,28 @@
           'Validert uten feil'
         );
 
+        /* Test 6: Ekte 3D IFC-eksport med IfcSpace-romprogram og NS 3451 */
+        if (typeof IfcEngine !== 'undefined' && IfcEngine.generateModularBuildingIFC) {
+          const ifcOut = IfcEngine.generateModularBuildingIFC({
+            schema: 'IFC2X3',
+            projectName: state.projectName,
+            moduleCount: state.moduleCount,
+            moduleWidth: state.moduleWidth,
+            moduleLength: state.moduleLength,
+            floors: state.floors,
+            roofType: state.roofType,
+            cladding: state.cladding,
+            deliveryLevel: state.deliveryLevel,
+            rooms: state.rooms
+          });
+          const audit = IfcEngine.auditIFC(ifcOut.ifcContent);
+          assert(
+            'Test 6: IfcEngine genererer gyldig 3D IFC med IfcSpace-romprogram og NS 3451 (score >= 95)',
+            audit.valid && audit.score >= 95 && audit.counts.proxies === 0 && audit.counts.spaces === state.rooms.length,
+            'BIM-score=' + audit.score + '/100, IfcSpace=' + audit.counts.spaces
+          );
+        }
+
         const allPassed = results.every((r) => r.passed);
 
         /* Oppdater UI-logg */
@@ -3526,6 +3553,38 @@
           const slug = state.projectName.toLowerCase().replace(/[^a-z0-9æøå]+/g, '-') || 'prosjektbrief';
           triggerDownload(slug + '-brief.txt', 'text/plain;charset=utf-8', txt);
           showFeedback('Lastet ned tekstlig prosjektbrief.', false);
+        });
+
+        document.getElementById('btnExportStudioIfc')?.addEventListener('click', () => {
+          if (typeof IfcEngine === 'undefined') return;
+          const res = IfcEngine.generateModularBuildingIFC({
+            schema: 'IFC2X3',
+            projectName: state.projectName,
+            moduleCount: state.moduleCount,
+            moduleWidth: state.moduleWidth,
+            moduleLength: state.moduleLength,
+            floors: state.floors,
+            roofType: state.roofType,
+            cladding: state.cladding,
+            deliveryLevel: state.deliveryLevel,
+            rooms: state.rooms
+          });
+          triggerDownload(res.fileName, 'application/x-step', res.ifcContent);
+          showFeedback('Eksporterte 3D BIM-modell (' + res.fileName + ') med NS 3451 og ' + state.rooms.length + ' IfcSpace-rom.', false);
+        });
+
+        document.getElementById('btnExportStudioGltf')?.addEventListener('click', () => {
+          if (typeof IfcEngine === 'undefined') return;
+          const res = IfcEngine.exportGLTF({
+            projectName: state.projectName,
+            moduleCount: state.moduleCount,
+            moduleWidth: state.moduleWidth,
+            moduleLength: state.moduleLength,
+            floors: state.floors,
+            roofType: state.roofType
+          });
+          triggerDownload(res.fileName, 'model/gltf+json', res.gltfJson);
+          showFeedback('Eksporterte lettvekts 3D glTF (' + res.fileName + ').', false);
         });
 
         document.getElementById('btnPrintReport')?.addEventListener('click', () => {

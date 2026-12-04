@@ -12,14 +12,22 @@ INDEX_PATH = os.path.join(DIR, "index.html")
 print("\n[TEST 1] Sjekker filer og lokale ressurser...")
 required_files = [
     "index.html",
+    "ifc-arkitekt.html",
+    "jev-arkitekt.html",
+    "studio.html",
     "css/style.css",
     "js/geo.js",
     "js/sun.js",
     "js/data.js",
+    "js/ifc-engine.js",
+    "js/ifc-workbench.js",
+    "js/regulation.js",
     "js/viewer3d.js",
     "js/planner.js",
     "js/ai.js",
-    "js/main.js"
+    "js/main.js",
+    "qa/lindal_modul.test.mjs",
+    "qa/test_ifc_validation.py"
 ]
 
 missing = []
@@ -34,27 +42,33 @@ if missing:
 else:
     print(f"PASS: Alle {len(required_files)} kjernefiler er til stede!")
 
-# TEST 2: HTML Parsing & Asset References
-print("\n[TEST 2] Sjekker referanser i index.html...")
+# TEST 2: HTML Parsing & Asset References across all pages
+print("\n[TEST 2] Sjekker referanser i alle HTML-sider...")
 with open(INDEX_PATH, "r", encoding="utf-8") as f:
     html_content = f.read()
 
 ref_errors = []
-# Scripts
-for m in re.finditer(r'<script[^>]+src=["\']([^"\']+)["\']', html_content):
-    src = m.group(1)
-    if not src.startswith("http"):
-        p = os.path.join(DIR, src)
-        if not os.path.exists(p):
-            ref_errors.append(f"Mangler lokalt script: {src}")
-
-# Stylesheets
-for m in re.finditer(r'<link[^>]+rel=["\']stylesheet["\'][^>]+href=["\']([^"\']+)["\']', html_content):
-    href = m.group(1)
-    if not href.startswith("http"):
-        p = os.path.join(DIR, href)
-        if not os.path.exists(p):
-            ref_errors.append(f"Mangler lokalt stilark: {href}")
+for page_name in ["index.html", "ifc-arkitekt.html", "jev-arkitekt.html", "studio.html"]:
+    with open(os.path.join(DIR, page_name), "r", encoding="utf-8") as pf:
+        p_html = pf.read()
+    for m in re.finditer(r'<script[^>]+src=["\']([^"\']+)["\']', p_html):
+        src = m.group(1)
+        if not src.startswith("http"):
+            p = os.path.join(DIR, src)
+            if not os.path.exists(p):
+                ref_errors.append(f"{page_name} mangler lokalt script: {src}")
+    for m in re.finditer(r'<link[^>]+rel=["\']stylesheet["\'][^>]+href=["\']([^"\']+)["\']', p_html):
+        href = m.group(1)
+        if not href.startswith("http"):
+            p = os.path.join(DIR, href)
+            if not os.path.exists(p):
+                ref_errors.append(f"{page_name} mangler lokalt stilark: {href}")
+    for m in re.finditer(r'<a[^>]+href=["\']([^"\'#?]+)["\']', p_html):
+        href = m.group(1)
+        if not href.startswith(("http", "mailto:", "tel:")):
+            p = os.path.join(DIR, href)
+            if not os.path.exists(p):
+                ref_errors.append(f"{page_name} har brutt intern lenke: {href}")
 
 if ref_errors:
     print("FAIL: Brutte referanser i HTML:")
@@ -106,10 +120,12 @@ with open(os.path.join(DIR, "js/main.js"), "r", encoding="utf-8") as f:
     main_code = f.read()
 
 assert "Morten Birkedal" in idx and "Ole Einar Johnsen" in idx, "Mangler arkitekter i index.html"
-assert "Arne" not in idx and "Austenå" not in idx, "Fant uønsket navn i index.html"
-assert "Arne" not in ai_code and "Austenå" not in ai_code, "Fant uønsket navn i ai.js"
-assert "Arne" not in main_code and "Austenå" not in main_code, "Fant uønsket navn i main.js"
-print("PASS: Lindal Modul Arkitekter bekreftet i HTML, AI og kontaktskjema!")
+for root_d, _, files_d in os.walk(DIR):
+    for fn in files_d:
+        if fn.endswith((".html", ".js", ".css")):
+            txt_d = open(os.path.join(root_d, fn), encoding="utf-8").read()
+            assert "Arne" not in txt_d and "Austenå" not in txt_d, f"Fant uønsket navn i {fn}"
+print("PASS: Lindal Modul Arkitekter bekreftet på tvers av alle HTML-, CSS- og JS-filer!")
 
 # TEST 5: Kjernefunksjoner og AI-integrasjon
 print("\n[TEST 5] Sjekker AI og funksjonsmoduler...")
@@ -204,11 +220,37 @@ with open(os.path.join(DIR, "js/viewer3d.js"), "r", encoding="utf-8") as f:
     v3d = f.read()
 
 assert "exportIFC" in v3d, "Mangler exportIFC i viewer3d.js"
+assert "exportGLTF" in v3d, "Mangler exportGLTF i viewer3d.js"
 assert "exportOBJ" in v3d, "Mangler exportOBJ i viewer3d.js"
 assert "btnExportIFC" in html_content, "Mangler btnExportIFC i index.html"
+assert "btnExportGLTF" in html_content, "Mangler btnExportGLTF i index.html"
 assert "btnExportOBJ" in html_content, "Mangler btnExportOBJ i index.html"
 assert "btnExportIFC" in main_code, "Mangler btnExportIFC eventlistener i main.js"
-print("PASS: Arkitektonisk IFC (BIM) og Wavefront OBJ eksport bekreftet til stede!")
+print("PASS: Arkitektonisk IFC (BIM), glTF 2.0 og Wavefront OBJ eksport bekreftet til stede!")
+
+# TEST 10: Kjør full Node.js enhets- og JSDOM E2E-testpakke
+print("\n[TEST 10] Kjører Node.js automatisert testpakke (qa/lindal_modul.test.mjs)...")
+import subprocess
+env = os.environ.copy()
+if os.path.isdir("/tmp/node_pkgs/node_modules"):
+    env["NODE_PATH"] = "/tmp/node_pkgs/node_modules"
+node_res = subprocess.run(["node", "--test", os.path.join(DIR, "qa/lindal_modul.test.mjs")], env=env, capture_output=True, text=True)
+if node_res.returncode != 0:
+    print(node_res.stdout)
+    print(node_res.stderr)
+    print("FAIL: Node.js testpakke feilet!")
+    sys.exit(1)
+print("PASS: Alle Node.js enhets- og JSDOM E2E-tester bestått!")
+
+# TEST 11: Kjør Pytest + IfcOpenShell C++ EXPRESS BIM-skjemavalidering
+print("\n[TEST 11] Kjører Pytest + C++ IfcOpenShell BIM-validering (qa/test_ifc_validation.py)...")
+py_res = subprocess.run([sys.executable, "-B", "-m", "pytest", os.path.join(DIR, "qa/test_ifc_validation.py"), "-q"], capture_output=True, text=True)
+if py_res.returncode != 0:
+    print(py_res.stdout)
+    print(py_res.stderr)
+    print("FAIL: Pytest IFC-validering feilet!")
+    sys.exit(1)
+print("PASS: Alle genererte og AI-vaskede IFC2X3/IFC4-filer besto C++ skjemavalidering!")
 
 print("\n=============================================")
 print("✅ ALLE TESTER BESTÅTT MED 100% SUKSESS!")

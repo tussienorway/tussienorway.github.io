@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI IFC-Eksportvask &amp; BIM-Studio | Lindal Modul Arkitekter</title>
+<meta name="description" content="Løser arkitektens IFC-utfordringer fra Archicad, Revit og Vectorworks: automatisk reklassifisering av IfcBuildingElementProxy, NS 3451-koding, nullpunktsfiksing og lettvekts 3D glTF/CSV-eksport.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .ifc-hero {
+    background: linear-gradient(135deg, #18222d 0%, #2b1418 60%, #75151E 100%);
+    color: #fff;
+    padding: 58px 0 48px;
+  }
+  .ifc-hero .eyebrow {
+    color: #f2b705;
+    margin-bottom: 10px;
+  }
+  .ifc-hero h1 {
+    font-size: clamp(28px, 3.8vw, 42px);
+    max-width: 880px;
+    margin-bottom: 14px;
+  }
+  .ifc-hero .lead {
+    max-width: 820px;
+    color: #e6e8ec;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+  .arch-quote {
+    background: rgba(255, 255, 255, 0.08);
+    border-left: 4px solid #f2b705;
+    padding: 14px 18px;
+    border-radius: 0 10px 10px 0;
+    max-width: 820px;
+    font-size: 14.5px;
+    color: #f8fafc;
+    margin-bottom: 26px;
+  }
+  .arch-quote small {
+    display: block;
+    color: #cbd5e1;
+    margin-top: 6px;
+    font-size: 12.5px;
+  }
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .pain-card {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 15px 16px;
+  }
+  .pain-card b {
+    display: block;
+    color: #fff;
+    font-size: 14.5px;
+    margin-bottom: 5px;
+  }
+  .pain-card p {
+    margin: 0;
+    color: #d4d8df;
+    font-size: 13px;
+    line-height: 1.48;
+  }
+  .ifc-main {
+    background: #f4f4f6;
+    padding: 40px 0 70px;
+  }
+  .ifc-card {
+    background: #fff;
+    border: 1px solid #e2e4e9;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    margin-bottom: 22px;
+  }
+  .ifc-card h2, .ifc-card h3 {
+    color: #1C2B3A;
+    margin-top: 0;
+  }
+  .drop-row {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+  .dropzone {
+    border: 2px dashed #4D87BD;
+    background: #f8fbff;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .18s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: #75151E;
+    background: #fdf4f5;
+  }
+  .sample-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+  }
+  .sample-btn {
+    text-align: left;
+    border: 1.5px solid #d4d8e0;
+    background: #fafafa;
+    border-radius: 10px;
+    padding: 11px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .sample-btn:hover, .sample-btn.active {
+    border-color: #75151E;
+    background: #fdf3f4;
+  }
+  .sample-btn strong {
+    display: block;
+    color: #1C2B3A;
+    font-size: 14px;
+  }
+  .sample-btn span {
+    font-size: 12.5px;
+    color: #5a6270;
+  }
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #eceef2;
+  }
+  .score-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .score-panel {
+    background: #faf9f6;
+    border: 1px solid #e5e0d5;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+  .score-circle {
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    margin: 8px auto 12px;
+    display: grid;
+    place-items: center;
+    font: 700 32px "Roboto Slab", serif;
+    color: #fff;
+    background: #b3262f;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    transition: background .25s ease;
+  }
+  .score-circle.good { background: #2E7D57; }
+  .score-circle.mid { background: #C08A1E; }
+  .score-circle.bad { background: #B3262F; }
+  .delta-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #e6f4ec;
+    color: #1b5e3a;
+    margin-top: 6px;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .kpi-box {
+    background: #f8f9fb;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi-box small {
+    display: block;
+    font-size: 11.5px;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .kpi-box b {
+    font-size: 20px;
+    color: #1C2B3A;
+    font-family: "Roboto Slab", serif;
+  }
+  .issue-list, .log-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .issue-item {
+    padding: 10px 13px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    border-left: 4px solid #b3262f;
+    background: #fef2f2;
+    color: #7f1d1d;
+  }
+  .issue-item.medium {
+    border-left-color: #d97706;
+    background: #fffbeb;
+    color: #78350f;
+  }
+  .issue-item.ok {
+    border-left-color: #16a34a;
+    background: #f0fdf4;
+    color: #14532d;
+  }
+  .log-item {
+    padding: 8px 12px;
+    border-radius: 7px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #14532d;
+    font-size: 13px;
+  }
+  .viz-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  #ifcPreviewCanvas {
+    width: 100%;
+    height: 300px;
+    background: #141920;
+    border-radius: 10px;
+    display: block;
+  }
+  .step-pre {
+    background: #141920;
+    color: #e2e8f0;
+    padding: 14px;
+    border-radius: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    height: 300px;
+    overflow: auto;
+    margin: 0;
+  }
+  .qto-wrap {
+    overflow-x: auto;
+    max-height: 310px;
+    border: 1px solid #e2e4e9;
+    border-radius: 10px;
+  }
+  .qto-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .qto-table th, .qto-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #eef0f4;
+    text-align: left;
+  }
+  .qto-table th {
+    background: #f8f9fb;
+    position: sticky;
+    top: 0;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    color: #475569;
+  }
+  .proxy-pill {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .clean-pill {
+    background: #dcfce7;
+    color: #166534;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .export-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .cad-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .cad-tab {
+    border: 1.5px solid #d4d8e0;
+    background: #fff;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    color: #1C2B3A;
+  }
+  .cad-tab.active {
+    background: #75151E;
+    border-color: #75151E;
+    color: #fff;
+  }
+  .cad-steps {
+    padding-left: 20px;
+    margin: 10px 0 0;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+    color: #334155;
+  }
+  @media (max-width: 960px) {
+    .drop-row, .score-grid, .viz-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
+    <nav class="mainnav">
+      <a href="index.html">← Tomteplanlegger</a>
+      <a href="ifc-arkitekt.html" style="color: #75151E; font-weight: 700;">AI IFC &amp; BIM-vask</a>
+      <a href="studio.html" style="color: #b86b43; font-weight: 700;">Studio &amp; Romprogram ↗</a>
+      <a href="jev-arkitekt.html">Jev Regelmotor ↗</a>
+    </nav>
+    <a href="index.html#kontakt" class="btn btn-red">Kontakt arkitekt</a>
+  </div>
+</header>
+
+<section class="ifc-hero">
+  <div class="wrap">
+    <p class="eyebrow">Bygget for Lindal Modul Arkitekter · Archicad / Revit / Vectorworks → Grenstøl</p>
+    <h1>AI IFC-Eksportvask &amp; BIM-Kvalitetskontroll</h1>
+    <div class="arch-quote">
+      «IFC er jo en eksportfil fra forskjellige tegneprogram. Jeg liker ikke formatet — men skal få hjelp av AI nå neste gang jeg skal eksportere, så blir den forhåpentligvis bedre…»
+      <small>— Akkurat dette problemet løser verktøyet under: fra rå CAD-eksport til strøken, NS 3451-klassifisert BIM-modell på ett klikk.</small>
+    </div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <b>1. Slutt på «Proxy-fellen»</b>
+        <p>Tegneprogram eksporterer ofte spesialvegger, dekker og tak som dumme <code>IfcBuildingElementProxy</code>. AI-vasken gjenkjenner og konverterer dem til ekte <code>IfcWall</code>, <code>IfcSlab</code>, <code>IfcRoof</code> og <code>IfcWindow</code>.</p>
+      </div>
+      <div class="pain-card">
+        <b>2. Automatisk NS 3451 &amp; Pset</b>
+        <p>Slipper timevis med manuell Property Mapping i Archicad/Revit: legger automatisk på <code>NS 3451:2022</code>-koder (216, 231, 234, 241, 251, 261), <code>IsExternal</code>, <code>LoadBearing</code> og mengder (<code>Qto</code>).</p>
+      </div>
+      <div class="pain-card">
+        <b>3. Fikser nullpunkt &amp; GUID-feil</b>
+        <p>Oppdager modeller som svever 500 km unna origo i UTM-koordinater, flytter dem trygt til lokalt <code>(0,0,0)</code> og reparerer ugyldige 22-tegns IFC-GUID-er og delte geometrier.</p>
+      </div>
+      <div class="pain-card">
+        <b>4. Klar for kunde &amp; produksjon</b>
+        <p>Eksporterer både feilfri <code>.ifc</code> (IFC2X3 / IFC4), direkte mengdeliste (<code>.csv</code> til Excel/kalkyle) og lynrask 3D <code>.gltf</code> som enhver boligkunde kan åpne uten BIM-program.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="ifc-main">
+  <div class="wrap">
+
+    <!-- STEG 1: LAST OPP ELLER VELG RÅ IFC -->
+    <section class="ifc-card">
+      <h2>1. Slipp inn en rå .IFC-eksport fra tegneprogrammet — eller test et realistisk eksempel</h2>
+      <p class="hint" style="margin-top:-4px;margin-bottom:16px">100 % lokal prosessering i nettleseren: ingen tegningsfiler lastes opp til eksterne servere.</p>
+
+      <div class="drop-row">
+        <label class="dropzone" id="ifcDropzone" for="ifcFileInput">
+          <span style="font-size:32px">📐</span>
+          <strong style="font-size:16px;color:#1C2B3A">Dra og slipp din .ifc-fil her (Archicad, Revit, Vectorworks, DDS-CAD)</strong>
+          <span style="font-size:13px;color:#5a6270">Eller klikk for å velge fil fra maskinen (.ifc / STEP ISO-10303-21)</span>
+          <span id="loadedFileBadge" class="pill" style="margin-top:6px;background:#4D87BD">Aktiv fil: Raa_Archicad_Enebolig_UtenMapping.ifc</span>
+          <input type="file" id="ifcFileInput" accept=".ifc,.stp,.step,text/plain" class="hidden">
+        </label>
+
+        <div class="sample-btns">
+          <button type="button" class="sample-btn active" data-sample="archicad">
+            <strong>Eksempel A · Rå Archicad 27-eksport (uten translator-vask)</strong>
+            <span>8 IfcBuildingElementProxy, 494 km UTM-avvik, ugyldige UUID-er og dupliserte materialer</span>
+          </button>
+          <button type="button" class="sample-btn" data-sample="revit">
+            <strong>Eksempel B · Rå Revit 2025 tilbyggsmodell (usortert)</strong>
+            <span>Fritthengende bygningsdeler uten etasjekobling, mangler Pset_WallCommon og NS 3451</span>
+          </button>
+          <button type="button" class="sample-btn" data-sample="lindal_clean">
+            <strong>Eksempel C · Fersk Lindal Modul 3D BIM (3 moduler × 2 etg)</strong>
+            <span>Komplett modell med IfcElementAssembly (E1-M1…), saltak, vinduer og Kartverket-georef</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <label for="selTargetSchema" style="font-weight:700;font-size:13.5px;color:#1C2B3A">Målstandard for eksport:</label>
+          <select id="selTargetSchema" style="padding:8px 12px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:600">
+            <option value="IFC2X3">IFC2X3 CoordinationView 2.0 (Standard bransje / Solibri / Produksjon)</option>
+            <option value="IFC4">IFC4 ReferenceView 1.2 (Nyere BIM-krav / SIMBA)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-red" id="btnRunIfcClean">✨ Kjør AI IFC-Eksportvask &amp; NS 3451-oppgradering</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEG 2: DIAGNOSE, SCORE & ENDRINGSLOGG -->
+    <section class="ifc-card">
+      <h2>2. BIM-Kvalitetskontroll &amp; AI-diagnose</h2>
+      <div class="score-grid">
+        <div class="score-panel">
+          <span style="font-size:12px;font-weight:700;text-transform:uppercase;color:#64748b;letter-spacing:.06em">BIM-Kvalitetsscore</span>
+          <div id="bimScoreCircle" class="score-circle bad">16</div>
+          <strong id="bimGradeLabel" style="display:block;color:#1C2B3A;font-size:15px">Rå CAD-eksport med feil (D)</strong>
+          <span id="bimOriginLabel" style="display:block;font-size:12.5px;color:#64748b;margin-top:4px">Kilde: GRAPHISOFT ARCHICAD 27</span>
+          <div id="bimDeltaBadge" class="delta-pill hidden">Forbedret</div>
+        </div>
+
+        <div>
+          <div class="kpi-strip" id="bimKpiStrip"></div>
+
+          <div id="changelogWrap" class="hidden" style="margin-bottom:16px">
+            <h3 style="font-size:15px;margin-bottom:8px;color:#14532d">✓ Utført automatisk av Lindal AI IFC-vask:</h3>
+            <ul class="log-list" id="changelogList"></ul>
+          </div>
+
+          <h3 style="font-size:15px;margin-bottom:8px">Kontrollpunkter (Solibri / Statsbygg SIMBA / Grenstøl-sjekk):</h3>
+          <ul class="issue-list" id="issueList"></ul>
+        </div>
+      </div>
+
+      <div class="export-row">
+        <button type="button" class="btn btn-red small" id="btnDownloadCleanedIfc">📥 Last ned aktiv .IFC-modell</button>
+        <button type="button" class="btn btn-ghost small" id="btnDownloadCsv">📊 Last ned NS 3451 Mengdeliste (.CSV)</button>
+        <button type="button" class="btn btn-ghost small" id="btnDownloadGltf">🌐 Eksporter lettvekts 3D (.glTF 2.0)</button>
+        <button type="button" class="btn btn-ghost small" id="btnCopyAuditReport">📋 Kopier BIM-rapport</button>
+        <span id="exportStatusMsg" style="align-self:center;font-size:13px;font-weight:600;color:#166534"></span>
+      </div>
+    </section>
+
+    <!-- STEG 3: VISUELL 3D-INSPEKTØR, MENGDETABELL & STEP-KODE -->
+    <section class="ifc-card">
+      <h2>3. Visuell klassifiseringssjekk, NS 3451-mengder &amp; STEP-inspektør</h2>
+      <div class="viz-grid" style="margin-bottom:20px">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong style="font-size:13.5px;color:#1C2B3A">3D Objektklasse-inspektør (Rød = Proxy / Feil · Grønn/Tre = Klassifisert BIM)</strong>
+          </div>
+          <canvas id="ifcPreviewCanvas" width="580" height="300"></canvas>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong style="font-size:13.5px;color:#1C2B3A">Faktisk ISO-10303-21 STEP-struktur (utdrag av entiteter)</strong>
+            <span id="stepSchemaTag" class="pill" style="background:#1C2B3A">IFC2X3</span>
+          </div>
+          <pre class="step-pre" id="stepCodePreview"></pre>
+        </div>
+      </div>
+
+      <h3 style="font-size:15px;margin-bottom:8px">Bygningsdeler og NS 3451-klassifisering i modellen</h3>
+      <div class="qto-wrap">
+        <table class="qto-table">
+          <thead>
+            <tr>
+              <th>STEP-ID</th>
+              <th>IFC-klasse</th>
+              <th>NS 3451</th>
+              <th>Etasje / Modul</th>
+              <th>Navn fra modell</th>
+              <th>Areal (m²)</th>
+              <th>Volum (m³)</th>
+            </tr>
+          </thead>
+          <tbody id="qtoTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- STEG 4: SLIK BLIR NESTE EKSPORT RETT FRA TEGNEPROGRAMMET ENDA BEDRE -->
+    <section class="ifc-card">
+      <h2>4. Oppskrift til neste eksport direkte fra tegneprogrammet ditt</h2>
+      <p style="margin-top:0;font-size:14px;color:#475569">Velg hvilket tegneprogram du bruker til daglig — få nøyaktig sjekkliste for oversetter-oppsett (IFC Translator) kombinert med AI-vasken over:</p>
+      <div class="cad-tabs" id="cadTabs">
+        <button type="button" class="cad-tab active" data-cad="archicad">Archicad 27 / 28</button>
+        <button type="button" class="cad-tab" data-cad="revit">Revit 2025 / 2026</button>
+        <button type="button" class="cad-tab" data-cad="vectorworks">Vectorworks / DDS-CAD</button>
+      </div>
+      <div id="cadGuideBox" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 20px">
+        <strong id="cadGuideTitle" style="color:#1C2B3A;font-size:15px"></strong>
+        <p id="cadGuideSummary" style="margin:6px 0 8px;font-size:13.5px;color:#475569"></p>
+        <ol class="cad-steps" id="cadGuideSteps"></ol>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div><b>LINDAL MODUL AS</b><p>Vennevannsveien 5, 4900 Tvedestrand<br>Telefon 901 70 100 · post@lindalgruppen.no</p></div>
+    <div><b>Arkitekter</b><p>Morten Birkedal · Ole Einar Johnsen<br>Integrert arkitektur og industriell modulproduksjon på Grenstøl</p></div>
+    <div><b>Åpen BIM-standard</b><p>Støtter ISO-10303-21 IFC2X3, IFC4, NS 3451:2022, glTF 2.0 og CSV mengdeuttak. <a href="index.html" style="color:#fff">← Tilbake til hovedsiden</a></p></div>
+  </div>
+</footer>
+
+<script src="js/ifc-engine.js"></script>
+<script src="js/ifc-workbench.js"></script>
+</body>
+</html>

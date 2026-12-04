@@ -81,6 +81,7 @@
       Viewer3D.init('module3D');
       if ($('btnReset3D')) $('btnReset3D').onclick = () => Viewer3D.resetView();
       if ($('btnExportIFC')) $('btnExportIFC').onclick = () => Viewer3D.exportIFC();
+      if ($('btnExportGLTF')) $('btnExportGLTF').onclick = () => Viewer3D.exportGLTF();
       if ($('btnExportOBJ')) $('btnExportOBJ').onclick = () => Viewer3D.exportOBJ();
       document.querySelectorAll('.mat-btn').forEach(btn => {
         btn.onclick = () => {
@@ -103,7 +104,147 @@
       const c = Planner.context();
       if (c && c.adresse) $('cfWhere').value = `${c.adresse} (gnr/bnr ${c.gnrbnr || '–'})`;
       fillLive();
+      syncRegFromPlot();
     });
+
+    // Regulerings- og utnyttelseskalkulator (Tilbygg på eksisterende hus vs. Ubebygd tomt)
+    let regScenario = 'tilbygg';
+    let lastRegEval = null;
+    const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function renderRegulationCard() {
+      const card = $('regResultCard');
+      if (!card || typeof Regulation === 'undefined') return;
+      const existWrap = $('regExistingWrap');
+      if (existWrap) existWrap.style.opacity = regScenario === 'tilbygg' ? '1' : '0.45';
+      if ($('regExistingBya')) $('regExistingBya').disabled = regScenario !== 'tilbygg';
+
+      const S = Planner.state || {};
+      const T = S.terrain;
+      const slope = T && isFinite(T.zmax) ? Math.max(0, T.zmax - T.zmin) : 1.0;
+      const res = Regulation.evaluateFeasibility({
+        scenario: regScenario,
+        profileId: $('regProfile')?.value || 'smahus',
+        address: S.address?.text || '',
+        plotAreaSqm: Number($('regPlotArea')?.value || 820),
+        existingByaSqm: regScenario === 'tilbygg' ? Number($('regExistingBya')?.value || 0) : 0,
+        maxByaPct: Number($('regMaxByaPct')?.value || 25),
+        parkingSpaces: Number($('regParking')?.value ?? 2),
+        maxGesims: Number($('regMaxGesims')?.value || 6.5),
+        maxMone: Number($('regMaxMone')?.value || 8.5),
+        terrainDropM: slope,
+        habitable: $('regHabitable') ? $('regHabitable').checked : true
+      });
+      lastRegEval = res;
+
+      if (!res.valid) {
+        card.innerHTML = `<div class="check bad"><span class="ic">✕</span><div><b>Sjekk tallene</b><br>${escHtml(res.error)}</div></div>`;
+        return;
+      }
+
+      const addrHeading = S.address?.text
+        ? `${escHtml(S.address.text)}${S.plot?.props?.matrikkelnummertekst ? ' · Gnr/bnr ' + escHtml(S.plot.props.matrikkelnummertekst) : ''}`
+        : 'Eksempelberegning (søk opp din adresse over for egne Kartverket-tall)';
+
+      card.innerHTML = `
+        <span class="pill" style="background:#4D87BD">${escHtml(res.scenarioLabel)}</span>
+        <h3 style="margin:8px 0 4px">${addrHeading}</h3>
+        <p class="hint" style="margin:0 0 8px">${escHtml(res.profileLabel)} — veiledende sjekk mot reguleringsrammer og PBL § 29-4.</p>
+        <div class="reg-kpis">
+          <div class="reg-kpi">
+            <strong>${res.remainingByaSqm} m²</strong>
+            <span>${res.scenario === 'tilbygg' ? 'Rest-BYA til tilbygg' : 'Tilgjengelig BYA'} (av ${res.maxAllowedByaSqm} m²)</span>
+          </div>
+          <div class="reg-kpi">
+            <strong>~${res.estimatedMaxNewBraSqm} m²</strong>
+            <span>Mulig ny bruksflate (BRA)</span>
+          </div>
+          <div class="reg-kpi">
+            <strong>${res.maxGesims.toFixed(1)} / ${res.maxMone.toFixed(1)} m</strong>
+            <span>Maks gesims- / mønehøyde</span>
+          </div>
+          <div class="reg-kpi">
+            <strong>≥ ${res.pblStandardSetbackM.toFixed(1)} m</strong>
+            <span>Avstand nabogrense (PBL § 29-4)</span>
+          </div>
+        </div>
+        <div class="reg-fit-banner">
+          <b>🏠 Anbefalt Lindal-løsning:</b> ${escHtml(res.lindalFit)}<br>
+          <span style="font-size:.82rem;color:#2c593d"><b>Søknadsform:</b> ${escHtml(res.permitSummary)}</span>
+        </div>
+        <div>
+          ${res.requirements.map(r => `
+            <div class="check ${r.status === 'ok' ? 'ok' : 'warn'}">
+              <span class="ic">${r.status === 'ok' ? '✓' : '!'}</span>
+              <div><b>${escHtml(r.title)}</b><br>${escHtml(r.detail)}</div>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
+    function syncRegFromPlot() {
+      if (!Planner.state?.plot || typeof Regulation === 'undefined') return;
+      const p = Planner.state.plot;
+      const onPlotBlds = (Planner.state.env?.buildings || []).filter(b => b.onPlot);
+      const existingArea = Math.round(onPlotBlds.reduce((s, b) => s + (b.area || 0), 0));
+      const clampedArea = Math.min(100000, Math.max(50, Math.round(p.area)));
+      if ($('regPlotArea')) $('regPlotArea').value = String(clampedArea);
+
+      // Hvis tomta faktisk har moderat boligbebyggelse (< 60 % av tomta), velg tilbygg, ellers ubebygd/nybygg på store industri-/råtomter
+      if (existingArea > 20 && existingArea < clampedArea * 0.45) {
+        regScenario = 'tilbygg';
+        if ($('regExistingBya')) $('regExistingBya').value = String(existingArea);
+      } else if (existingArea === 0) {
+        regScenario = 'nybygg';
+        if ($('regExistingBya')) $('regExistingBya').value = '0';
+      }
+      document.querySelectorAll('#regScenarioTabs .reg-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.scen === regScenario);
+      });
+      renderRegulationCard();
+    }
+
+    if ($('regScenarioTabs')) {
+      document.querySelectorAll('#regScenarioTabs .reg-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          regScenario = btn.dataset.scen;
+          document.querySelectorAll('#regScenarioTabs .reg-tab').forEach(b => b.classList.toggle('active', b === btn));
+          if (regScenario === 'tilbygg' && Number($('regExistingBya')?.value || 0) === 0) {
+            $('regExistingBya').value = '115';
+          }
+          renderRegulationCard();
+        });
+      });
+      $('regProfile')?.addEventListener('change', (e) => {
+        const prof = Regulation.PROFILES[e.target.value];
+        if (prof) {
+          if ($('regMaxByaPct')) $('regMaxByaPct').value = String(prof.maxByaPct);
+          if ($('regMaxGesims')) $('regMaxGesims').value = String(prof.maxGesims);
+          if ($('regMaxMone')) $('regMaxMone').value = String(prof.maxMone);
+          if ($('regParking')) $('regParking').value = String(prof.parkingSpaces);
+        }
+        renderRegulationCard();
+      });
+      ['regPlotArea', 'regExistingBya', 'regMaxByaPct', 'regParking', 'regMaxGesims', 'regMaxMone', 'regHabitable'].forEach(id => {
+        $(id)?.addEventListener('input', renderRegulationCard);
+        $(id)?.addEventListener('change', renderRegulationCard);
+      });
+      $('btnApplyRegToPlanner')?.addEventListener('click', () => {
+        if (lastRegEval && lastRegEval.valid && lastRegEval.suggestedConfig) {
+          const cfg = lastRegEval.suggestedConfig;
+          if ($('modCount')) $('modCount').value = String(cfg.modCount);
+          if ($('modLen')) $('modLen').value = String(cfg.modLen);
+          if ($('modWidth')) $('modWidth').value = String(cfg.modWidth);
+          if ($('floors')) $('floors').value = String(cfg.floors);
+          if ($('maxBya')) $('maxBya').value = String(lastRegEval.maxByaPct);
+          $('modCount')?.dispatchEvent(new Event('change'));
+          Planner.goStep(2);
+          document.getElementById('planlegger')?.scrollIntoView({ behavior: 'smooth' });
+          Planner.toast('Overførte anbefalt modulstørrelse til 3D-planleggeren ✔');
+        }
+      });
+      renderRegulationCard();
+    }
     $('btnToContact').onclick = () => {
       $('cfDesc').value = AI.describe();
       const c = Planner.context(); if (c && c.adresse) $('cfWhere').value = `${c.adresse} (gnr/bnr ${c.gnrbnr || '–'})`;
