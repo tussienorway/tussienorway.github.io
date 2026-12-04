@@ -569,13 +569,13 @@ const Viewer3D = (() => {
     const ifcContent = `ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('ViewDefinition [CoordinationView_V2.0]'),'2;1');
-FILE_NAME('LindalModul_${count}x${floors}.ifc','${timestamp}',('Arne Austena'),('Lindal Modul AS'),'Lindal Modul AI Platform','Lindal Modul BIM Exporter','');
+FILE_NAME('LindalModul_${count}x${floors}.ifc','${timestamp}',('Lindal Modul Arkitekter'),('Lindal Modul AS'),'Lindal Modul AI Platform','Lindal Modul BIM Exporter','');
 FILE_SCHEMA(('IFC2X3'));
 ENDSEC;
 DATA;
 #1=IFCORGANIZATION($,'Lindal Modul AS','Industriell tre- og elementproduksjon',$,$);
 #2=IFCAPPLICATION(#1,'2026.1','Lindal Modul AI','LMAI');
-#3=IFCPERSON($,'Austen\\X\\E5','Arne',$,$,$,$,$);
+#3=IFCPERSON($,'Arkitekter','Lindal Modul',$,$,$,$,$);
 #4=IFCPERSONANDORGANIZATION(#3,#1,$);
 #5=IFCOWNERHISTORY(#4,#2,$,.ADDED.,$,$,$,$);
 #6=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);
@@ -620,7 +620,7 @@ END-ISO-10303-21;`;
     const totalH = floors * floorH;
     const plinthH = 0.3;
 
-    let obj = `# Lindal Modul 3D Modell Wavefront OBJ\n# Produsert av Lindal Modul AI Platform (Lindal Modul AS, Tvedestrand)\n# Offisiell representant: Arne Austena\n\no LindalModulBygg\n`;
+    let obj = `# Lindal Modul 3D Modell Wavefront OBJ\n# Produsert av Lindal Modul AI Platform (Lindal Modul AS, Tvedestrand)\n\no LindalModulBygg\n`;
 
     const verts = [];
     const faces = [];

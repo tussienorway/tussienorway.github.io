@@ -1,9 +1,7 @@
-/* Lindal AI – arkitektassistent (Lokal motor + Llama-server 8080 + Gemini API)
-   Offisiell representant og kontaktperson: Arne Austenå */
+/* Lindal AI – arkitektassistent (Lokal motor + Llama-server 8080 + Gemini API) */
 const AI = (() => {
   const $ = id => document.getElementById(id);
   const KB = `LINDAL MODUL AS, Vennevannsveien 5, 4900 Tvedestrand, tlf 901 70 100, post@lindalgruppen.no. Del av Lindal Gruppen (grunnlagt 1987 av Jan Lindal på Vegårshei).
-Offisiell representant og kontaktperson for AI- og modulsatsingen: Arne Austenå (Daglig leder).
 Arkitekter: Morten Birkedal (bygningsingeniør og arkitekt, morten.birkedal@lindalgruppen.no, 917 91 577), Ole Einar Johnsen (sivilarkitekt og tømrer, ole.einar@lindalgruppen.no, 928 89 083).
 Produksjon: Fabrikkanlegg på Grenstøl i Tvedestrand langs E18. Produksjon av prefabrikkerte boligmoduler, elementer og precut i tørre, klimastyrte fabrikklokaler med industriell presisjon (±1 mm).
 Leveransenivåer:
@@ -70,7 +68,7 @@ Trevirke fungerer som et permanent karbonlager gjennom hele byggets levetid.`;
 • Regelsjekk (PBL § 29-4): Avstand nabogrense ${p.min_avstand_nabogrense_m} m (krav ${p.krav_avstand_m} m). BYA ${c.bya_prosent_inkl_parkering}% (tillatt maks ${c.maks_bya}%).
 • AI-score: ${p.ai_score}/100.
 Status: ${p.gyldig ? 'Lovlig plassering i tråd med standard PBL-regler.' : 'Krever mindre justering eller nabosamtykke.'}
-Kontakt Arne Austenå eller våre arkitekter for reguleringsplansjekk og komplett tilbud.`;
+Kontakt våre arkitekter for reguleringsplansjekk og komplett tilbud.`;
     }
 
     if (/søke|søknad|tillatelse|byggesak|rammetillatelse/.test(t) && !/sjekkliste/.test(t)) {
@@ -91,7 +89,7 @@ Lindal Modul og våre arkitekter (tidligere Halvorsen Arkitekter) bistår med he
 ☐ Avklar VA (vann/avløp) og eventuell avkjøringstillatelse fra vei
 ☐ Redegjørelse for TEK17 (energi, dagslys, universell utforming, brannklasse)
 ☐ Solforhold på uteoppholdsareal dokumentert
-Ta kontakt med Arne Austenå for bistand til prosjekteringen.`;
+Ta kontakt med våre arkitekter for bistand til prosjekteringen.`;
     }
 
     if (/pris|kostnad|kalkyle|budsjett|koster/.test(t)) {
@@ -101,7 +99,7 @@ Ta kontakt med Arne Austenå for bistand til prosjekteringen.`;
       return `Veiledende budsjettanslag for ${c ? c.hus.type : 'modulbygg'} (${bra} m² BRA):
 • Estimert produksjon & montasje: ca. ${lo.toFixed(1)} – ${hi.toFixed(1)} MNOK (eks. tomt, grunnarbeid og tilkoblingsgebyrer).
 • Besparelser: Opptil 30% kortere byggetid reduserer rentekostnader i byggeperioden betydelig.
-For et bindende, detaljert anbud ta kontakt med Arne Austenå eller fyll ut henvendelsesskjemaet nederst.`;
+For et bindende, detaljert anbud ta kontakt med oss eller fyll ut henvendelsesskjemaet nederst.`;
     }
 
     if (/leveranse|modul|element|precut|prekapp|hvilken/.test(t)) {
@@ -136,9 +134,8 @@ Bruk tidsglideren i steg 4 for å spille av skyggekastet time for time.`;
       return describe();
     }
 
-    if (/kontakt|arne|austenå|hvem|arkitekt/.test(t)) {
-      return `Offisielle kontaktpersoner for Lindal Modul:
-• Arne Austenå – Daglig leder & Representant for AI- og modulsatsingen
+    if (/kontakt|hvem|arkitekt/.test(t)) {
+      return `Kontaktpersoner for Lindal Modul:
 • Morten Birkedal – Bygningsingeniør & arkitekt (tlf 917 91 577, morten.birkedal@lindalgruppen.no)
 • Ole Einar Johnsen – Sivilarkitekt & tømrer (tlf 928 89 083, ole.einar@lindalgruppen.no)
 Sentralbord: 901 70 100 · Vennevannsveien 5, 4900 Tvedestrand.`;
@@ -150,7 +147,7 @@ Jeg kan hjelpe deg med:
 2. Beregne CO2-lagring og bærekraftsgevinst
 3. Sjekke avstander etter PBL § 29-4 og BYA%
 4. Forklare leveransenivåer fra fabrikken i Tvedestrand
-5. Skrive en komplett prosjektbeskrivelse til Arne Austenå og arkitektene.
+5. Skrive en komplett prosjektbeskrivelse til arkitektene.
 Hva ønsker du å undersøke?`;
   }
 
@@ -162,7 +159,7 @@ Hva ønsker du å undersøke?`;
     return `PROSJEKTBESKRIVELSE – LINDAL MODUL ARKITEKTER
 Dato: ${new Date().toLocaleDateString('nb-NO')}
 Byggested: ${c.adresse || 'Tomt'} (Gnr/Bnr: ${c.gnrbnr || '–'}, Kommune: ${c.kommune || '–'})
-Offisiell henvendelse til: Arne Austenå, Daglig leder / Lindal Modul AS
+Henvendelse til: Lindal Modul AS (Morten Birkedal / Ole Einar Johnsen)
 
 1. BYGNINGSKONSEPT & MODULER:
 - Hustype: ${c.hus.type} (${c.hus.moduler} moduler, ${c.hus.etasjer} etasje${c.hus.etasjer > 1 ? 'r' : ''}, ${c.hus.tak})
@@ -193,7 +190,7 @@ Offisiell henvendelse til: Arne Austenå, Daglig leder / Lindal Modul AS
     const s = settings();
     const c = typeof Planner !== 'undefined' && Planner.context ? Planner.context() : null;
     const sys = `Du er Lindal AI, offisiell arkitektassistent for Lindal Modul AS (Vennevannsveien 5, Tvedestrand).
-Selskapets offisielle representant utad er Arne Austenå. Arkitekter er Morten Birkedal og Ole Einar Johnsen.
+Arkitekter er Morten Birkedal og Ole Einar Johnsen.
 Svar presist, profesjonelt og på norsk bokmål. Bruk kunnskapsbasen og brukerens tomteanalyse.
 KUNNSKAPSBASE:
 ${KB}
@@ -230,7 +227,7 @@ ${JSON.stringify(c || 'Ingen tomt valgt')}`;
     const s = settings();
     const c = typeof Planner !== 'undefined' && Planner.context ? Planner.context() : null;
     const sys = `Du er Lindal AI, offisiell arkitektassistent for Lindal Modul AS (Vennevannsveien 5, Tvedestrand).
-Selskapets offisielle representant utad er Arne Austenå. Arkitekter er Morten Birkedal og Ole Einar Johnsen.
+Arkitekter er Morten Birkedal og Ole Einar Johnsen.
 Svar presist, profesjonelt og på norsk bokmål. Bruk kunnskapsbasen og brukerens tomteanalyse.
 KUNNSKAPSBASE:\n${KB}\n\nBRUKERENS TOMTEDATA:\n${JSON.stringify(c || 'ingen tomt valgt')}`;
 

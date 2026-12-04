@@ -94,8 +94,8 @@ if leak_found:
 else:
     print("PASS: Ingen hemmeligheter eller private tokens funnet!")
 
-# TEST 4: Bedriftsidentitet & Arne Austenå
-print("\n[TEST 4] Sjekker forretningsidentitet (Arne Austenå)...")
+# TEST 4: Bedriftsidentitet & Lindal Modul Arkitekter
+print("\n[TEST 4] Sjekker forretningsidentitet (Lindal Modul Arkitekter)...")
 with open(INDEX_PATH, "r", encoding="utf-8") as f:
     idx = f.read()
 
@@ -105,11 +105,11 @@ with open(os.path.join(DIR, "js/ai.js"), "r", encoding="utf-8") as f:
 with open(os.path.join(DIR, "js/main.js"), "r", encoding="utf-8") as f:
     main_code = f.read()
 
-assert "Arne Austenå" in idx, "Mangler Arne Austenå i index.html"
-assert "Daglig leder" in idx or "DAGLIG LEDER" in idx, "Mangler Daglig leder tittel for Arne Austenå"
-assert "Arne Austenå" in ai_code, "Mangler Arne Austenå i ai.js"
-assert "Arne Austenå" in main_code, "Mangler Arne Austenå i main.js"
-print("PASS: Arne Austenå er offisiell representant og daglig leder i HTML, AI og kontaktskjema!")
+assert "Morten Birkedal" in idx and "Ole Einar Johnsen" in idx, "Mangler arkitekter i index.html"
+assert "Arne" not in idx and "Austenå" not in idx, "Fant uønsket navn i index.html"
+assert "Arne" not in ai_code and "Austenå" not in ai_code, "Fant uønsket navn i ai.js"
+assert "Arne" not in main_code and "Austenå" not in main_code, "Fant uønsket navn i main.js"
+print("PASS: Lindal Modul Arkitekter bekreftet i HTML, AI og kontaktskjema!")
 
 # TEST 5: Kjernefunksjoner og AI-integrasjon
 print("\n[TEST 5] Sjekker AI og funksjonsmoduler...")
