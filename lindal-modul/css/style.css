@@ -214,6 +214,8 @@ input[type=range]{accent-color:var(--red);width:100%}
 .report{display:none}
 
 @media (max-width:1000px){
+  .topbar-inner{flex-wrap:wrap;height:auto;padding:10px 24px;gap:10px;justify-content:space-between}
+  .mainnav{display:flex;order:3;width:100%;margin-left:0;gap:16px;overflow-x:auto;white-space:nowrap;padding:8px 0 2px;border-top:1px solid var(--line);font-size:.88rem;-webkit-overflow-scrolling:touch}
   .planner{grid-template-columns:1fr}
   .map-wrap{height:520px;order:-1}
   .panel{max-height:none;border-right:0}
@@ -222,7 +224,6 @@ input[type=range]{accent-color:var(--red);width:100%}
   .cap-list{grid-template-columns:1fr 1fr}
   .cards{grid-template-columns:1fr 1fr}
   .ref-grid{grid-template-columns:1fr 1fr}
-  .mainnav{display:none}
   .footer-grid{grid-template-columns:1fr}
 }
 @media (max-width:600px){.cards,.cap-list{grid-template-columns:1fr}.hero-search{flex-direction:column}}
