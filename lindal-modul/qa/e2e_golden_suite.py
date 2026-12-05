@@ -327,8 +327,13 @@ def run_suite(base_url: str, chrome_bin: str) -> int:
                 })()"""
             )
             assert clicked, "Kartverket returnerte ingen adresseforslag for Vennevannsveien 5"
-            time.sleep(2.5)
-            status = cdp.js("document.getElementById('jevAddrStatus').innerText")
+            deadline = time.time() + 12
+            status = ""
+            while time.time() < deadline:
+                status = cdp.js("document.getElementById('jevAddrStatus').innerText")
+                if not status.startswith("Henter"):
+                    break
+                time.sleep(0.5)
             assert "tvedestrand" in status.lower(), f"Forventet Tvedestrand i status, fikk: {status}"
             return f"Live Kartverket-søk bekreftet ({status[:60]})"
 
