@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="description" content="Funksjonsbeskrivelse for AGY-Swarm v2.0: aktører, krav, dataflyt, kommandoer og akseptansekriterier for den autonome multi-agent-svermen.">
+  <title>Funksjonsbeskrivelse · AGY-Swarm v2.0</title>
+  <link rel="canonical" href="https://tussienorway.github.io/agy-swarm/funksjonsbeskrivelse/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tussie Norway">
+  <meta property="og:title" content="Funksjonsbeskrivelse · AGY-Swarm v2.0">
+  <meta property="og:description" content="Aktører, krav, dataflyt, kommandoer og akseptansekriterier for den autonome multi-agent-svermen.">
+  <meta property="og:url" content="https://tussienorway.github.io/agy-swarm/funksjonsbeskrivelse/">
+  <meta property="og:image" content="https://tussienorway.github.io/assets/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="nb_NO">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Funksjonsbeskrivelse · AGY-Swarm v2.0">
+  <meta name="twitter:description" content="Aktører, krav, dataflyt, kommandoer og akseptansekriterier for den autonome multi-agent-svermen.">
+  <meta name="twitter:image" content="https://tussienorway.github.io/assets/og-default.png">
+  <style>
+    :root {
+      --bg: #090d12;
+      --card-bg: #121820;
+      --card-border: #1e293b;
+      --accent-blue: #38bdf8;
+      --accent-cyan: #22d3ee;
+      --accent-purple: #a855f7;
+      --accent-green: #34d399;
+      --accent-amber: #f59e0b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text-main); font-family: var(--font-sans);
+      line-height: 1.65; padding: 0 20px 100px; overflow-x: hidden;
+    }
+    a { color: var(--accent-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 900px; margin: 0 auto; padding-top: 32px; }
+    .crumb { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-bottom: 28px; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 14px; }
+    h2 {
+      font-size: 1.25rem; margin: 44px 0 14px; padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.07); letter-spacing: -0.01em;
+    }
+    h3 { font-size: 1rem; margin: 22px 0 8px; color: var(--accent-cyan); }
+    p { color: #cbd5e1; margin-bottom: 12px; }
+    ul, ol { margin: 0 0 14px 22px; color: #cbd5e1; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: var(--font-mono); font-size: 0.86em; background: rgba(56,189,248,0.1);
+      color: var(--accent-cyan); padding: 2px 6px; border-radius: 5px;
+    }
+    pre {
+      background: #0b1017; border: 1px solid var(--card-border); border-radius: 12px;
+      padding: 16px 18px; overflow-x: auto; margin: 12px 0 18px;
+      font-family: var(--font-mono); font-size: 0.82rem; color: #d7e2ee; line-height: 1.6;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.07); vertical-align: top; }
+    th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    .lead { font-size: 1.05rem; color: #cbd5e1; }
+    .box {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 14px; padding: 18px 22px; margin: 16px 0;
+    }
+    .box.warn { border-left: 3px solid var(--accent-amber); }
+    .box.ok { border-left: 3px solid var(--accent-green); }
+    .pill {
+      display: inline-block; font-family: var(--font-mono); font-size: 0.7rem;
+      padding: 2px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap;
+    }
+    .pill.done { color: var(--accent-green); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.1); }
+    .pill.part { color: var(--accent-amber); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.1); }
+    .pill.plan { color: var(--text-muted); border-color: rgba(148,163,184,0.35); background: rgba(148,163,184,0.1); }
+    .meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-bottom: 26px; }
+    footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 0.85rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="crumb"><a href="../">🩸 AGY-Swarm</a> / Funksjonsbeskrivelse</div>
+
+    <h1>Funksjonsbeskrivelse · AGY-Swarm v2.0</h1>
+    <div class="meta">Versjon 2.0 · oppdatert 2026-12-05 · eier: tussienorway</div>
+
+    <p class="lead">
+      Dette dokumentet beskriver hva svermen <em>skal gjøre</em>, hva den <em>faktisk gjør i dag</em>,
+      og hvordan hvert krav kan verifiseres. Krav er nummerert slik at de kan refereres i oppgaver,
+      commit-meldinger og på tavla.
+    </p>
+
+    <div class="box warn">
+      <strong>Les dette først.</strong> Statusene under skiller mellom tre ting som ofte blandes sammen:
+      <span class="pill done">implementert</span> er kode som finnes og er kjørt,
+      <span class="pill part">delvis</span> er kode som finnes men ikke er bevist ende-til-ende,
+      <span class="pill plan">planlagt</span> er design uten kjørende kode.
+      Ingen ytelsestall i dette dokumentet er estimater forkledd som målinger.
+    </div>
+
+    <h2>1. Formål og omfang</h2>
+    <p>
+      AGY-Swarm lar flere kodeagenter jobbe parallelt i samme repository uten å overskrive hverandre,
+      uten å fylle koordinatorens kontekstvindu med rå output, og uten at en agent kan påstå suksess
+      som ikke er verifisert i git.
+    </p>
+    <h3>Innenfor omfang</h3>
+    <ul>
+      <li>Orkestrering av 2–6 samtidige agenter i ett repo.</li>
+      <li>Isolasjon per oppgave (egen arbeidskopi), kollisjonsfri planlegging, revisjonsspor.</li>
+      <li>Koordinering fra en lokal modell med sky-modell som arbeidshest.</li>
+    </ul>
+    <h3>Utenfor omfang</h3>
+    <ul>
+      <li>Erstatning for CI, kodegjennomgang eller menneskelig godkjenning.</li>
+      <li>Distribuert kjøring over flere maskiner eller sky-orkestrering.</li>
+      <li>Automatisk merge til <code>main</code> uten verifisert diff.</li>
+    </ul>
+
+    <h2>2. Aktører</h2>
+    <table>
+      <thead><tr><th>Aktør</th><th>Rolle</th><th>Ansvarsområde</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Operatør</strong></td><td>Menneske</td><td>Definerer oppdrag, godkjenner merge, fanger opp <code>ASK_USER_BLOCK</code>.</td></tr>
+        <tr><td><strong>Koordinator</strong> (Hermes)</td><td>Lokal modell + agent</td><td>Triage, oppgavedeling, tavle, tidsplaner, varsling. Ser aldri rå agent-output.</td></tr>
+        <tr><td><strong>Arbeider</strong> (AGY, Codex, Cursor, …)</td><td>Agent med eget worktree</td><td>Implementerer én oppgave, deklarerer filfotavtrykk, leverer kvittering.</td></tr>
+        <tr><td><strong>Tavla</strong> (SQLite WAL)</td><td>Systemkomponent</td><td>Eneste sannhet om hvem som holder hva. Låser oppgaver og arkiverer logger.</td></tr>
+        <tr><td><strong>Publikum</strong></td><td>Leser av åpen side</td><td>Ser hvitelistet status, ikke oppgavetekst eller filstier.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Funksjonelle krav</h2>
+
+    <h3>F1 · Isolert arbeidskopi per oppgave <span class="pill done">implementert</span></h3>
+    <p>Hver oppgave tildeles <code>git worktree add --lock</code> på en egen sti. Ingen agent skal skrive i en mappe den ikke eier.</p>
+    <p><strong>Verifiseres ved:</strong> to samtidige oppgaver har forskjellige stier i <code>git worktree list</code>, og den ene kan ikke se den andres endringer før merge.</p>
+
+    <h3>F2 · Fotavtrykkslås og kollisjonsfri bølge <span class="pill done">implementert</span></h3>
+    <p>Agenten deklarerer <code>footprint_files</code> før den starter. To oppgaver med overlappende fotavtrykk skal aldri kjøre i samme bølge; <code>partition_by_footprint()</code> deler dem i sekvensielle bølger.</p>
+    <p><strong>Verifiseres ved:</strong> en test som gir to oppgaver med samme fil og krever to bølger.</p>
+
+    <h3>F3 · Tavle som eneste sannhet <span class="pill done">implementert</span></h3>
+    <p>Status for hver oppgave ligger i <code>blackboard.sqlite</code> (WAL-modus) med tilstandene <em>ledig → tildelt → pågår → levert → verifisert</em>. Tavla er append-only for hendelser.</p>
+
+    <h3>F4 · Kvittering i stedet for rå output <span class="pill done">implementert</span></h3>
+    <p>Arbeideren returnerer en validert <code>SwarmExecutionReceipt</code> (Pydantic): filer endret, testresultat, diff-hash, varighet. Koordinatoren får aldri mer enn kvitteringen og 40 linjer logg (<code>get_tail_log(lines=40)</code>).</p>
+    <p><strong>Verifiseres ved:</strong> koordinatorens kontekst inneholder ingen rå stdout fra arbeideren.</p>
+
+    <h3>F5 · Illusjonsvakt (Δillusion) <span class="pill part">delvis</span></h3>
+    <p>Avvik mellom «agenten sier det er ferdig» og «endringen finnes i git» måles som Δ = C<sub>opplevd</sub> − C<sub>levert</sub>. Over terskel 0,15 skal samtidighet senkes fra 3 til 2 og grundigere tenking påbys.</p>
+    <p><strong>Mangler i dag:</strong> terskel og nedtrapping er implementert som regel, men avviket er ikke målt over en reell serie kjøringer.</p>
+
+    <h3>F6 · Spørsmål til operatør stopper oppgaven <span class="pill part">delvis</span></h3>
+    <p>Når krav er tvetydige skal agenten emittere <code>ASK_USER_BLOCK:</code>. Oppgaven settes på vent i tavla og operatøren varsles — agenten skal ikke gjette videre i loop.</p>
+    <p><strong>Mangler i dag:</strong> Telegram-varsling finnes; blokkering i tavla er ikke bekreftet i en ende-til-ende-kjøring.</p>
+
+    <h3>F7 · Dispatch fra CLI og fra nettsiden <span class="pill part">delvis</span></h3>
+    <p><code>agy-swarm agentboard dispatch --to &lt;agent&gt; --subject … --body …</code> skriver en PROTOCOL-melding i mottakerens innboks. Nettsiden har et skjema som genererer kommandoen og kan sende den til en lokal tjener på <code>127.0.0.1:4050</code>.</p>
+    <p><strong>Mangler i dag:</strong> den offentlige siden kan ikke skrive filer. Sending fra åpen side krever en mottaker (planlagt: GitHub-issue → workflow).</p>
+
+    <h3>F8 · Åpen statusvisning <span class="pill done">implementert</span></h3>
+    <p>Nettsiden henter <code>data/board-status.json</code>, viser ferskhet med farge (grønn ≤ 30 min, gul ≤ 24 t, rød derover) og faller tilbake på sist kjente verdier uten JavaScript.</p>
+
+    <h3>F9 · Hvitelistet publisering <span class="pill done">implementert</span></h3>
+    <p>Bare feltene agent, status, antall berørte filer, blokkert-flagg og tidspunkt publiseres. Oppgavetekst, kundenavn, filstier og tokenspor skal aldri ut på åpen side. Genereres av <code>tools/publish_board_status.py</code>.</p>
+
+    <h3>F10 · GPU-budsjett med måling <span class="pill part">delvis</span></h3>
+    <p>Siden skal vise faktisk VRAM-bruk fra <code>nvidia-smi</code> med tidsstempel, ikke et anslag. Kaken over modellvekter/KV-cache er budsjett og skal merkes som budsjett.</p>
+    <p><strong>Mangler i dag:</strong> <code>data/gpu-snapshot.json</code> er en point-måling, ikke en automatisk feed.</p>
+
+    <h3>F11 · SFT/DPO-harvest <span class="pill plan">planlagt</span></h3>
+    <p>Verifiserte kjøringer skal kunne bli treningsdata: trajektorier fra sesjonslogger kobles mot godkjente kvitteringer og eksporteres som SFT/DPO-par uten LLM-kostnad.</p>
+    <p><strong>Status:</strong> design beskrevet, ingen kjørende eksport i dag.</p>
+
+    <h3>F12 · Tester som portvakt <span class="pill part">delvis</span></h3>
+    <p>Ingen oppgave er «ferdig» uten grønn <code>pytest</code>. Siste kjente kjøring: 76 bestått, 2 hoppet over, 0 feilet (2026-12-01, manuelt kjørt).</p>
+    <p><strong>Mangler i dag:</strong> resultatet er ikke koblet til CI eller til siden; det er skrevet inn for hånd.</p>
+
+    <h2>4. Dataflyt</h2>
+    <pre>
+Operatør ──oppdrag──▶ Koordinator (lokal modell)
+                          │
+                          ├─▶ Tavla: opprett oppgave + lås fotavtrykk
+                          │
+                          ├─▶ Arbeider: eget git worktree (låst)
+                          │        │
+                          │        └─▶ kjører, tester, committer lokalt
+                          │
+                          ◀── SwarmExecutionReceipt (Pydantic)
+                          │
+                          ├─▶ Δillusion-sjekk mot faktisk diff
+                          │
+                          └─▶ Tavla: levert / verifisert / blokkert
+                                   │
+                                   ├─▶ hvitelistet projeksjon ──▶ board-status.json ──▶ åpen side
+                                   └─▶ ASK_USER_BLOCK ──▶ operatørvarsel
+    </pre>
+
+    <h2>5. Ikke-funksjonelle krav</h2>
+    <table>
+      <thead><tr><th>Krav</th><th>Mål</th><th>Hvordan</th></tr></thead>
+      <tbody>
+        <tr><td>Konteksthygiene</td><td>Koordinator ser aldri mer enn 40 logglinjer per oppgave</td><td>Kvitteringskontrakt (F4)</td></tr>
+        <tr><td>Sporbarhet</td><td>Hver endring kan knyttes til oppgave, agent og tidspunkt</td><td>Append-only tavle + git-hash i kvittering</td></tr>
+        <tr><td>Åpenhet</td><td>Ingen udokumentert påstand om ytelse på nettsiden</td><td>Målt/ikke målt-merking (F10, F12)</td></tr>
+        <tr><td>Personvern</td><td>Ingen intern oppgavetekst på åpen side</td><td>Hvitelistet projeksjon (F9)</td></tr>
+        <tr><td>Gjenoppretting</td><td>Maskin kan restartes uten å miste tavletilstand</td><td>SQLite på varig disk, worktrees reproduserbare fra git</td></tr>
+      </tbody>
+    </table>
+
+    <h2>6. Akseptansekriterier for v2.0</h2>
+    <ol>
+      <li>To agenter kjører samtidig i samme repo uten å røre samme fil, og begge leverer gyldig kvittering.</li>
+      <li>En oppgave med overlappende fotavtrykk blir automatisk flyttet til neste bølge.</li>
+      <li>En bevisst feilende oppgave blir rapportert som feilet — ikke som suksess.</li>
+      <li>Siden viser ferskhet i minutter/timer, og blir rød når data er eldre enn ett døgn.</li>
+      <li>Ingen oppgavetekst eller filsti fra intern tavle er synlig i den publiserte JSON-en.</li>
+      <li>Én reell oppgave er kjørt ende-til-ende med målt tid, tokenbruk og kostnad, og tallet er publisert med dato.</li>
+    </ol>
+    <div class="box">
+      <strong>Status på akseptansekriteriene:</strong> 1–2 er dekket av tester, 4–5 er implementert i denne oppdateringen,
+      3 er delvis bevist, og 6 gjenstår — det er den ene målingen som erstatter «92 %»-formelen.
+    </div>
+
+    <h2>7. Åpne spørsmål</h2>
+    <ul>
+      <li>Skal dispatch fra åpen side gå via GitHub-issues (Action) eller via en signert webhook?</li>
+      <li>Hvor lenge skal hvitelistet statushistorikk lagres — kun siste status, eller 30 dager?</li>
+      <li>Skal koordinatormodellen navngis med eksakt tagg og kontekstvindu i tavla, slik at siden alltid viser det som faktisk kjører?</li>
+    </ul>
+
+    <footer>
+      <a href="../">← Tilbake til AGY-Swarm</a> ·
+      <a href="https://github.com/tussienorway/agy-swarm">Kildekode på GitHub</a>
+    </footer>
+  </div>
+</body>
+</html>

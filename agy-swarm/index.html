@@ -6,6 +6,23 @@
   <meta name="theme-color" content="#0d1117">
   <meta name="description" content="AGY-Swarm v2.0: Produksjonssikker multi-agent-sverm styrt av Nous Hermes Agent og Google Gemini 4 Argon, optimalisert for lokal avlastning på RTX 5060 Ti.">
   <title>AGY-Swarm v2.0 · Hermes Agent + Gemini 4 Argon + RTX 5060 Ti</title>
+
+  <!-- Sosiale forhåndsvisninger -->
+  <link rel="canonical" href="https://tussienorway.github.io/agy-swarm/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tussie Norway">
+  <meta property="og:title" content="AGY-Swarm v2.0 · Hermes Agent + Gemini 4 Argon + RTX 5060 Ti">
+  <meta property="og:description" content="AGY-Swarm v2.0: Produksjonssikker multi-agent-sverm styrt av Nous Hermes Agent og Google Gemini 4 Argon, optimalisert for lokal avlastning på RTX 5060 Ti.">
+  <meta property="og:url" content="https://tussienorway.github.io/agy-swarm/">
+  <meta property="og:image" content="https://tussienorway.github.io/assets/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="nb_NO">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AGY-Swarm v2.0 · Hermes Agent + Gemini 4 Argon + RTX 5060 Ti">
+  <meta name="twitter:description" content="AGY-Swarm v2.0: Produksjonssikker multi-agent-sverm styrt av Nous Hermes Agent og Google Gemini 4 Argon, optimalisert for lokal avlastning på RTX 5060 Ti.">
+  <meta name="twitter:image" content="https://tussienorway.github.io/assets/og-default.png">
+
   <style>
     :root {
       --bg: #090d12;
@@ -620,6 +637,7 @@
         <a href="#arkitektur">Arkitektur</a>
         <a href="#maskinvare">RTX 5060 Ti</a>
         <a href="#benchmark">Benchmark</a>
+        <a href="./funksjonsbeskrivelse/">Funksjonsbeskrivelse</a>
         <a href="https://github.com/tussienorway/agy-swarm" class="btn-github" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
     </nav>
@@ -633,12 +651,35 @@
       </div>
       <h1>Autonom Multi-Agent Produksjonssverm</h1>
       <p>
-        Multi-agent-sverm med git worktree-isolasjon og SQLite-tavle.
-        92 % er en simulert formel, ikke en målt besparelse. Sist sjekket 2026-12-01.
+        Multi-agent-sverm med git worktree-isolasjon og SQLite-tavle:
+        hver agent får sin egen låste arbeidskopi, og alt den gjør havner i en revisjonslogg.
       </p>
       <div class="hero-actions">
         <a href="#maskinvare" class="btn btn-primary">Konfigurer RTX 5060 Ti ↓</a>
         <a href="https://github.com/tussienorway/agy-swarm" class="btn btn-secondary" target="_blank" rel="noopener">Klon fra GitHub ↗</a>
+        <a href="./funksjonsbeskrivelse/" class="btn btn-secondary">Funksjonsbeskrivelse →</a>
+      </div>
+    </section>
+
+    <!-- Hva dette er / ikke er -->
+    <section style="padding-top: 8px;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-left: 3px solid var(--accent-green); border-radius: 14px; padding: 20px 22px;">
+          <h3 style="font-size: 0.95rem; font-weight: 800; color: var(--accent-green); margin-bottom: 8px;">✓ Dette er målt</h3>
+          <ul style="margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 0.88rem; line-height: 1.7;">
+            <li><code>pytest</code>: 76 bestått, 2 hoppet over, 0 feilet (2026-12-01)</li>
+            <li>GPU-forbruk på tussiertx: 4076 MiB av 16311 MiB, ingen modell lastet (målt 2026-12-05)</li>
+            <li>Agenttavla: hvem som holder hva, hentet fra <code>board-status.json</code></li>
+          </ul>
+        </div>
+        <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-left: 3px solid var(--accent-amber); border-radius: 14px; padding: 20px 22px;">
+          <h3 style="font-size: 0.95rem; font-weight: 800; color: var(--accent-amber); margin-bottom: 8px;">✗ Dette er ikke målt</h3>
+          <ul style="margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 0.88rem; line-height: 1.7;">
+            <li>«92 % besparelse» er en formel i <code>ComparativeBenchmarkEngine</code>, ikke en kjøring</li>
+            <li>VRAM-kaken under er et budsjett-anslag, ikke en avlesning</li>
+            <li>Ingen ende-til-ende-oppgave er kjørt gjennom svermen med tids- og kostnadsmåling ennå</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -654,11 +695,11 @@
       </div>
       <div class="stat-card">
         <div class="stat-num">0</div>
-        <div class="stat-label">Feilet. Ikke 35/35.</div>
+        <div class="stat-label">Feilet i samme kjøring</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num purple">simulert</div>
-        <div class="stat-label">92 % er formel, ikke måling</div>
+        <div class="stat-num purple" id="gpu-stat-num">4,0 GB</div>
+        <div class="stat-label" id="gpu-stat-label">GPU brukt av 16 GB · målt 2026-12-05</div>
       </div>
     </div>
 
@@ -672,7 +713,8 @@
               <span class="pulse-dot"></span>
               <span class="nav-badge" id="board-health-badge" style="background: rgba(52, 211, 153, 0.15); color: var(--accent-green); border-color: rgba(52, 211, 153, 0.3);">TAVLE STATUS: UKJENT</span>
               <span class="tag" id="board-warning-text" style="font-family: var(--font-mono); display: none;"></span>
-              <span class="tag" id="last-updated-text" style="font-family: var(--font-mono);">Sist synkronisert: ikke lastet</span>
+              <span class="tag" id="freshness-badge" style="font-family: var(--font-mono); background: rgba(245,158,11,0.12); color: var(--accent-amber); border-color: rgba(245,158,11,0.35);">DATA: ukjent alder</span>
+              <span class="tag" id="last-updated-text" style="font-family: var(--font-mono);">Sist synkronisert: 2026-12-01 02:00</span>
             </div>
             <h2 class="section-title" style="margin-bottom: 4px;">⚡ Hermes Live Swarm Cockpit</h2>
             <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">
@@ -693,7 +735,7 @@
               <div style="display: flex; align-items: center; gap: 8px;">
                 <strong style="color: #fff; font-size: 1.1rem;">Hermes Koordinator</strong>
                 <span class="status-badge online" id="hermes-badge">OPERATIV</span>
-                <span class="tag purple" style="font-size: 0.72rem;">Qwen3.5-9B-Heretic-TOOLS-MTP (131K ctx)</span>
+                <span class="tag purple" style="font-size: 0.72rem;" id="coordinator-model-tag">Lokal koordinator: qwen3.5-32k (Ollama) · målt 2026-12-05</span>
               </div>
               <p style="color: var(--text-muted); font-size: 0.85rem; margin: 2px 0 0;" id="hermes-status-desc">
                 Kjører lokalt på RTX 5060 Ti 16 GB · Triage og vaktloop hver 2. time · 0 ubehandlede oppgaver i innboks
@@ -711,8 +753,108 @@
         <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Aktive Agenter på Tavlen</h3>
         <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Sanntidsvisning fra <code>status.json</code> og <code>BOARD.md</code>.</p>
         <div class="agent-grid" id="agents-container">
-          <!-- Dynamisk fylt via JS -->
+          <!-- Server-rendret fra data/board-status.json, oppdateres av JS -->
+          <div class="agent-status-card">
+            <div>
+              <div class="agent-header">
+                <div class="agent-title">Codex</div>
+                <span class="status-badge ledig">idle</span>
+              </div>
+              <div class="agent-desc">
+                <span style="color: var(--text-muted); font-size: 0.8rem;">Oppgavetekst publiseres ikke på åpen side.</span>
+              </div>
+            </div>
+            <div class="agent-meta">
+              <div><strong>Filer:</strong> 5</div>
+              <div><strong>Oppdatert:</strong> 2026-11-21 06:58</div>
+              
+            </div>
+          </div>
+          <div class="agent-status-card">
+            <div>
+              <div class="agent-header">
+                <div class="agent-title">Hermes</div>
+                <span class="status-badge online">online</span>
+              </div>
+              <div class="agent-desc">
+                <span style="color: var(--text-muted); font-size: 0.8rem;">Oppgavetekst publiseres ikke på åpen side.</span>
+              </div>
+            </div>
+            <div class="agent-meta">
+              <div><strong>Filer:</strong> 2</div>
+              <div><strong>Oppdatert:</strong> 2026-11-23 06:35</div>
+              
+            </div>
+          </div>
+          <div class="agent-status-card">
+            <div>
+              <div class="agent-header">
+                <div class="agent-title">AGY</div>
+                <span class="status-badge ledig">idle</span>
+              </div>
+              <div class="agent-desc">
+                <span style="color: var(--text-muted); font-size: 0.8rem;">Oppgavetekst publiseres ikke på åpen side.</span>
+              </div>
+            </div>
+            <div class="agent-meta">
+              <div><strong>Filer:</strong> 3</div>
+              <div><strong>Oppdatert:</strong> 2026-11-30 16:47</div>
+              
+            </div>
+          </div>
+          <div class="agent-status-card">
+            <div>
+              <div class="agent-header">
+                <div class="agent-title">GrokBuild</div>
+                <span class="status-badge online">aktiv</span>
+              </div>
+              <div class="agent-desc">
+                <span style="color: var(--text-muted); font-size: 0.8rem;">Oppgavetekst publiseres ikke på åpen side.</span>
+              </div>
+            </div>
+            <div class="agent-meta">
+              <div><strong>Filer:</strong> 3</div>
+              <div><strong>Oppdatert:</strong> 2026-11-13 17:05</div>
+              
+            </div>
+          </div>
+          <div class="agent-status-card">
+            <div>
+              <div class="agent-header">
+                <div class="agent-title">Perplexity</div>
+                <span class="status-badge online">aktiv</span>
+              </div>
+              <div class="agent-desc">
+                <span style="color: var(--text-muted); font-size: 0.8rem;">Oppgavetekst publiseres ikke på åpen side.</span>
+              </div>
+            </div>
+            <div class="agent-meta">
+              <div><strong>Filer:</strong> 5</div>
+              <div><strong>Oppdatert:</strong> 2026-10-30 02:43</div>
+              <div style="color: var(--accent-amber);"><strong>Blokkert:</strong> ja</div>
+            </div>
+          </div>
+          <div class="agent-status-card">
+            <div>
+              <div class="agent-header">
+                <div class="agent-title">Cursor</div>
+                <span class="status-badge ledig">done</span>
+              </div>
+              <div class="agent-desc">
+                <span style="color: var(--text-muted); font-size: 0.8rem;">Oppgavetekst publiseres ikke på åpen side.</span>
+              </div>
+            </div>
+            <div class="agent-meta">
+              <div><strong>Filer:</strong> 3</div>
+              <div><strong>Oppdatert:</strong> 2026-11-13 02:35</div>
+              
+            </div>
+          </div>
         </div>
+        <p style="color: var(--text-muted); font-size: 0.78rem; margin-top: 12px;">
+          Visningen er en hvitelistet projeksjon: agent, status, antall berørte filer og tidspunkt.
+          Oppgavetekst og filstier holdes utenfor den offentlige siden.
+        </p>
 
         <!-- Hermes Interaktiv Task Dispatcher -->
         <div class="dispatcher-box">
@@ -865,7 +1007,7 @@
         <!-- VRAM Bar -->
         <div class="vram-bar-wrap">
           <div class="vram-bar-label">
-            <span id="vram-usage-text">Brukt: 10.60 GB / 16.00 GB (66.3 %)</span>
+            <span id="vram-usage-text">Budsjett-anslag: 10.60 GB / 16.00 GB (66.3 %) — ikke en avlesning</span>
             <span id="vram-free-text" style="color: var(--accent-green);">5.40 GB fri buffer (33.7 %)</span>
           </div>
           <div class="vram-bar">
@@ -899,7 +1041,7 @@
         <!-- Terminal Launch Command -->
         <div class="terminal-box">
           <div class="terminal-bar">
-            <span>ANBEFALT STARTKOMMANDO (<span id="cmd-type">vLLM FP8</span>)</span>
+            <span>EKSEMPEL PÅ STARTKOMMANDO (<span id="cmd-type">vLLM FP8</span>) — ikke modellen som kjører nå</span>
             <button class="btn-copy" onclick="copyCommand()">Kopier</button>
           </div>
           <div class="terminal-code" id="launch-code">vllm serve Qwen/Qwen2.5-Coder-14B-Instruct-GPTQ-Int4 --port 8000 --gpu-memory-utilization 0.88 --max-model-len 16384 --kv-cache-dtype fp8 --enforce-eager</div>
@@ -1094,10 +1236,72 @@ agy-swarm hardware --edition 16
       }
     }
 
+    function relativeAge(isoish) {
+      // Godtar "2026-12-01 02:00" (lokal tid på verten) og ISO 8601
+      if (!isoish) return null;
+      const norm = String(isoish).trim().replace(' ', 'T');
+      const t = Date.parse(norm);
+      if (Number.isNaN(t)) return null;
+      return Math.max(0, Date.now() - t);
+    }
+
+    function setFreshness(isoish) {
+      const el = document.getElementById('freshness-badge');
+      if (!el) return;
+      const age = relativeAge(isoish);
+      if (age === null) {
+        el.textContent = 'DATA: ukjent alder';
+        el.style.background = 'rgba(148,163,184,0.12)';
+        el.style.color = 'var(--text-muted)';
+        el.style.borderColor = 'rgba(148,163,184,0.3)';
+        return;
+      }
+      const min = age / 60000;
+      const label = min < 90 ? `${Math.round(min)} min gammel`
+        : min < 2880 ? `${(min / 60).toFixed(1)} t gammel`
+        : `${Math.round(min / 1440)} d gammel`;
+      const fresh = min <= 30, ok = min <= 1440;
+      el.textContent = 'DATA: ' + label;
+      el.style.background = fresh ? 'rgba(52,211,153,0.12)' : ok ? 'rgba(245,158,11,0.12)' : 'rgba(248,113,113,0.12)';
+      el.style.color = fresh ? 'var(--accent-green)' : ok ? 'var(--accent-amber)' : '#f87171';
+      el.style.borderColor = fresh ? 'rgba(52,211,153,0.35)' : ok ? 'rgba(245,158,11,0.35)' : 'rgba(248,113,113,0.35)';
+    }
+
+    // Kun hvitelistede felt publiseres. Fritekst (oppgavetekst, kundenavn,
+    // tokenspor) skal aldri ut på en offentlig side — se tools/publish_board_status.py
+    function publicAgentCard(a) {
+      const st = String(a.status || 'ukjent').toLowerCase();
+      const badgeClass = (st === 'online' || st === 'aktiv') ? 'online'
+        : (st === 'working' || st === 'busy') ? 'working'
+        : (st === 'pause' || st === 'blocked') ? 'pause' : 'ledig';
+      const files = Array.isArray(a.rorer_filer) ? a.rorer_filer.length
+        : (typeof a.rorer_filer === 'number' ? a.rorer_filer : null);
+      return `
+        <div class="agent-status-card">
+          <div>
+            <div class="agent-header">
+              <div class="agent-title">${a.agent || 'ukjent'}</div>
+              <span class="status-badge ${badgeClass}">${a.status || 'ukjent'}</span>
+            </div>
+            <div class="agent-desc">
+              ${a.oppgave_kategori ? `<strong>Kategori:</strong> ${a.oppgave_kategori}<br>` : ''}
+              <span style="color: var(--text-muted); font-size: 0.8rem;">Oppgavetekst publiseres ikke på åpen side.</span>
+            </div>
+          </div>
+          <div class="agent-meta">
+            <div><strong>Filer:</strong> ${files === null ? 'ikke oppgitt' : files}</div>
+            <div><strong>Oppdatert:</strong> ${a.sist_oppdatert || 'ukjent'}</div>
+            ${a.blokkert ? '<div style="color: var(--accent-amber);"><strong>Blokkert:</strong> ja</div>' : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function renderBoard(data) {
       if (data.updated_at) {
         const el = document.getElementById('last-updated-text');
         if (el) el.textContent = 'Sist synkronisert: ' + data.updated_at;
+        setFreshness(data.updated_at);
       }
       if (data.board_health) {
         const badge = document.getElementById('board-health-badge');
@@ -1121,37 +1325,27 @@ agy-swarm hardware --edition 16
       if (data.coordinator) {
         const el = document.getElementById('hermes-inbox-count');
         if (el) el.textContent = data.coordinator.pending_inbox_count || 0;
+        const tag = document.getElementById('coordinator-model-tag');
+        if (tag && data.coordinator.model) {
+          tag.textContent = 'Lokal koordinator: ' + data.coordinator.model.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+        }
       }
       if (data.agents && data.agents.length > 0) {
         const container = document.getElementById('agents-container');
-        if (container) {
-          container.innerHTML = data.agents.map(a => {
-            const st = (a.status || 'ledig').toLowerCase();
-            const badgeClass = (st === 'online' || st === 'aktiv') ? 'online' : (st === 'working' ? 'working' : (st === 'pause' ? 'pause' : 'ledig'));
-            const blocked = String(a.blokkert_av || '').trim().toLowerCase();
-            const isBlocked = blocked && !['ingen', 'ingenting', 'none', 'null', 'n/a', '-', 'nei'].includes(blocked);
-            return `
-              <div class="agent-status-card">
-                <div>
-                  <div class="agent-header">
-                    <div class="agent-title">${a.agent}</div>
-                    <span class="status-badge ${badgeClass}">${a.status || 'ukjent'}</span>
-                  </div>
-                  <div class="agent-desc">
-                    <strong>Oppgave:</strong> ${a.holder_pa_med || 'Ingen oppgave registrert'}<br>
-                    ${a.neste_steg ? `<span style="color: var(--accent-cyan); font-size: 0.8rem;"><strong>Neste:</strong> ${a.neste_steg}</span>` : ''}
-                  </div>
-                </div>
-                <div class="agent-meta">
-                  <div><strong>Filer:</strong> ${a.rorer_filer || 'ingen'}</div>
-                  <div><strong>Oppdatert:</strong> ${a.sist_oppdatert || 'ukjent'}</div>
-                  ${isBlocked ? `<div style="color: var(--accent-amber);"><strong>Blokkert:</strong> ${a.blokkert_av}</div>` : ''}
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
+        if (container) container.innerHTML = data.agents.map(publicAgentCard).join('');
       }
+    }
+
+    async function loadGpuSnapshot() {
+      try {
+        const res = await fetch('./data/gpu-snapshot.json?t=' + Date.now());
+        if (!res.ok) return;
+        const g = await res.json();
+        const num = document.getElementById('gpu-stat-num');
+        const lab = document.getElementById('gpu-stat-label');
+        if (num && g.used_mib) num.textContent = (g.used_mib / 1024).toFixed(1).replace('.', ',') + ' GiB';
+        if (lab && g.used_mib) lab.textContent = `GPU brukt av ${(g.total_mib / 1024).toFixed(1).replace('.', ',')} GiB · ${g.used_mib} MiB målt ${g.measured_at || ''}`;
+      } catch (e) { /* stille — statistikken blir stående på sist kjente */ }
     }
 
     function shQuote(value) {
@@ -1239,6 +1433,8 @@ agy-swarm hardware --edition 16
 
     // Init Cockpit
     loadBoardStatus();
+    loadGpuSnapshot();
+    setFreshness('2026-12-01 02:00');
     setInterval(loadBoardStatus, 20000);
     updateDispatchPreview();
 

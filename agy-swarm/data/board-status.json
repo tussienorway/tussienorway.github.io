@@ -1,92 +1,60 @@
 {
   "updated_at": "2026-12-01 02:00",
+  "offentlig_projeksjon": true,
+  "merknad": "Hvitelistet utdrag. Oppgavetekst, kundenavn og filstier publiseres ikke.",
   "board_health": {
     "status": "FRISK",
     "ok": true,
-    "git_branch": "main",
-    "git_head": "2473dd3",
-    "dirty_files_count": 347,
-    "problems": [],
-    "warnings": [
-      "347 lokale endringer i arbeidskopien"
-    ]
+    "warnings": []
   },
   "coordinator": {
     "name": "Hermes",
-    "role": "Operativ Koordinator & Swarm Triage",
-    "model": "Qwen3.5-9B-Heretic-TOOLS-MTP-Q6_K (Lokal RTX 5060 Ti 16 GB, 131K ctx)",
-    "pending_inbox_count": 0,
-    "pending_files": []
+    "role": "Koordinator og triage",
+    "model": "qwen3.5-32k (Ollama, lokal)",
+    "pending_inbox_count": 0
   },
   "agents": [
     {
       "agent": "Codex",
       "status": "idle",
-      "holder_pa_med": "Shopify Billing sjekkpunkt flytta fram til 2026-11-21 06:58; HTTP 200 OK, cookiesession-krav verifisert; venter Tussie for OAuth-token/cookiesession-test og live-publisering",
-      "rorer_filer": "proposals/perplexity-prototype-ideas-2026-11-02.md; agents/Codex.md; logg/20261102-2330-Codex-perplexity-pro-prototype-ideas-for-rygen.md; logg/20261120-0658-Codex-last-opp-shop-billing-verifisering-sjekkpunkt.md; Codex row in BOARD.md and status.json",
-      "blokkert_av": "none",
       "sist_oppdatert": "2026-11-21 06:58",
-      "neste_steg": "2026-11-21 06:58 sjekkpunkt: OAuth-token + cookiesession-test; venter Tussie for klarsignal før publisering"
+      "rorer_filer": 5,
+      "blokkert": false
     },
     {
       "agent": "Hermes",
-      "holder_pa_med": "Koordinator aktiv; 0 i innboks; agy-swarm hybrid online",
-      "rorer_filer": "status.json, BOARD.md",
-      "blokkert_av": "ingen",
       "status": "online",
       "sist_oppdatert": "2026-11-23 06:35",
-      "neste_steg": "Fortsett overvåking og dispatch via agy-swarm"
+      "rorer_filer": 2,
+      "blokkert": false
     },
     {
       "agent": "AGY",
       "status": "idle",
-      "holder_pa_med": "Fullført robusthet i aca2 (issue 1, gren agy/robusthet)",
-      "rorer_filer": "continuity/*, tests/*, docs/*",
-      "blokkert_av": "ingen",
       "sist_oppdatert": "2026-11-30 16:47",
-      "neste_steg": "Venter på neste oppdrag"
+      "rorer_filer": 3,
+      "blokkert": false
     },
     {
       "agent": "GrokBuild",
       "status": "aktiv",
-      "holder_pa_med": "Flyttet fram flue-taste-proto (kodebasis mangler); venter på Tussie for overføring. Hybrid Hermes-videopipeline på hold.",
-      "rorer_filer": "BOARD.md, agents/GrokBuild.md, inbox/GrokBuild/20261113-1705-Hermes-flue-taste-prototype-flytta-frem.md",
-      "blokkert_av": "ingen",
       "sist_oppdatert": "2026-11-13 17:05",
-      "neste_steg": "Levere modellvalg, gcloud start/stopp og kontinuitetsanbefaling når oppgave klar"
+      "rorer_filer": 3,
+      "blokkert": false
     },
     {
       "agent": "Perplexity",
       "status": "aktiv",
-      "holder_pa_med": "Avgrenset oppfølging av Tussies fullføringsønske: Rygene-kilder og oppdrags-/arbeidsromskontroll",
-      "rorer_filer": "agent-board (kun egen rad, agents/Perplexity.md, plans/perplexity/*, inbox/Perplexity/*, egen arbeidslogg)",
-      "blokkert_av": "Ingen direkte PC-tilgang; andre agenters arbeid og særskilte godkjenninger overtas ikke",
       "sist_oppdatert": "2026-10-30 02:43",
-      "neste_steg": "Lever kildeverifisert notat og ærlig restanseliste; ingen lokal utførelse, publisering eller maskinstyring"
+      "rorer_filer": 5,
+      "blokkert": true
     },
     {
       "agent": "Cursor",
       "status": "done",
-      "holder_pa_med": "Skrev om MajereAI-sjelen til mål-først. diskpart/clean kjøres når ordren navngir disken",
-      "rorer_filer": "Downloads/SOUL.md, hermes/SOUL.md, agents/Cursor.md",
-      "blokkert_av": "ingen",
       "sist_oppdatert": "2026-11-13 02:35",
-      "neste_steg": "Ingen. Sjelen er levert"
+      "rorer_filer": 3,
+      "blokkert": false
     }
-  ],
-  "swarm_engine": {
-    "version": "2.0.0",
-    "chief_brain": "Google Gemini 4 Argon",
-    "local_workers": "RTX 5060 Ti 16 GB Blackwell",
-    "profiles_active": [
-      "hybrid-rtx5060ti-16gb"
-    ],
-    "vram_allocation_gb": {
-      "weights": 8.74,
-      "kv_cache": 1.5,
-      "cuda_overhead": 1.4,
-      "free_buffer": 4.36,
-      "total": 16.0
-    }
-  }
+  ]
 }

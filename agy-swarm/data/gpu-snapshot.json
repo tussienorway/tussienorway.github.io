@@ -1,0 +1,9 @@
+{
+  "measured_at": "2026-12-05 13:55",
+  "host": "tussiertx",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "used_mib": 4076,
+  "total_mib": 16311,
+  "models_loaded": [],
+  "note": "Point-måling med nvidia-smi. Ingen modell var lastet i VRAM ved målingen."
+}
