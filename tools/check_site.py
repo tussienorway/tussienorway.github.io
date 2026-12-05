@@ -147,6 +147,28 @@ def check_claims() -> None:
                 err("claims", rel, f"trukket påstand er tilbake: {claim!r}")
 
 
+def check_required() -> None:
+    """Forbehold som må stå på en bestemt side for at tallene skal kunne brukes."""
+    claims_file = ROOT / "tools/claims.json"
+    if not claims_file.exists():
+        return
+    try:
+        rules = json.loads(claims_file.read_text(encoding="utf-8")).get("påkrevd", [])
+    except json.JSONDecodeError:
+        return
+    for rule in rules:
+        rel = rule.get("fil", "")
+        needle = rule.get("inneholder", "")
+        path = ROOT / rel
+        if not rel or not needle:
+            continue
+        if not path.exists():
+            err("påkrevd", rel, "filen finnes ikke, men har et påkrevd forbehold")
+            continue
+        if needle.lower() not in path.read_text(encoding="utf-8", errors="ignore").lower():
+            err("påkrevd", rel, f"mangler påkrevd forbehold: {needle!r} — {rule.get('hvorfor', '')}")
+
+
 def check_data_json() -> None:
     forbidden = re.compile(
         r"(/[A-Za-z0-9_.-]+/){2,}|\.sqlite|ghp_|sk-live|OAuth|cookiesession|"
@@ -211,6 +233,7 @@ def main() -> int:
     for path in html_files:
         check_html(path)
     check_claims()
+    check_required()
     check_data_json()
     check_og_uniqueness(html_files)
     return report(len(html_files))

@@ -1,9 +1,16 @@
 {
-  "merknad": "Påstander som er trukket tilbake. Vakten feiler hvis de dukker opp igjen — også i data-search, alt, title eller aria-label, der de er usynlige men søkbare.",
+  "merknad": "To lister. 'trukket_tilbake' er påstander som er fjernet og ikke skal komme tilbake — de søkes i hele filen, også data-search, alt, title og aria-label. 'påkrevd' er formuleringer som må stå på en bestemt side, fordi de er forbehold en leser trenger for å bruke tallene riktig; en redesign som fjerner dem skal feile.",
   "trukket_tilbake": [
     "qwen3.5-9b-heretic",
     "131k ctx",
     "revit åpen lokalt",
     "sist synkronisert: ikke lastet"
+  ],
+  "påkrevd": [
+    {
+      "fil": "lindal-modul/index.html",
+      "inneholder": "ikke oppmålt",
+      "hvorfor": "Grønt = teigen er ikke oppmålt. Uten denne setningen kan en arkitekt plassere huset meter feil ved grensa."
+    }
   ]
 }
