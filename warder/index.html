@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Warder — AGY Session Radar & Unfinished Work Recovery</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --card-bg: rgba(16, 22, 34, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e2e8f0;
+      --text-muted: #8492a6;
+      --accent-gold: #f59e0b;
+      --accent-blue: #38bdf8;
+      --accent-green: #10b981;
+      --font-mono: monospace;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      padding: 40px 20px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    h1, h2, h3 { color: #fff; margin-top: 24px; margin-bottom: 12px; }
+    h1 { font-size: 2.2rem; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .wot-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--accent-gold); }
+    code, pre {
+      background: #020408;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+    }
+    code { padding: 2px 6px; color: var(--accent-blue); }
+    pre { padding: 16px; overflow-x: auto; margin: 16px 0; }
+    a { color: var(--accent-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <span class="wot-badge">Wheel of Time: Warder Bond (Sanntids Bevissthet &amp; Beskyttelse)</span>
+  <h1>Warder — AGY Session Radar &amp; Unfinished Work Recovery</h1>
+
+  <div class="box">
+    <h2>1. Hva som er laget</h2>
+    <p>
+      <strong>Warder (AGY Session Radar)</strong> er et lynraskt (&lt;40 ms) overvåkings- og gjenopprettingssystem
+      for <strong>Antigravity CLI (<code>agy</code>)</strong> og Antigravity Desktop. Når du jobber med mange oppgaver
+      og terminalvinduer parallelt, sørger Warder for at du aldri mister oversikten over arbeid som pågår
+      eller sesjoner som ble uventet avbrutt.
+    </p>
+    <ul>
+      <li><strong>Automatisk oppstarts-briefing (<code>SessionStart</code> &amp; <code>PreInvocation</code>):</strong> Når du starter en ny <code>agy</code>-sesjon, skanner Warder automatisk de siste 48 timene og viser en kompakt oversikt øverst i chatten (samt gir agenten beskjed i bakgrunnen).</li>
+      <li><strong>Skiller presist mellom tre tilstander:</strong>
+        <ul>
+          <li><strong>🟢 Parallelle sesjoner som kjører nå:</strong> Sjekker levende <code>agy</code>-prosesser i <code>/proc</code>, tilhørende terminal (<code>pts/X</code>), arbeidsmappe og oppgave.</li>
+          <li><strong>⚠️ Uventet avsluttede / uferdige sesjoner:</strong> Oppdager sesjoner der prosessen døde midt i et verktøykall, stoppet på en feilmelding (<code>ERROR</code> / <code>CANCELED</code>), eller har uferdige punkter i sjekklisten (<code>update_steps</code>).</li>
+          <li><strong>✅ Fullførte sesjoner:</strong> Sesjoner som avsluttet rent og venter på neste instruks.</li>
+        </ul>
+      </li>
+      <li><strong>Filtrerer bort støy:</strong> Ignorerer automatisk interne pipeline- og subagent-kjøringer slik at kun dine reelle arbeidsøkter vises.</li>
+    </ul>
+  </div>
+
+  <h2>2. Hvordan man starter og bruker det</h2>
+  <div class="box">
+    <p>Hooken kjører <strong>helt automatisk</strong> ved hver nye <code>agy</code>-oppstart via <code>~/.gemini/config/hooks.json</code>. I tillegg kan du når som helst bruke CLI-verktøyet direkte i terminalen:</p>
+    <pre><code># Vis full radar-oversikt over avbrutte, aktive parallelle og nylig fullførte sesjoner:
+warder
+
+# Inspiser detaljert status og logg-sti for en bestemt sesjon (f.eks. første 8 tegn av ID):
+warder --inspect a3f82e39
+
+# Sjekk lengre tilbake i tid (f.eks. siste 7 dager / 168 timer):
+warder --hours 168
+
+# Marker gamle avbrutte sesjoner som gjennomgått/ryddet:
+warder --clear-interrupted</code></pre>
+  </div>
+
+  <h2>3. Alias (Wheel of Time)</h2>
+  <div class="box">
+    <p>Registrert i <code>~/.bash_aliases</code>:</p>
+    <pre><code>alias warder='python3 /home/tussie/.gemini/config/skills/session-radar/scripts/session_radar.py'
+alias palantir='python3 /home/tussie/.gemini/config/skills/session-radar/scripts/session_radar.py'</code></pre>
+    <p>
+      <em>«Gjennom Warder-båndet (The Warder Bond) kjenner en Aes Sedai og hennes Warder alltid hverandres nærvær, retning og tilstand på tvers av avstander — og merker i samme sekund hvis en alliert blir avbrutt eller faller i kamp.»</em>
+    </p>
+  </div>
+
+  <p><a href="../">← Tilbake til tussienorway.github.io</a></p>
+</body>
+</html>
