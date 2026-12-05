@@ -167,15 +167,23 @@ const Planner = (() => {
     if (!L_bygg) return;
     L_bygg.clearLayers();
     try {
-      const list = await Data.buildings(lat, lon, 200);
-      for (const b of list) {
+      // Samme radius som kortet lover («Nabobygg i 150 m»), ikke en annen.
+      const list = await Data.buildings(lat, lon, 150);
+      // Ett bygg kan komme flere ganger (bruksenheter). Dedupliser på bygningsnummer
+      // her også — ikke bare i Data.buildings — så prikkene alltid matcher antallet bygg.
+      const unike = new Map();
+      for (const b of list) if (b.nr && !unike.has(b.nr)) unike.set(b.nr, b);
+      let tegnet = 0;
+      for (const b of unike.values()) {
+        if (tegnet >= 80) break;
         const flags = [b.kulturminne && 'kulturminne', b.sefrak && 'Sefrak', !b.verifisert && 'stedfesting ikke verifisert']
           .filter(Boolean).join(' · ');
         L.circleMarker([b.lat, b.lon], { radius: 4, color: '#1f2937', weight: 1, fillColor: '#f59e0b', fillOpacity: .85 })
-          .bindTooltip(`Bygning ${b.nr} · matrikkeltype ${b.type || '–'}${b.status ? ' · ' + b.status : ''}${flags ? ' · ' + flags : ''}<br><span style="opacity:.75">representasjonspunkt, ikke fotavtrykk</span>`, { sticky: true })
+          .bindTooltip(`Bygning ${b.nr} · type ${b.type || 'ukjent'}${b.status ? ' · status ' + b.status : ''}${flags ? ' · ' + flags : ''}<br><span style="opacity:.75">representasjonspunkt, ikke fotavtrykk</span>`, { sticky: true })
           .addTo(L_bygg);
+        tegnet++;
       }
-      if (list.length) console.info(`Bygningspunkter: ${list.length}`);
+      console.info(`Bygningspunkter: ${tegnet} bygg (${list.length} treff, ${list.length - unike.size} duplikater fjernet)`);
     } catch (e) { console.warn('Bygningspunkter utilgjengelig', e); }
   }
 

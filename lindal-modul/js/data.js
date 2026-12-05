@@ -25,7 +25,9 @@ const Data = (() => {
     // fordi kommunenavnet ikke står i adresseteksten.
     const q = norm(String(query || '').split(',')[0]), t = norm(addrText);
     if (!q || !t) return false;
-    const tokens = q.split(' ').filter(w => w.length >= 2 && !/^(i|på|ved|veien|vegen)$/.test(w));
+    // Husnummer må være med: filtrerte vi bort 1-sifrede tall, ble «Vevenveien 5»
+    // ansett som treff på «Vevenveien 42A». Ord på én bokstav hoppes over, tall aldri.
+    const tokens = q.split(' ').filter(w => (/^\d+[a-z]?$/.test(w) ? true : (w.length >= 2 && !/^(i|på|ved|veien|vegen)$/.test(w))));
     if (!tokens.length) return false;
     return tokens.every(w => new RegExp(`(^|[^a-z0-9æøå])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9æøå])`).test(t));
   }
@@ -37,9 +39,15 @@ const Data = (() => {
     if (gnr) {
       url = `${GN}/adresser/v1/sok?gardsnummer=${gnr[1]}&bruksnummer=${gnr[2]}${gnr[3] ? '&kommunenavn=' + encodeURIComponent(gnr[3].trim()) : ''}&treffPerSide=8`;
     } else {
-      url = `${GN}/adresser/v1/sok?sok=${encodeURIComponent(q)}&fuzzy=true&treffPerSide=8`;
+      // Uten fuzzy først: «Vennevannsveien 5» gir 81 fuzzy-treff der det riktige
+      // huset ikke er blant de åtte første — da analyserte siden naboens tomt.
+      url = `${GN}/adresser/v1/sok?sok=${encodeURIComponent(q)}&fuzzy=false&treffPerSide=8`;
     }
-    const j = await json(url);
+    let j = await json(url);
+    if (!gnr && (!j.adresser || !j.adresser.length)) {
+      // Først ved null treff prøver vi skrivefeil-varianten
+      j = await json(`${GN}/adresser/v1/sok?sok=${encodeURIComponent(q)}&fuzzy=true&treffPerSide=8`);
+    }
     return (j.adresser || []).map(a => ({
       text: a.adressetekst, sted: `${a.postnummer} ${a.poststed}`, kommune: a.kommunenavn, knr: a.kommunenummer,
       gnr: a.gardsnummer, bnr: a.bruksnummer, lat: a.representasjonspunkt.lat, lon: a.representasjonspunkt.lon,

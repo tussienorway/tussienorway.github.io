@@ -38,17 +38,30 @@
       e.preventDefault();
       if (!items.length) { try { items = await Data.searchAddress(input.value); } catch { items = []; } }
       const typed = input.value;
-      if (items[0]) { if (box) box.innerHTML = ''; onPick(items[0], typed); } else Planner.toast('Fant ingen adresse.');
+      const pickBest = items.find(x => x.exact) || items[0];
+      if (pickBest) { if (box) box.innerHTML = ''; onPick(pickBest, typed); } else Planner.toast('Fant ingen adresse.');
     });
     document.addEventListener('click', e => { if (box && !box.contains(e.target) && e.target !== input) box.innerHTML = ''; });
   }
 
   /* Kartverket returnerer nærmeste treff når adressen ikke finnes.
      Da må siden si det, ikke presentere naboens tomt som din. */
+  /* Varig varsel i tillegg til toasten: en toast forsvinner etter noen sekunder,
+     og da står tallene for feil tomt igjen uten forklaring. */
+  function setPlotNotice(msg) {
+    const el = $('plotNotice');
+    if (!el) return;
+    if (!msg) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.textContent = msg;
+  }
+
   function warnMismatch(a, typed) {
     const q = String(typed || '').trim();
-    if (!q || !a || a.exact !== false) return;
-    Planner.toast(`Fant ikke «${q}» — viser nærmeste treff «${a.text}» (${a.sted}). Tallene gjelder den tomta.`, 8000);
+    if (!q || !a || a.exact !== false) { setPlotNotice(null); return; }
+    const msg = `Fant ikke «${q}» — viser nærmeste treff «${a.text}» (${a.sted}). Tallene under gjelder den tomta.`;
+    Planner.toast(msg, 9000);
+    setPlotNotice(msg);
   }
 
   function pick(a, typed) {
@@ -120,7 +133,15 @@
       document.getElementById('planlegger').scrollIntoView();
       let r = [];
       try { r = await Data.searchAddress(q); } catch { }
-      if (r[0]) { $('address').value = `${r[0].text}, ${r[0].sted}`; pick(r[0], q); } else Planner.toast('Fant ingen adresse – prøv igjen eller klikk i kartet.');
+      // Foretrekk et treff som faktisk matcher det som ble skrevet. Kartverket
+      // sorterer fuzzy-treff etter relevans, ikke etter likhet med det du skrev.
+      const best = r.find(x => x.exact) || r[0];
+      if (best) { $('address').value = `${best.text}, ${best.sted}`; pick(best, q); }
+      else {
+        const msg = `Fant ingen adresse «${q}». Kartet viser fortsatt forrige tomt — søk på nytt eller klikk i kartet.`;
+        Planner.toast(msg, 9000);
+        setPlotNotice(msg);
+      }
     });
     const onPlotProgress = () => {
       const c = Planner.context();
