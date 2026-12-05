@@ -1,0 +1,26 @@
+name: Site-vakt
+
+# Håndhever kontrakten på innholdet, ikke ferskheten på dataene.
+# Gammel `updated_at` er badge-ens jobb — et rødt bygg skal bety at noe er galt
+# med treet, ikke at en cron på en annen maskin har stått stille.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vakt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sjekk fødselsnummer, personvern, sosiale kort og hvitelistet JSON
+        run: python3 tools/check_site.py
