@@ -59,10 +59,13 @@
   .hm-note{margin-top:34px;padding:18px 22px;background:#F7F7F7;border-left:4px solid var(--sage);border-radius:10px;font-size:.86rem;color:#5A5A5A}
   .hm-note strong{color:#1C2B3A}
   .empty{padding:36px;text-align:center;color:#777}
-  /* Mobil: wrap gir ni rader og dytter første kort under skjermen. Én scrollbar rad i stedet. */
-  @media(max-width:700px){
+  /* Wrap gir 3 rader (150 px) helt opp til 1200 px; under det er én scrollbar rad bedre. */
+  @media(max-width:1200px){
     .tablist{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding-bottom:10px}
     .tab{flex:0 0 auto;scroll-snap-align:start}
+    /* Kanten toner ut når det er mer å sveipe til; .at-end fjerner den når en er på enden. */
+    .tablist.has-more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+    .tablist.has-more.at-end{-webkit-mask-image:none;mask-image:none}
   }
   @media(max-width:600px){.hm-body{padding:24px 0 60px}.tools{grid-template-columns:1fr}}
 </style>
@@ -527,9 +530,25 @@
     if (s && document.getElementById('panel-' + s)) selectTab(s);
   });
 
+  // Hint om at stripa kan sveipes: bare når det faktisk er mer innhold til høyre.
+  var strip = document.querySelector('.tablist');
+  function updateStripHint() {
+    if (!strip) return;
+    var rest = strip.scrollWidth - strip.clientWidth - strip.scrollLeft;
+    var scrollable = strip.scrollWidth > strip.clientWidth + 1;
+    strip.classList.toggle('has-more', scrollable && rest > 8);
+    strip.classList.toggle('at-end', scrollable && rest <= 8);
+  }
+  if (strip) {
+    strip.addEventListener('scroll', updateStripHint, { passive: true });
+    window.addEventListener('resize', updateStripHint);
+  }
+  updateStripHint();
+
   var start = (location.hash || '').replace('#', '');
   if (start && document.getElementById('panel-' + start)) selectTab(start);
   else selectTab(tabs[0].dataset.slug);
+  updateStripHint();
 })();
 </script>
 </body>
