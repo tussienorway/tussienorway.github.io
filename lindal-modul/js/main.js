@@ -24,19 +24,35 @@
         try { items = await Data.searchAddress(input.value); } catch { items = []; }
         if (!box) return;
         box.innerHTML = items.map((a, i) => `<div data-i="${i}">${a.text} <small>${a.sted} · ${a.gnr}/${a.bnr}</small></div>`).join('');
-        box.querySelectorAll('div').forEach(d => d.onclick = () => { const a = items[+d.dataset.i]; input.value = `${a.text}, ${a.sted}`; box.innerHTML = ''; onPick(a); });
+        box.querySelectorAll('div').forEach(d => d.onclick = () => {
+          const a = items[+d.dataset.i];
+          const typed = input.value;
+          input.value = `${a.text}, ${a.sted}`;
+          box.innerHTML = '';
+          onPick(a, typed);
+        });
       }, 250);
     });
     input.addEventListener('keydown', async e => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
       if (!items.length) { try { items = await Data.searchAddress(input.value); } catch { items = []; } }
-      if (items[0]) { if (box) box.innerHTML = ''; onPick(items[0]); } else Planner.toast('Fant ingen adresse.');
+      const typed = input.value;
+      if (items[0]) { if (box) box.innerHTML = ''; onPick(items[0], typed); } else Planner.toast('Fant ingen adresse.');
     });
     document.addEventListener('click', e => { if (box && !box.contains(e.target) && e.target !== input) box.innerHTML = ''; });
   }
 
-  function pick(a) {
+  /* Kartverket returnerer nærmeste treff når adressen ikke finnes.
+     Da må siden si det, ikke presentere naboens tomt som din. */
+  function warnMismatch(a, typed) {
+    const q = String(typed || '').trim();
+    if (!q || !a || a.exact !== false) return;
+    Planner.toast(`Fant ikke «${q}» — viser nærmeste treff «${a.text}» (${a.sted}). Tallene gjelder den tomta.`, 8000);
+  }
+
+  function pick(a, typed) {
+    warnMismatch(a, typed);
     Planner.goStep(1);
     Planner.loadPlotAt(a.lat, a.lon, { text: a.text, sted: a.sted, kommune: a.kommune });
   }
@@ -104,7 +120,7 @@
       document.getElementById('planlegger').scrollIntoView();
       let r = [];
       try { r = await Data.searchAddress(q); } catch { }
-      if (r[0]) { $('address').value = `${r[0].text}, ${r[0].sted}`; pick(r[0]); } else Planner.toast('Fant ingen adresse – prøv igjen eller klikk i kartet.');
+      if (r[0]) { $('address').value = `${r[0].text}, ${r[0].sted}`; pick(r[0], q); } else Planner.toast('Fant ingen adresse – prøv igjen eller klikk i kartet.');
     });
     const onPlotProgress = () => {
       const c = Planner.context();

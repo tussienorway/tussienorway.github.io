@@ -6,11 +6,28 @@
 */
 const Data = (() => {
   const GN = 'https://ws.geonorge.no';
+  const WF = 'https://wfs.geonorge.no';
 
   async function json(url, opts) {
     const r = await fetch(url, opts);
     if (!r.ok) throw new Error(`${r.status} ${url}`);
     return r.json();
+  }
+
+  /* Kartverkets adressesøk er fuzzy: en adresse som ikke finnes gir
+     nærmeste treff, ikke tomt svar. Uten denne sjekken analyserer vi
+     feil tomt og presenterer tallene som om de gjaldt det du skrev. */
+  function norm(s) {
+    return String(s || '').toLowerCase().replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function exactMatch(query, addrText) {
+    // Bare adressedelen: «Storgata 11, Oslo» skal ikke bli «nesten treff»
+    // fordi kommunenavnet ikke står i adresseteksten.
+    const q = norm(String(query || '').split(',')[0]), t = norm(addrText);
+    if (!q || !t) return false;
+    const tokens = q.split(' ').filter(w => w.length >= 2 && !/^(i|på|ved|veien|vegen)$/.test(w));
+    if (!tokens.length) return false;
+    return tokens.every(w => new RegExp(`(^|[^a-z0-9æøå])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9æøå])`).test(t));
   }
 
   async function searchAddress(q) {
@@ -25,7 +42,9 @@ const Data = (() => {
     const j = await json(url);
     return (j.adresser || []).map(a => ({
       text: a.adressetekst, sted: `${a.postnummer} ${a.poststed}`, kommune: a.kommunenavn, knr: a.kommunenummer,
-      gnr: a.gardsnummer, bnr: a.bruksnummer, lat: a.representasjonspunkt.lat, lon: a.representasjonspunkt.lon
+      gnr: a.gardsnummer, bnr: a.bruksnummer, lat: a.representasjonspunkt.lat, lon: a.representasjonspunkt.lon,
+      adressenavn: a.adressenavn, nummer: a.nummer,
+      exact: exactMatch(q, `${a.adressetekst || ''} ${a.adressenavn || ''}`)
     }));
   }
 
@@ -101,9 +120,51 @@ const Data = (() => {
     return { buildings: [], roads: [], ok: false };
   }
 
+  /* Bygningspunkter fra Matrikkelen (åpen WFS, ingen avtale).
+     Inneholder posisjon, bygningstype-kode, status og minneflagg — men
+     verken areal, etasjer eller byggeår. Ett bygg kan ha flere bruksenheter,
+     så vi dedupliserer på bygningsnummer. */
+  async function buildings(lat, lon, radiusM = 200) {
+    const dLat = radiusM / 111320;
+    const dLon = radiusM / (111320 * Math.cos(lat * Math.PI / 180));
+    const bbox = `${lat - dLat},${lon - dLon},${lat + dLat},${lon + dLon},urn:ogc:def:crs:EPSG::4258`;
+    const url = `${WF}/skwms1/wfs.matrikkelen-bygningspunkt?service=WFS&version=2.0.0&request=GetFeature`
+      + `&typeNames=app:Bygning&count=400&srsName=urn:ogc:def:crs:EPSG::4258&bbox=${encodeURIComponent(bbox)}`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${r.status} bygningspunkt`);
+    const xml = await r.text();
+    const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    const nodes = Array.prototype.filter.call(doc.getElementsByTagName('*'), el => el.localName === 'Bygning');
+    const seen = {}, out = [];
+    for (const el of nodes) {
+      const f = name => {
+        const c = Array.prototype.filter.call(el.children, x => x.localName === name)[0];
+        return c ? c.textContent.trim() : '';
+      };
+      const nr = f('bygningsnummer');
+      if (!nr || seen[nr]) continue;
+      const pos = el.getElementsByTagName('*');
+      let p = null;
+      for (const x of pos) if (x.localName === 'pos') { p = x.textContent.trim(); break; }
+      if (!p) continue;
+      const [plat, plon] = p.split(/\s+/).map(Number);
+      if (!isFinite(plat) || !isFinite(plon)) continue;
+      seen[nr] = 1;
+      out.push({
+        nr, lat: plat, lon: plon,
+        type: f('bygningstype'), status: f('bygningsstatus'),
+        kommune: f('kommunenavn'),
+        kulturminne: f('harKulturminne') === 'true',
+        sefrak: f('harSefrakminne') === 'true',
+        verifisert: f('stedfestingVerifisert') === 'true'
+      });
+    }
+    return out;
+  }
+
   /* Naboteiger: samme åpne eiendoms-API, større radius. Kun hovedteiger
      (gnr/bnr), ikke bruksenheter — de ville fylt kartet med støy. */
-  async function neighbours(lat, lon, radius = 250) {
+  async function neighbours(lat, lon, radius = 250, knr = null, max = 45) {
     const j = await json(`${GN}/eiendom/v1/punkt/omrader?nord=${lat}&ost=${lon}&koordsys=4258&radius=${radius}&utkoordsys=4258&maksTreff=200`);
     const out = [];
     const seen = {};
@@ -111,6 +172,10 @@ const Data = (() => {
       const p = f.properties || {};
       const txt = p.matrikkelnummertekst || '';
       if (!p['hovedområde'] || !f.geometry || txt.split('/').length !== 2) continue;
+      // Tett byggesone kan gi hundrevis av teiger på 250 m. Uten kommune- og
+      // antallsfilter blir laget et tooltip-teppe, og naboer i feil kommune
+      // (600/180 i en liste med gnr 31) ser ut som en feil i dataene.
+      if (knr && String(p.kommunenummer) !== String(knr)) continue;
       if (seen[txt]) continue;
       let ring;
       if (f.geometry.type === 'Polygon') ring = f.geometry.coordinates[0];
@@ -119,8 +184,9 @@ const Data = (() => {
       seen[txt] = 1;
       out.push({ ring: ring.map(([x, y]) => [y, x]), tekst: txt, meter: p.meterFraPunkt || 0 });
     }
-    return out.sort((a, b) => a.meter - b.meter);
+    out.sort((a, b) => a.meter - b.meter);
+    return max ? out.slice(0, max) : out;
   }
 
-  return { searchAddress, reverse, parcel, neighbours, heights, surroundings };
+  return { searchAddress, reverse, parcel, neighbours, buildings, heights, surroundings };
 })();

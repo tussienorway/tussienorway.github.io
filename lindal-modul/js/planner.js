@@ -4,7 +4,7 @@ const Planner = (() => {
     address: null, plot: null, terrain: null, env: { buildings: [], roads: [] }, envLoaded: false, envOk: false, loadMs: null,
     house: { cx: 0, cy: 0, facing: 180 }, day: null, hour: 15, suggestions: [], drawing: null, activeSugg: -1
   };
-  let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, L_nabo, handle, topo, sat;
+  let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, L_nabo, L_bygg, handle, topo, sat;
   const $ = id => document.getElementById(id);
   const fmt = (n, d = 1) => Number(n).toLocaleString('nb-NO', { maximumFractionDigits: d, minimumFractionDigits: d });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,6 +34,7 @@ const Planner = (() => {
     L_shadow = L.layerGroup().addTo(map);
     L_plot = L.layerGroup().addTo(map);
     L_nabo = L.layerGroup().addTo(map);
+    L_bygg = L.layerGroup().addTo(map);
     L_setback = L.layerGroup().addTo(map);
     L_house = L.layerGroup().addTo(map);
     L_sun = L.layerGroup().addTo(map);
@@ -98,6 +99,7 @@ const Planner = (() => {
     S.house.cx = c[0]; S.house.cy = c[1]; S.house.facing = 180;
     drawPlot();
     loadNeighbours(lat0, lon0, props);
+    loadBuildings(lat0, lon0);
     updateKartBadge();
     map.fitBounds(L.polygon(ring).getBounds().pad(0.6), { maxZoom: 19 });
     renderPlotInfo();
@@ -134,18 +136,47 @@ const Planner = (() => {
     L_nabo.clearLayers();
     const own = props && props.matrikkelnummertekst;
     try {
-      const list = await Data.neighbours(lat, lon);
+      const knr = (props && props.kommunenummer) || (S.plot && S.plot.props && S.plot.props.kommunenummer) || null;
+      const list = await Data.neighbours(lat, lon, 250, knr, 45);
       let n = 0;
+      let skipped = 0;
       for (const nb of list) {
         if (own && nb.tekst === own) continue;
         if (nb.ring.length < 3) continue;
+        // Utmarks- og fjellteiger kan være kilometerstore (600/180 er 7 km
+        // på tvers) og dekker hele kartet uten å være en nabo i praktisk
+        // forstand. Grensen går på utstrekning, ikke areal: en langstrakt
+        // naboteig på 122 mål skal fortsatt tegnes.
+        const xy = nb.ring.map(([la, lo]) => Geo.toXY(la, lo));
+        const ys = xy.map(q => q[1]), xs = xy.map(q => q[0]);
+        const diag = Math.hypot(Math.max(...ys) - Math.min(...ys), Math.max(...xs) - Math.min(...xs));
+        if (diag > 2000) { skipped++; continue; }
         L.polygon(nb.ring, { color: '#8a94a3', weight: 1, dashArray: '2 4', fill: false, interactive: true })
           .bindTooltip(`${nb.tekst} · nabo`, { sticky: true })
           .addTo(L_nabo);
         n++;
       }
-      if (n) console.info(`Naboteiger: ${n} tegnet`);
+      if (n || skipped) console.info(`Naboteiger: ${n} tegnet${skipped ? `, ${skipped} store teiger utelatt` : ''}`);
     } catch (e) { console.warn('Naboteiger utilgjengelig', e); }
+  }
+
+  /* Bygningspunkter fra Matrikkelen: posisjon, typekode og minneflagg.
+     Punktene er representasjonspunkter — ikke fotavtrykk — og tjenesten har
+     verken areal eller byggeår, så tooltip lover ingenting vi ikke har. */
+  async function loadBuildings(lat, lon) {
+    if (!L_bygg) return;
+    L_bygg.clearLayers();
+    try {
+      const list = await Data.buildings(lat, lon, 200);
+      for (const b of list) {
+        const flags = [b.kulturminne && 'kulturminne', b.sefrak && 'Sefrak', !b.verifisert && 'stedfesting ikke verifisert']
+          .filter(Boolean).join(' · ');
+        L.circleMarker([b.lat, b.lon], { radius: 4, color: '#1f2937', weight: 1, fillColor: '#f59e0b', fillOpacity: .85 })
+          .bindTooltip(`Bygning ${b.nr} · matrikkeltype ${b.type || '–'}${b.status ? ' · ' + b.status : ''}${flags ? ' · ' + flags : ''}<br><span style="opacity:.75">representasjonspunkt, ikke fotavtrykk</span>`, { sticky: true })
+          .addTo(L_bygg);
+      }
+      if (list.length) console.info(`Bygningspunkter: ${list.length}`);
+    } catch (e) { console.warn('Bygningspunkter utilgjengelig', e); }
   }
 
   function drawPlot() {
