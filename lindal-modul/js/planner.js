@@ -4,7 +4,7 @@ const Planner = (() => {
     address: null, plot: null, terrain: null, env: { buildings: [], roads: [] }, envLoaded: false, envOk: false, loadMs: null,
     house: { cx: 0, cy: 0, facing: 180 }, day: null, hour: 15, suggestions: [], drawing: null, activeSugg: -1
   };
-  let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, handle, topo, sat;
+  let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, L_nabo, handle, topo, sat;
   const $ = id => document.getElementById(id);
   const fmt = (n, d = 1) => Number(n).toLocaleString('nb-NO', { maximumFractionDigits: d, minimumFractionDigits: d });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,6 +33,7 @@ const Planner = (() => {
     L_env = L.layerGroup().addTo(map);
     L_shadow = L.layerGroup().addTo(map);
     L_plot = L.layerGroup().addTo(map);
+    L_nabo = L.layerGroup().addTo(map);
     L_setback = L.layerGroup().addTo(map);
     L_house = L.layerGroup().addTo(map);
     L_sun = L.layerGroup().addTo(map);
@@ -96,6 +97,7 @@ const Planner = (() => {
     const c = Geo.centroid(xy);
     S.house.cx = c[0]; S.house.cy = c[1]; S.house.facing = 180;
     drawPlot();
+    loadNeighbours(lat0, lon0, props);
     updateKartBadge();
     map.fitBounds(L.polygon(ring).getBounds().pad(0.6), { maxZoom: 19 });
     renderPlotInfo();
@@ -123,6 +125,27 @@ const Planner = (() => {
     S.house.cx = c[0]; S.house.cy = c[1];
     refresh();
     document.dispatchEvent(new CustomEvent('plot-loaded'));
+  }
+
+  /* Naboteiger tegnes svakt: de er kontekst, ikke tomta du jobber med.
+     Feiler API-et, forsvinner laget uten å blokkere resten av analysen. */
+  async function loadNeighbours(lat, lon, props) {
+    if (!L_nabo) return;
+    L_nabo.clearLayers();
+    const own = props && props.matrikkelnummertekst;
+    try {
+      const list = await Data.neighbours(lat, lon);
+      let n = 0;
+      for (const nb of list) {
+        if (own && nb.tekst === own) continue;
+        if (nb.ring.length < 3) continue;
+        L.polygon(nb.ring, { color: '#8a94a3', weight: 1, dashArray: '2 4', fill: false, interactive: true })
+          .bindTooltip(`${nb.tekst} · nabo`, { sticky: true })
+          .addTo(L_nabo);
+        n++;
+      }
+      if (n) console.info(`Naboteiger: ${n} tegnet`);
+    } catch (e) { console.warn('Naboteiger utilgjengelig', e); }
   }
 
   function drawPlot() {

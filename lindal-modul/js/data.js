@@ -101,5 +101,26 @@ const Data = (() => {
     return { buildings: [], roads: [], ok: false };
   }
 
-  return { searchAddress, reverse, parcel, heights, surroundings };
+  /* Naboteiger: samme åpne eiendoms-API, større radius. Kun hovedteiger
+     (gnr/bnr), ikke bruksenheter — de ville fylt kartet med støy. */
+  async function neighbours(lat, lon, radius = 250) {
+    const j = await json(`${GN}/eiendom/v1/punkt/omrader?nord=${lat}&ost=${lon}&koordsys=4258&radius=${radius}&utkoordsys=4258&maksTreff=200`);
+    const out = [];
+    const seen = {};
+    for (const f of (j.features || [])) {
+      const p = f.properties || {};
+      const txt = p.matrikkelnummertekst || '';
+      if (!p['hovedområde'] || !f.geometry || txt.split('/').length !== 2) continue;
+      if (seen[txt]) continue;
+      let ring;
+      if (f.geometry.type === 'Polygon') ring = f.geometry.coordinates[0];
+      else if (f.geometry.type === 'MultiPolygon') ring = f.geometry.coordinates.sort((a, b) => b[0].length - a[0].length)[0][0];
+      else continue;
+      seen[txt] = 1;
+      out.push({ ring: ring.map(([x, y]) => [y, x]), tekst: txt, meter: p.meterFraPunkt || 0 });
+    }
+    return out.sort((a, b) => a.meter - b.meter);
+  }
+
+  return { searchAddress, reverse, parcel, neighbours, heights, surroundings };
 })();
