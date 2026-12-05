@@ -412,6 +412,9 @@
 </article></div></div>
             <div class="panel" role="tabpanel" id="panel-ai-mcp" aria-labelledby="tab-ai-mcp" hidden>
   <p class="panel-sub">MCP er broen mellom en AI-klient og Revit: serveren kjører lokalt på maskinen din, Revit må være åpen, og modellen ser bare de verktøyene du har gitt den. <strong>Les-verktøy er trygt; skrive-verktøy kan endre modellen</strong> — start med Read, ta en kopi av prosjektet før du slår på Write, og vær klar over at modellinnhold sendes til skyleverandøren når klienten er ChatGPT eller Claude.</p>
+  <div style="border-left:3px solid #b45309;background:#fdf6ec;border-radius:0 10px 10px 0;padding:14px 18px;margin:0 0 18px;font-size:.92rem;line-height:1.55;color:#4a3a24">
+    <strong>Bruker arkitekten din ChatGPT, ikke Claude?</strong> Da går oppsettet via en tunnel, ikke rett fra maskinen. ChatGPT tar bare MCP-servere på en offentlig HTTPS-adresse (eller OpenAIs Secure MCP Tunnel), mens Autodesk-serveren og community-serverne snakker stdio lokalt. Konsekvensen er praktisk: Revit-serveren står åpen på internett mens økten varer, og modellinnhold går via tunnelen til OpenAI. På et kundeprosjekt er det en taushetspliktsvurdering — tunnelen bør ha autentisering, Read-variant og kort levetid. Vil du unngå den helt: Claude Desktop, Cursor eller Codex CLI kobler til samme server lokalt, uten å eksponere noe.
+  </div>
   <div class="tools"><article class="tool" data-search="model context protocol (mcp) åpen standard selve standarden. en mcp-server er en liten lokal prosess som gjør programmets api om til «verktøy» en ai-modell kan kalle — lese vegger, hente areal, opprette et rom. uten en klient som støtter mcp skjer ingenting.">
   <div class="tool-head"><h3>Model Context Protocol (MCP)</h3><span class="lic oss">Åpen standard</span></div>
   <p>Selve standarden. En MCP-server er en liten lokal prosess som gjør programmets API om til «verktøy» en AI-modell kan kalle — lese vegger, hente areal, opprette et rom. Uten en klient som støtter MCP skjer ingenting.</p>
@@ -434,8 +437,8 @@
   <a class="tool-link" href="https://github.com/oakplank/RevitMCP" target="_blank" rel="noopener">Åpne nettsted ↗</a>
 </article><article class="tool" data-search="chatgpt-tilkoblinger betalt chatgpt kan koble til mcp-servere gjennom connectors og utviklermodus. det er dette oppsettet arkitekten din sannsynligvis har brukt: revit åpen lokalt, server på maskinen, chatgpt som klient.">
   <div class="tool-head"><h3>ChatGPT-tilkoblinger</h3><span class="lic paid">Betalt</span></div>
-  <p>ChatGPT kan koble til MCP-servere gjennom connectors og utviklermodus. Det er dette oppsettet arkitekten din sannsynligvis har brukt: Revit åpen lokalt, server på maskinen, ChatGPT som klient.</p>
-  <a class="tool-link" href="https://help.openai.com/en/articles/11487775-connectors-in-chatgpt" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+  <p>ChatGPT kobler <strong>ikke</strong> til en lokal stdio-server direkte. Du må oppgi en offentlig HTTPS-adresse som snakker MCP, eller bruke OpenAIs «Secure MCP Tunnel» — altså har noen satt opp en tunnel til maskinen. Spør hvilken før du gjentar oppsettet.</p>
+  <a class="tool-link" href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt" target="_blank" rel="noopener">Åpne nettsted ↗</a>
 </article><article class="tool" data-search="claude desktop / cursor delvis gratis klientene de fleste revit-mcp-servere faktisk er testet mot. cursor er den enkleste å feilsøke i, fordi du ser verktøykallene og svarene rå.">
   <div class="tool-head"><h3>Claude Desktop / Cursor</h3><span class="lic mix">Delvis gratis</span></div>
   <p>Klientene de fleste Revit-MCP-servere faktisk er testet mot. Cursor er den enkleste å feilsøke i, fordi du ser verktøykallene og svarene rå.</p>
