@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hjelpemidler for arkitekter | Lindal Modul</title>
+<meta name="description" content="Verktøy og tillegg for programmene arkitektene faktisk bruker: Revit, Archicad, AutoCAD, SketchUp, Rhino, Blender, IFC-koordinering og norske plan- og regleressurser.">
+  <link rel="canonical" href="https://tussienorway.github.io/lindal-modul/hjelpemidler.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tussie Norway">
+  <meta property="og:title" content="Hjelpemidler for arkitekter | Lindal Modul">
+  <meta property="og:description" content="59 verktøy og tillegg for Revit, Archicad, AutoCAD, SketchUp, Rhino, Blender, IFC og norsk planverk.">
+  <meta property="og:url" content="https://tussienorway.github.io/lindal-modul/hjelpemidler.html">
+  <meta property="og:image" content="https://tussienorway.github.io/assets/og-default.png">
+  <meta property="og:locale" content="nb_NO">
+  <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261205">
+<style>
+  .hm-hero{background:linear-gradient(120deg,#16222E,#243447 65%,#75151E);color:#fff;padding:64px 0 48px}
+  .hm-hero h1{color:#fff;max-width:900px;font-size:clamp(1.8rem,3.4vw,2.6rem)}
+  .hm-hero p{color:#cfd8e3;max-width:760px;margin:0}
+  .hm-hero .eyebrow{color:#f1c9cd}
+  .hm-wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+  .hm-body{padding:36px 0 80px}
+  .hm-toolbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .hm-search{flex:1;min-width:260px;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
+  .hm-search input{border:0;outline:none;flex:1;font:inherit;color:var(--dark);background:transparent}
+  .hm-search span{color:#8a8a8a}
+  .hm-hint{font-size:.82rem;color:#7a7a7a}
+  .tablist{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin;border-bottom:1px solid var(--line)}
+  .tab{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;font:600 .88rem "Open Sans",sans-serif;color:#37474F;cursor:pointer;transition:.15s}
+  .tab:hover{border-color:#bdbdbd;background:#fafafa}
+  .tab[aria-selected="true"]{background:#16222E;color:#fff;border-color:#16222E}
+  .tab-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .tab-count{font-size:.72rem;background:rgba(0,0,0,.08);border-radius:999px;padding:1px 6px}
+  .tab[aria-selected="true"] .tab-count{background:rgba(255,255,255,.22)}
+  .panel{padding-top:22px}
+  .panel-sub{margin:0 0 18px;color:#6b6b6b;font-size:.95rem}
+  .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+  .tool{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+  .tool:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+  .tool-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .tool h3{margin:0;font-size:1.02rem;color:#1C2B3A}
+  .tool p{margin:0 0 14px;font-size:.9rem;color:#5A5A5A;flex:1}
+  .tool-link{font-weight:700;font-size:.85rem;color:var(--red);text-decoration:none}
+  .tool-link:hover{text-decoration:underline}
+  .lic{font-size:.68rem;letter-spacing:.4px;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .lic.free{background:#E8F5E9;color:#1B5E20}
+  .lic.oss{background:#E3F2FD;color:#0D47A1}
+  .lic.paid{background:#FBE9E7;color:#B71C1C}
+  .lic.built{background:#EDE7F6;color:#4527A0}
+  .lic.mix{background:#FFF8E1;color:#8D6E00}
+  .hm-note{margin-top:34px;padding:18px 22px;background:#F7F7F7;border-left:4px solid var(--sage);border-radius:10px;font-size:.86rem;color:#5A5A5A}
+  .hm-note strong{color:#1C2B3A}
+  .empty{padding:36px;text-align:center;color:#777}
+  @media(max-width:600px){.hm-body{padding:24px 0 60px}.tools{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
+    <nav class="mainnav">
+      <a href="ifc-arkitekt.html" style="color:#2E7D57;font-weight:700">AI IFC &amp; BIM-vask ↗</a>
+      <a href="studio.html" style="color:#f2b705;font-weight:700">Studio &amp; Romprogram ↗</a>
+      <a href="jev-arkitekt.html" style="color:#75151E;font-weight:700">Jev Regelmotor ↗</a>
+      <a href="hjelpemidler.html" style="color:#16222E;font-weight:700">Hjelpemidler</a>
+      <a href="index.html#planlegger">Tomteplanlegger <span class="pill">AI</span></a>
+      <a href="index.html#kontakt">Kontakt</a>
+    </nav>
+    <a href="index.html#kontakt" class="btn btn-red">Be om tilbud</a>
+  </div>
+</header>
+
+<section class="hm-hero">
+  <div class="hm-wrap">
+    <p class="eyebrow">Lindal Modul · Arkitektur</p>
+    <h1>Hjelpemidler for programmene dere faktisk bruker</h1>
+    <p>59 verktøy, tillegg og oppslagsverk sortert etter program — fra pyRevit og Grasshopper til TEK17, NS 3940 og IFC-kontroll. Velg program, se hva det brukes til, og gå videre.</p>
+  </div>
+</section>
+
+<main class="hm-body">
+  <div class="hm-wrap">
+    <div class="hm-toolbar">
+      <label class="hm-search"><span>⌕</span><input type="search" id="q" placeholder="Søk i alle 59 verktøy — f.eks. «IFC», «sol», «areal»" aria-label="Søk i verktøy"></label>
+      <span class="hm-hint" id="hint">Søket går på tvers av alle faner</span>
+    </div>
+
+    <div class="tablist" role="tablist" aria-label="Programmer">
+      <button class="tab" role="tab" id="tab-revit" aria-controls="panel-revit" aria-selected="true" tabindex="0" data-slug="revit"><span class="tab-dot" style="background:#1c4e80"></span>Revit<span class="tab-count">9</span></button><button class="tab" role="tab" id="tab-archicad" aria-controls="panel-archicad" aria-selected="false" tabindex="-1" data-slug="archicad"><span class="tab-dot" style="background:#b45309"></span>Archicad<span class="tab-count">8</span></button><button class="tab" role="tab" id="tab-autocad" aria-controls="panel-autocad" aria-selected="false" tabindex="-1" data-slug="autocad"><span class="tab-dot" style="background:#4d87bd"></span>AutoCAD &amp; Civil 3D<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-sketchup" aria-controls="panel-sketchup" aria-selected="false" tabindex="-1" data-slug="sketchup"><span class="tab-dot" style="background:#b91c1c"></span>SketchUp<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-rhino" aria-controls="panel-rhino" aria-selected="false" tabindex="-1" data-slug="rhino"><span class="tab-dot" style="background:#7c3aed"></span>Rhino &amp; Grasshopper<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-apen-bim" aria-controls="panel-apen-bim" aria-selected="false" tabindex="-1" data-slug="apen-bim"><span class="tab-dot" style="background:#0f766e"></span>Blender &amp; åpen BIM<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-ifc" aria-controls="panel-ifc" aria-selected="false" tabindex="-1" data-slug="ifc"><span class="tab-dot" style="background:#334155"></span>IFC &amp; koordinering<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-norge" aria-controls="panel-norge" aria-selected="false" tabindex="-1" data-slug="norge"><span class="tab-dot" style="background:#166534"></span>Norsk plan, kart og regelverk<span class="tab-count">9</span></button>
+    </div>
+
+    <div id="panels">
+      <div class="panel" role="tabpanel" id="panel-revit" aria-labelledby="tab-revit" >
+  <p class="panel-sub">Autodesk · det vanligste verktøyet i norsk arkitektpraksis</p>
+  <div class="tools"><article class="tool" data-search="pyrevit åpen kilde python-verktøykasse med hundrevis av småkommandoer: romnummer, arkutsending, parameteruttrekk, revisjoner. det første de fleste installerer.">
+  <div class="tool-head"><h3>pyRevit</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Python-verktøykasse med hundrevis av småkommandoer: romnummer, arkutsending, parameteruttrekk, revisjoner. Det første de fleste installerer.</p>
+  <a class="tool-link" href="https://github.com/pyrevitlabs/pyRevit" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="dynamo innebygd visuell programmering inne i revit. automatiserer det du gjør manuelt tre ganger: parameterutfylling, soneinndeling, eksport av areallister.">
+  <div class="tool-head"><h3>Dynamo</h3><span class="lic built">Innebygd</span></div>
+  <p>Visuell programmering inne i Revit. Automatiserer det du gjør manuelt tre ganger: parameterutfylling, soneinndeling, eksport av areallister.</p>
+  <a class="tool-link" href="https://dynamobim.org/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="revitpythonshell / revit lookup åpen kilde feilsøking og api-innsyn — se hva en parameter faktisk heter før du skriver skriptet.">
+  <div class="tool-head"><h3>RevitPythonShell / Revit Lookup</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Feilsøking og API-innsyn — se hva en parameter faktisk heter før du skriver skriptet.</p>
+  <a class="tool-link" href="https://github.com/eirannejad/pyRevit" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="speckle åpen kilde versjonskontroll og utveksling av geometri og data mellom revit, rhino, blender og nettleser. nyttig når konsulentene sitter i ulike programmer.">
+  <div class="tool-head"><h3>Speckle</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Versjonskontroll og utveksling av geometri og data mellom Revit, Rhino, Blender og nettleser. Nyttig når konsulentene sitter i ulike programmer.</p>
+  <a class="tool-link" href="https://speckle.systems/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="bimcollab zoom delvis gratis ifc-kontroll og bcf-issues. gratisversjonen holder for å lese andres modeller og sende merkede kommentarer tilbake.">
+  <div class="tool-head"><h3>BIMcollab Zoom</h3><span class="lic mix">Delvis gratis</span></div>
+  <p>IFC-kontroll og BCF-issues. Gratisversjonen holder for å lese andres modeller og sende merkede kommentarer tilbake.</p>
+  <a class="tool-link" href="https://www.bimcollab.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="solibri betalt regelkontroll og kollisjonssjekk på ifc. sterkest på å fange det ingen tegner: manglende branncelle, for lav fri høyde, kollisjon mellom konstruksjon og ventilasjon.">
+  <div class="tool-head"><h3>Solibri</h3><span class="lic paid">Betalt</span></div>
+  <p>Regelkontroll og kollisjonssjekk på IFC. Sterkest på å fange det ingen tegner: manglende branncelle, for lav fri høyde, kollisjon mellom konstruksjon og ventilasjon.</p>
+  <a class="tool-link" href="https://www.solibri.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="enscape / d5 render betalt sanntidsvisualisering rett fra modellen — kunden ser materialer og lys mens dere justerer, ikke tre dager senere.">
+  <div class="tool-head"><h3>Enscape / D5 Render</h3><span class="lic paid">Betalt</span></div>
+  <p>Sanntidsvisualisering rett fra modellen — kunden ser materialer og lys mens dere justerer, ikke tre dager senere.</p>
+  <a class="tool-link" href="https://enscape3d.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="diroots-verktøy delvis gratis gratis tillegg for eksport til excel, sheets, parameteroverføring og modellrevisjon.">
+  <div class="tool-head"><h3>DiRoots-verktøy</h3><span class="lic mix">Delvis gratis</span></div>
+  <p>Gratis tillegg for eksport til Excel, sheets, parameteroverføring og modellrevisjon.</p>
+  <a class="tool-link" href="https://diroots.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="autodesk platform services betalt/api når data skal ut av revit og inn i eget system: henter modellgeometri og egenskaper over http.">
+  <div class="tool-head"><h3>Autodesk Platform Services</h3><span class="lic paid">Betalt/API</span></div>
+  <p>Når data skal ut av Revit og inn i eget system: henter modellgeometri og egenskaper over HTTP.</p>
+  <a class="tool-link" href="https://aps.autodesk.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div>
+</div><div class="panel" role="tabpanel" id="panel-archicad" aria-labelledby="tab-archicad" hidden>
+  <p class="panel-sub">Graphisoft · vanlig på norske små og mellomstore kontor</p>
+  <div class="tools"><article class="tool" data-search="archicad python api innebygd fra archicad 27 kan du skripte prosjektet direkte med python — mengder, parametere, eksport.">
+  <div class="tool-head"><h3>Archicad Python API</h3><span class="lic built">Innebygd</span></div>
+  <p>Fra Archicad 27 kan du skripte prosjektet direkte med Python — mengder, parametere, eksport.</p>
+  <a class="tool-link" href="https://graphisoft.com/archicad" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="grasshopper–archicad live connection gratis graphisoft sitt eget bindeledd: grasshopper styrer archicad-geometri i sanntid.">
+  <div class="tool-head"><h3>Grasshopper–Archicad Live Connection</h3><span class="lic free">Gratis</span></div>
+  <p>Graphisoft sitt eget bindeledd: Grasshopper styrer Archicad-geometri i sanntid.</p>
+  <a class="tool-link" href="https://graphisoft.com/downloads/interoperability" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="bimx gratis presenter modellen på nettbrett eller telefon for kunde, entreprenør og saksbehandler — uten lisens.">
+  <div class="tool-head"><h3>BIMx</h3><span class="lic free">Gratis</span></div>
+  <p>Presenter modellen på nettbrett eller telefon for kunde, entreprenør og saksbehandler — uten lisens.</p>
+  <a class="tool-link" href="https://graphisoft.com/bimx" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="graphisoft library + bimobject innebygd/gratis objekter med riktige data. sjekk at produsentens objekt faktisk har ifc-egenskaper før du bruker det i mengdeuttak.">
+  <div class="tool-head"><h3>Graphisoft Library + BIMobject</h3><span class="lic mix">Innebygd/gratis</span></div>
+  <p>Objekter med riktige data. Sjekk at produsentens objekt faktisk har IFC-egenskaper før du bruker det i mengdeuttak.</p>
+  <a class="tool-link" href="https://www.bimobject.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="property manager + classification innebygd klassifiser etter ns 3451 eller uniclass og knyt egne felt til bygningsdeler — det er dette som gjør areal- og mengdelister troverdige.">
+  <div class="tool-head"><h3>Property Manager + Classification</h3><span class="lic built">Innebygd</span></div>
+  <p>Klassifiser etter NS 3451 eller Uniclass og knyt egne felt til bygningsdeler — det er dette som gjør areal- og mengdelister troverdige.</p>
+  <a class="tool-link" href="https://help.graphisoft.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="twinmotion lisensavhengig enkel direktekobling for visualisering og korte animasjoner.">
+  <div class="tool-head"><h3>Twinmotion</h3><span class="lic mix">Lisensavhengig</span></div>
+  <p>Enkel direktekobling for visualisering og korte animasjoner.</p>
+  <a class="tool-link" href="https://www.twinmotion.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="archiframe betalt bindingsverk og trekonstruksjon som faktiske bygningsdeler, ikke som veggflater.">
+  <div class="tool-head"><h3>ArchiFrame</h3><span class="lic paid">Betalt</span></div>
+  <p>Bindingsverk og trekonstruksjon som faktiske bygningsdeler, ikke som veggflater.</p>
+  <a class="tool-link" href="https://archiframe.fi/en/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="solibri / bimcollab betalt/gratis ifc-eksport fra archicad er god, men blir ikke kontrollert av seg selv. samme verktøy som på revit-siden.">
+  <div class="tool-head"><h3>Solibri / BIMcollab</h3><span class="lic mix">Betalt/gratis</span></div>
+  <p>IFC-eksport fra Archicad er god, men blir ikke kontrollert av seg selv. Samme verktøy som på Revit-siden.</p>
+  <a class="tool-link" href="https://www.solibri.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div>
+</div><div class="panel" role="tabpanel" id="panel-autocad" aria-labelledby="tab-autocad" hidden>
+  <p class="panel-sub">Autodesk · plan, terreng og eksisterende grunnlag</p>
+  <div class="tools"><article class="tool" data-search="civil 3d betalt terrengmodell, tomteutforming, va og vei. det eneste som gir deg fallforhold og masseberegning med sporbarhet.">
+  <div class="tool-head"><h3>Civil 3D</h3><span class="lic paid">Betalt</span></div>
+  <p>Terrengmodell, tomteutforming, VA og vei. Det eneste som gir deg fallforhold og masseberegning med sporbarhet.</p>
+  <a class="tool-link" href="https://www.autodesk.com/products/civil-3d/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="map 3d + wms fra kartverket betalt koble norske karttjenester (ortofoto, topografi) rett inn i dwg-en i stedet for å tegne grunnlaget på nytt.">
+  <div class="tool-head"><h3>Map 3D + WMS fra Kartverket</h3><span class="lic paid">Betalt</span></div>
+  <p>Koble norske karttjenester (ortofoto, topografi) rett inn i DWG-en i stedet for å tegne grunnlaget på nytt.</p>
+  <a class="tool-link" href="https://www.autodesk.com/products/autocad/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="autolisp / .net / dynamo for autocad innebygd eldre kontor har tonnevis av lisp som fortsatt gjør jobben. arv dem, ikke skriv dem om.">
+  <div class="tool-head"><h3>AutoLISP / .NET / Dynamo for AutoCAD</h3><span class="lic built">Innebygd</span></div>
+  <p>Eldre kontor har tonnevis av LISP som fortsatt gjør jobben. Arv dem, ikke skriv dem om.</p>
+  <a class="tool-link" href="https://help.autodesk.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="dwg trueview gratis åpne, mål og konverter dwg uten lisens — for kunden, entreprenøren og deg selv på reise.">
+  <div class="tool-head"><h3>DWG TrueView</h3><span class="lic free">Gratis</span></div>
+  <p>Åpne, mål og konverter DWG uten lisens — for kunden, entreprenøren og deg selv på reise.</p>
+  <a class="tool-link" href="https://www.autodesk.com/viewers" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="bricscad / zwcad betalt dwg-kompatible alternativer med lavere lisenspris. test filkompatibilitet før dere bytter.">
+  <div class="tool-head"><h3>BricsCAD / ZWCAD</h3><span class="lic paid">Betalt</span></div>
+  <p>DWG-kompatible alternativer med lavere lisenspris. Test filkompatibilitet før dere bytter.</p>
+  <a class="tool-link" href="https://www.bricsys.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="bluebeam revu betalt pdf-markup med mengdeuttak og sammenligning av revisjoner. standard i prosjekteringsgrupper.">
+  <div class="tool-head"><h3>Bluebeam Revu</h3><span class="lic paid">Betalt</span></div>
+  <p>PDF-markup med mengdeuttak og sammenligning av revisjoner. Standard i prosjekteringsgrupper.</p>
+  <a class="tool-link" href="https://www.bluebeam.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="autodesk app store delvis gratis verktøy for lagstyring, rensk og eksport. les vurderingene — mange er halvferdige.">
+  <div class="tool-head"><h3>Autodesk App Store</h3><span class="lic mix">Delvis gratis</span></div>
+  <p>Verktøy for lagstyring, rensk og eksport. Les vurderingene — mange er halvferdige.</p>
+  <a class="tool-link" href="https://apps.autodesk.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div>
+</div><div class="panel" role="tabpanel" id="panel-sketchup" aria-labelledby="tab-sketchup" hidden>
+  <p class="panel-sub">Trimble · tidligfase, volum og kunde­dialog</p>
+  <div class="tools"><article class="tool" data-search="sketchup pro + layout betalt layout lager presentasjoner og enkle tegninger direkte fra modellen — raskere enn å gå via cad i tidligfase.">
+  <div class="tool-head"><h3>SketchUp Pro + LayOut</h3><span class="lic paid">Betalt</span></div>
+  <p>LayOut lager presentasjoner og enkle tegninger direkte fra modellen — raskere enn å gå via CAD i tidligfase.</p>
+  <a class="tool-link" href="https://www.sketchup.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="3d warehouse gratis objekter og kontekstbygg. sjekk mål og opphav før noe havner i en byggesak.">
+  <div class="tool-head"><h3>3D Warehouse</h3><span class="lic free">Gratis</span></div>
+  <p>Objekter og kontekstbygg. Sjekk mål og opphav før noe havner i en byggesak.</p>
+  <a class="tool-link" href="https://3dwarehouse.sketchup.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="cleanup3 + solid inspector gratis modellhygiene: fjerner dobbeltgeometri og finner hull. nødvendig før eksport til ifc eller visualisering.">
+  <div class="tool-head"><h3>CleanUp3 + Solid Inspector</h3><span class="lic free">Gratis</span></div>
+  <p>Modellhygiene: fjerner dobbeltgeometri og finner hull. Nødvendig før eksport til IFC eller visualisering.</p>
+  <a class="tool-link" href="https://extensions.sketchup.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="fredo6-verktøy delvis gratis kurver, offset og skulpturverktøy som gjør det sketchup ikke gjør av seg selv.">
+  <div class="tool-head"><h3>Fredo6-verktøy</h3><span class="lic mix">Delvis gratis</span></div>
+  <p>Kurver, offset og skulpturverktøy som gjør det SketchUp ikke gjør av seg selv.</p>
+  <a class="tool-link" href="https://sketchucation.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="sketchup ruby api innebygd skript egne arbeidsflyter — for eksempel generere modulraster fra en tabell.">
+  <div class="tool-head"><h3>SketchUp Ruby API</h3><span class="lic built">Innebygd</span></div>
+  <p>Skript egne arbeidsflyter — for eksempel generere modulraster fra en tabell.</p>
+  <a class="tool-link" href="https://ruby.sketchup.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="enscape / twinmotion betalt direkte kobling for sanntidsvisualisering.">
+  <div class="tool-head"><h3>Enscape / Twinmotion</h3><span class="lic paid">Betalt</span></div>
+  <p>Direkte kobling for sanntidsvisualisering.</p>
+  <a class="tool-link" href="https://enscape3d.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div>
+</div><div class="panel" role="tabpanel" id="panel-rhino" aria-labelledby="tab-rhino" hidden>
+  <p class="panel-sub">Robert McNeel · form, fasade og parametrisk</p>
+  <div class="tools"><article class="tool" data-search="rhino 8 + grasshopper betalt/innebygd grasshopper følger med. parametrisk geometri, fasadeutfold, mønster og mengder.">
+  <div class="tool-head"><h3>Rhino 8 + Grasshopper</h3><span class="lic mix">Betalt/innebygd</span></div>
+  <p>Grasshopper følger med. Parametrisk geometri, fasadeutfold, mønster og mengder.</p>
+  <a class="tool-link" href="https://www.rhino3d.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="ladybug tools åpen kilde sol, skygge, dagslys og energi beregnet fra faktisk geometri — ikke en antakelse i en tidligfaseskisse.">
+  <div class="tool-head"><h3>Ladybug Tools</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Sol, skygge, dagslys og energi beregnet fra faktisk geometri — ikke en antakelse i en tidligfaseskisse.</p>
+  <a class="tool-link" href="https://www.ladybug.tools/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="visualarq betalt gjør rhino til et bim-verktøy: vegger, dekker, trapper og ifc-eksport.">
+  <div class="tool-head"><h3>VisualARQ</h3><span class="lic paid">Betalt</span></div>
+  <p>Gjør Rhino til et BIM-verktøy: vegger, dekker, trapper og IFC-eksport.</p>
+  <a class="tool-link" href="https://www.visualarq.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="elefront / human / lunchbox delvis gratis les og skriv data til og fra geometri — oppslagsverk, excel, parametere.">
+  <div class="tool-head"><h3>Elefront / Human / LunchBox</h3><span class="lic mix">Delvis gratis</span></div>
+  <p>Les og skriv data til og fra geometri — oppslagsverk, Excel, parametere.</p>
+  <a class="tool-link" href="https://www.food4rhino.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="kangaroo innebygd formfinning med fysikk: hengebro, skall, membraner.">
+  <div class="tool-head"><h3>Kangaroo</h3><span class="lic built">Innebygd</span></div>
+  <p>Formfinning med fysikk: hengebro, skall, membraner.</p>
+  <a class="tool-link" href="https://www.food4rhino.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="lands design delvis gratis landskap, vegetasjon og terreng for uteoppholdsareal.">
+  <div class="tool-head"><h3>Lands Design</h3><span class="lic mix">Delvis gratis</span></div>
+  <p>Landskap, vegetasjon og terreng for uteoppholdsareal.</p>
+  <a class="tool-link" href="https://www.landsdesign.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="speckle åpen kilde sender rhino-geometri til revit/archicad og tilbake uten ifc-rundtur.">
+  <div class="tool-head"><h3>Speckle</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Sender Rhino-geometri til Revit/Archicad og tilbake uten IFC-rundtur.</p>
+  <a class="tool-link" href="https://speckle.systems/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div>
+</div><div class="panel" role="tabpanel" id="panel-apen-bim" aria-labelledby="tab-apen-bim" hidden>
+  <p class="panel-sub">Gratis verktøy som leser og skriver ekte IFC</p>
+  <div class="tools"><article class="tool" data-search="bonsai (tidligere blenderbim) åpen kilde full ifc-forfatter i blender: vegger, rom, mengder, egenskapssett og ids-kontroll. det beste gratisalternativet for å inspisere og reparere andres ifc-filer.">
+  <div class="tool-head"><h3>Bonsai (tidligere BlenderBIM)</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Full IFC-forfatter i Blender: vegger, rom, mengder, egenskapssett og IDS-kontroll. Det beste gratisalternativet for å inspisere og reparere andres IFC-filer.</p>
+  <a class="tool-link" href="https://bonsaibim.org/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="ifcopenshell åpen kilde python-bibliotek for å lese og skrive ifc. brukes til mengdeuttak, konvertering og automatisert kontroll.">
+  <div class="tool-head"><h3>IfcOpenShell</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Python-bibliotek for å lese og skrive IFC. Brukes til mengdeuttak, konvertering og automatisert kontroll.</p>
+  <a class="tool-link" href="https://ifcopenshell.org/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="ifcclash åpen kilde kollisjonskontroll i skript — samme jobb som solibri, uten lisens, for de faste sjekkene.">
+  <div class="tool-head"><h3>ifcclash</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Kollisjonskontroll i skript — samme jobb som Solibri, uten lisens, for de faste sjekkene.</p>
+  <a class="tool-link" href="https://ifcopenshell.org/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="blender gis åpen kilde importer terreng, ortofoto og kartdata fra kartverket som faktisk geometri.">
+  <div class="tool-head"><h3>Blender GIS</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Importer terreng, ortofoto og kartdata fra Kartverket som faktisk geometri.</p>
+  <a class="tool-link" href="https://github.com/domlysz/BlenderGIS" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="qgis åpen kilde plananalyse, eiendomsgrenser, avstand til sjø og naturtyper — uten cad.">
+  <div class="tool-head"><h3>QGIS</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Plananalyse, eiendomsgrenser, avstand til sjø og naturtyper — uten CAD.</p>
+  <a class="tool-link" href="https://qgis.org/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="speckle åpen kilde bro mellom blender, rhino og revit.">
+  <div class="tool-head"><h3>Speckle</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Bro mellom Blender, Rhino og Revit.</p>
+  <a class="tool-link" href="https://speckle.systems/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div>
+</div><div class="panel" role="tabpanel" id="panel-ifc" aria-labelledby="tab-ifc" hidden>
+  <p class="panel-sub">Uavhengig av hvilket program kontoret bruker</p>
+  <div class="tools"><article class="tool" data-search="solibri office betalt regelkontroll, kollisjon og modellkontroll. referanseverktøyet i norske prosjekteringsgrupper.">
+  <div class="tool-head"><h3>Solibri Office</h3><span class="lic paid">Betalt</span></div>
+  <p>Regelkontroll, kollisjon og modellkontroll. Referanseverktøyet i norske prosjekteringsgrupper.</p>
+  <a class="tool-link" href="https://www.solibri.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="bimcollab zoom delvis gratis rask ifc-leser med bcf-issues. gratis for å lese og kommentere.">
+  <div class="tool-head"><h3>BIMcollab Zoom</h3><span class="lic mix">Delvis gratis</span></div>
+  <p>Rask IFC-leser med BCF-issues. Gratis for å lese og kommentere.</p>
+  <a class="tool-link" href="https://www.bimcollab.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="usbim / bimvision gratis enkle ifc-viewere når du bare må se hva entreprenøren faktisk sendte.">
+  <div class="tool-head"><h3>usBIM / BIMvision</h3><span class="lic free">Gratis</span></div>
+  <p>Enkle IFC-viewere når du bare må se hva entreprenøren faktisk sendte.</p>
+  <a class="tool-link" href="https://bimvision.eu/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="catenda hub betalt norsk plattform for modellkoordinering og åpenbim/bcf. norsk grensesnitt og norske prosjektrom.">
+  <div class="tool-head"><h3>Catenda Hub</h3><span class="lic paid">Betalt</span></div>
+  <p>Norsk plattform for modellkoordinering og åpenBIM/BCF. Norsk grensesnitt og norske prosjektrom.</p>
+  <a class="tool-link" href="https://catenda.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="dalux betalt/gratis modell på byggeplass, avvik og fdv. gratis for enkelte prosjekttyper.">
+  <div class="tool-head"><h3>Dalux</h3><span class="lic mix">Betalt/gratis</span></div>
+  <p>Modell på byggeplass, avvik og FDV. Gratis for enkelte prosjekttyper.</p>
+  <a class="tool-link" href="https://www.dalux.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="trimble connect delvis gratis prosjektrom med modellvisning og bcf. følger ofte med sketchup-lisensen.">
+  <div class="tool-head"><h3>Trimble Connect</h3><span class="lic mix">Delvis gratis</span></div>
+  <p>Prosjektrom med modellvisning og BCF. Følger ofte med SketchUp-lisensen.</p>
+  <a class="tool-link" href="https://connect.trimble.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="ifcopenshell + ids åpen kilde automatisk kravkontroll: skriv kravene som ids og la skriptet svare på om modellen oppfyller dem.">
+  <div class="tool-head"><h3>IfcOpenShell + IDS</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Automatisk kravkontroll: skriv kravene som IDS og la skriptet svare på om modellen oppfyller dem.</p>
+  <a class="tool-link" href="https://ifcopenshell.org/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div>
+</div><div class="panel" role="tabpanel" id="panel-norge" aria-labelledby="tab-norge" hidden>
+  <p class="panel-sub">Det som avgjør om prosjektet er gjennomførbart</p>
+  <div class="tools"><article class="tool" data-search="kartverket / geonorge gratis eiendomsgrenser, dtm, hoydedata og wms-tjenester. grunnlaget for enhver tomteanalyse.">
+  <div class="tool-head"><h3>Kartverket / Geonorge</h3><span class="lic free">Gratis</span></div>
+  <p>Eiendomsgrenser, DTM, hoydedata og WMS-tjenester. Grunnlaget for enhver tomteanalyse.</p>
+  <a class="tool-link" href="https://www.geonorge.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="se eiendom gratis gnr/bnr, grenser og registrerte bygninger på eiendommen. rask sjekk før befaring.">
+  <div class="tool-head"><h3>Se eiendom</h3><span class="lic free">Gratis</span></div>
+  <p>Gnr/bnr, grenser og registrerte bygninger på eiendommen. Rask sjekk før befaring.</p>
+  <a class="tool-link" href="https://seeiendom.kartverket.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="norge i bilder gratis ortofoto og historiske bilder — viser hva som faktisk står på tomta i dag, og hva som sto der før.">
+  <div class="tool-head"><h3>Norge i bilder</h3><span class="lic free">Gratis</span></div>
+  <p>Ortofoto og historiske bilder — viser hva som faktisk står på tomta i dag, og hva som sto der før.</p>
+  <a class="tool-link" href="https://norgeibilder.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="norgeskart – plan og eiendom gratis nasjonal kartløsning med eiendomsgrenser, planstatus og ortofoto. sjekk reguleringsplan og hensynssoner før du tegner.">
+  <div class="tool-head"><h3>Norgeskart – plan og eiendom</h3><span class="lic free">Gratis</span></div>
+  <p>Nasjonal kartløsning med eiendomsgrenser, planstatus og ortofoto. Sjekk reguleringsplan og hensynssoner før du tegner.</p>
+  <a class="tool-link" href="https://www.norgeskart.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="dibk – tek17 og sak10 gratis forskrift og veiledning med beregningseksempler. eneste kilde som gjelder når kommunen spør.">
+  <div class="tool-head"><h3>DiBK – TEK17 og SAK10</h3><span class="lic free">Gratis</span></div>
+  <p>Forskrift og veiledning med beregningseksempler. Eneste kilde som gjelder når kommunen spør.</p>
+  <a class="tool-link" href="https://www.dibk.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="byggforskserien (sintef) abonnement anvisninger for utførelse og fuktsikring. det nærmeste du kommer en fasit på norsk byggeskikk.">
+  <div class="tool-head"><h3>Byggforskserien (SINTEF)</h3><span class="lic paid">Abonnement</span></div>
+  <p>Anvisninger for utførelse og fuktsikring. Det nærmeste du kommer en fasit på norsk byggeskikk.</p>
+  <a class="tool-link" href="https://www.byggforsk.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="norsk standard – ns 3940 / ns 3451 betalt arealberegning (bra) og bygningsdelstabell. feil her gir feil i hver eneste mengde etterpå.">
+  <div class="tool-head"><h3>Norsk Standard – NS 3940 / NS 3451</h3><span class="lic paid">Betalt</span></div>
+  <p>Arealberegning (BRA) og bygningsdelstabell. Feil her gir feil i hver eneste mengde etterpå.</p>
+  <a class="tool-link" href="https://www.standard.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="ambita infoland betalt grunnbok, eierhistorikk og heftelser samlet. nyttig ved tomtekjøp og nabokonflikter.">
+  <div class="tool-head"><h3>Ambita Infoland</h3><span class="lic paid">Betalt</span></div>
+  <p>Grunnbok, eierhistorikk og heftelser samlet. Nyttig ved tomtekjøp og nabokonflikter.</p>
+  <a class="tool-link" href="https://www.ambita.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="miljødirektoratet – naturbase gratis naturtyper, arter og aktsomhetsområder. avgjør om tomta har en blokkering du ikke så på befaringen.">
+  <div class="tool-head"><h3>Miljødirektoratet – Naturbase</h3><span class="lic free">Gratis</span></div>
+  <p>Naturtyper, arter og aktsomhetsområder. Avgjør om tomta har en blokkering du ikke så på befaringen.</p>
+  <a class="tool-link" href="https://www.miljodirektoratet.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div>
+</div>
+      <div class="panel" id="panel-search" hidden><p class="panel-sub" id="search-sub"></p><div class="tools" id="search-tools"></div><p class="empty" id="empty" hidden>Ingen treff. Prøv «Revit», «IFC», «sol» eller «areal».</p></div>
+    </div>
+
+    <div class="hm-note">
+      <strong>Om listen.</strong> Utvalget er verktøy norske arkitektkontor faktisk bruker i dag, med vekt på det som er gratis eller har en gratis inngang.
+      Lenkene ble sjekket automatisk 5. desember 2026; enkelte nettsteder (Autodesk, BIMobject, Graphisoft) blokkerer automatiske forespørsler og kan svare 403 uten at lenken er død.
+      Lisensmerkingen er en pekepinn, ikke en prisliste — sjekk vilkårene hos leverandøren før innkjøp.
+    </div>
+  </div>
+</main>
+
+<footer style="background:#16222E;color:#B8C4D0;padding:36px 0">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:.88rem">
+    <div><strong style="color:#fff">Lindal Modul Arkitekter</strong><br>Tomteanalyse, modulbygg og prosjektering.</div>
+    <div><a href="index.html" style="color:#f1c9cd">← Tilbake til forsiden</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+  var q = document.getElementById('q');
+  var searchPanel = document.getElementById('panel-search');
+  var searchTools = document.getElementById('search-tools');
+  var searchSub = document.getElementById('search-sub');
+  var empty = document.getElementById('empty');
+  var allTools = Array.prototype.slice.call(document.querySelectorAll('.tool'));
+
+  function selectTab(slug, focus) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.slug === slug;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    panels.forEach(function (p) {
+      if (p.id === 'panel-search') return;
+      p.hidden = p.id !== 'panel-' + slug;
+    });
+    if (history.replaceState) history.replaceState(null, '', '#' + slug);
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { selectTab(t.dataset.slug); });
+    t.addEventListener('keydown', function (ev) {
+      var i = tabs.indexOf(t), next = null;
+      if (ev.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      if (ev.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (ev.key === 'Home') next = tabs[0];
+      if (ev.key === 'End') next = tabs[tabs.length - 1];
+      if (next) { ev.preventDefault(); selectTab(next.dataset.slug, true); }
+    });
+  });
+
+  function runSearch() {
+    var term = (q.value || '').trim().toLowerCase();
+    if (!term) {
+      searchPanel.hidden = true;
+      var active = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
+      selectTab(active.dataset.slug);
+      return;
+    }
+    var seen = {}, hits = [];
+    allTools.forEach(function (el) {
+      if (el.dataset.search.indexOf(term) === -1) return;
+      var link = el.querySelector('.tool-link');
+      var key = link ? link.getAttribute('href') : '';
+      if (key && seen[key]) return;
+      if (key) seen[key] = 1;
+      hits.push(el);
+    });
+    panels.forEach(function (p) { p.hidden = true; });
+    searchPanel.hidden = false;
+    searchTools.innerHTML = '';
+    hits.forEach(function (el) { searchTools.appendChild(el.cloneNode(true)); });
+    searchSub.textContent = hits.length + ' treff på «' + q.value.trim() + '»';
+    empty.hidden = hits.length > 0;
+  }
+  q.addEventListener('input', runSearch);
+
+  var start = (location.hash || '').replace('#', '');
+  if (start && document.getElementById('panel-' + start)) selectTab(start);
+  else selectTab(tabs[0].dataset.slug);
+})();
+</script>
+</body>
+</html>
