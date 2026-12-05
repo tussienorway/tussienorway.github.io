@@ -248,6 +248,10 @@ input[type=range]{accent-color:var(--red);width:100%}
   .mainnav{display:flex;flex-wrap:wrap;order:3;width:100%;margin-left:0;gap:8px 18px;overflow:visible;white-space:normal;padding:8px 0 2px;border-top:1px solid var(--line);font-size:.88rem}
 }
 
+/* Under 900 px bryter menyen til 3-4 rader. En sticky header på 255 px stjeler 45 % av
+   en 320x568-skjerm, så den slipper sticky der den ikke lenger er en smal stripe. */
+@media (max-width:900px){.topbar{position:static}}
+
 @media (max-width:1000px){.reg-grid{grid-template-columns:1fr}.reg-kpis{grid-template-columns:1fr 1fr}}
 
 .contact-form input,.contact-form select,.contact-form textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:.92rem}
