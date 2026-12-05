@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diktat (gleeman) — Lokal norsk tale-til-tekst</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.6; background: #0f172a; color: #e2e8f0; }
+    h1, h2 { color: #38bdf8; }
+    code, pre { background: #1e293b; padding: 0.2rem 0.45rem; border-radius: 6px; font-family: ui-monospace, monospace; }
+    pre { padding: 1rem; overflow-x: auto; }
+    a { color: #7dd3fc; }
+  </style>
+</head>
+<body>
+  <p><a href="../index.html">&larr; Tilbake til forsiden</a></p>
+  <h1>Diktat (<code>gleeman</code>)</h1>
+  <p>Lokal, 100 % frakoblet norsk tale-til-tekst-diktering og X11-hurtigtasttjeneste for Linux Mint MATE.</p>
+
+  <h2>1. Hva som er laget</h2>
+  <ul>
+    <li><strong>Prosjektmappe:</strong> <code>/home/tussie/diktat/</code></li>
+    <li><strong>GPU-akselerert ASR (<code>asr.py</code>):</strong> Kjører lokal <code>whisper.cpp</code> (<code>whisper-cli</code>) bygget med CUDA (<code>sm_120</code>) og <code>NbAiLab/nb-whisper-medium</code> + Silero VAD, med automatisk CPU-reserve ved behov.</li>
+    <li><strong>Lydopptak (<code>audio.py</code>):</strong> 16 kHz mono WAV via <code>parecord</code>/<code>pw-record</code>, lydsignal via <code>paplay</code>, skrivebordsvarsel via <code>notify-send</code>, Escape-avbrytelse og automatisk opprydding.</li>
+    <li><strong>X11-innsetting (<code>insert.py</code>):</strong> Gjenkjenner terminaler (<code>Ctrl+Shift+V</code>) vs. GUI-vinduer (<code>Ctrl+V</code>) via <code>xdotool</code> og <code>xprop</code>, og gjenoppretter tidligere utklippstavle med <code>xclip</code>.</li>
+    <li><strong>Valgfri tekstforbedring (<code>cleanup.py</code>):</strong> Støtter lokal <code>llama.cpp</code> på CPU med <code>cleanup_prompt.txt</code>.</li>
+  </ul>
+
+  <h2>2. Hvordan man starter og bruker det</h2>
+  <pre><code># Start bakgrunnstjenesten med global hurtigtast (F9 for start/stopp, Escape for avbryt)
+gleeman
+
+# Kontroller systemoppsett og modeller
+/home/tussie/diktat/.venv/bin/python /home/tussie/diktat/diktat.py --check
+
+# Transkriber en WAV-fil direkte til terminal
+/home/tussie/diktat/.venv/bin/python /home/tussie/diktat/diktat.py --file opptak.wav --stdout</code></pre>
+
+  <h2>3. Alias (Wheel of Time)</h2>
+  <p><strong>Valgt alias:</strong> <code>gleeman</code> (inspirert av <em>The Wheel of Time</em> — Thom Merrilin og vandrende <em>gleemen</em> som forvandler fortelling og tale til varige ord).</p>
+  <pre><code>alias gleeman='/home/tussie/diktat/.venv/bin/python /home/tussie/diktat/diktat.py --daemon'</code></pre>
+</body>
+</html>
