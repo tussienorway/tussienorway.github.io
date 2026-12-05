@@ -57,9 +57,14 @@
     </div>
     <div class="caps-grid">
       <article class="live-card" id="liveKart">
-        <p class="src-line">Hentes automatisk · Kartverket / Geonorge</p>
+        <p class="src-line"><span class="live-dot" aria-hidden="true"></span> Hentes automatisk · Kartverket / Geonorge <span id="liveTiming" class="live-timing"></span></p>
         <h3 id="liveTitle">Henter eksempel fra Kartverket…</h3>
-        <p class="hint" id="liveNote">Eksempel: fabrikken i Tvedestrand. Skriv en adresse over for å bytte tomt.</p>
+        <p class="hint" id="liveNote">Eksempel: fabrikken i Tvedestrand. Skriv en adresse over, eller test en tomt under:</p>
+        <div class="live-presets" id="livePresets">
+          <button type="button" class="live-preset-btn active" data-lat="58.6128" data-lon="8.901" data-text="Vennevannsveien 5" data-sted="4900 Tvedestrand" data-kommune="Tvedestrand">Lindal-fabrikken</button>
+          <button type="button" class="live-preset-btn" data-q="Grooseveien 36, Grimstad">Boligtomt Grimstad</button>
+          <button type="button" class="live-preset-btn" data-q="Flødevigveien 20, His">Kysttomt Arendal</button>
+        </div>
         <div id="liveFacts" class="kv-list"></div>
         <p class="hint live-caveat">Veiledende. Reguleringsplan og kommunens vedtak hentes ikke automatisk.</p>
       </article>
@@ -72,6 +77,59 @@
         <article class="cap"><span class="src">Plan- og bygningsloven</span><b>Avstand og BYA</b><p>Sjekk mot § 29-4 og valgt utnyttelse. Faller planen utenfor, sier vi fra — vi later ikke som kommunen har godkjent.</p></article>
         <article class="cap"><span class="src">Plassering</span><b>AI foreslår, du flytter</b><p>Sol, hage, terreng, innkjørsel og utsikt veies. Huset kan dras og roteres etterpå.</p></article>
         <article class="cap"><span class="src">Modul og arkitekt</span><b>Ekte 3D IFC, NS 3451 og AI-vask</b><p>Eksporter gyldig IFC2X3/IFC4 og glTF, eller vask rå Archicad/Revit-filer i vår <a href="ifc-arkitekt.html">AI IFC-Eksportvask ↗</a>.</p></article>
+      </div>
+    </div>
+
+    <div class="suite-showcase">
+      <div class="suite-head">
+        <p class="eyebrow">Hele plattformen</p>
+        <h3>Fire integrerte verktøy – fra Kartverket-tomt til ferdig BIM og byggesøknad</h3>
+      </div>
+      <div class="suite-grid">
+        <article class="suite-card suite-planner">
+          <span class="suite-tag">Steg 1 · Tomt &amp; Sol</span>
+          <h4>AI-tomteplanlegger</h4>
+          <p>Henter eiendomsgrense, gnr/bnr og DTM1-terreng fra Kartverket, sjekker PBL § 29-4 og simulerer sol/skygge 365 dager.</p>
+          <ul>
+            <li>Live Kartverket + OpenStreetMap</li>
+            <li>3D-modulviser med 4 kledninger</li>
+            <li>Printbar situasjonsrapport</li>
+          </ul>
+          <a href="#planlegger" class="suite-link">Åpne planlegger ↓</a>
+        </article>
+        <article class="suite-card suite-studio">
+          <span class="suite-tag" style="color:#a67900;background:#fdf6dc">Steg 2 · Arkitektur</span>
+          <h4>Studio &amp; Romprogram</h4>
+          <p>Fullt digitalt arkitekturstudio med interaktivt romprogram, eksplodert modulvisning, etasjeplan og budsjettkalkyle.</p>
+          <ul>
+            <li>Eksplodert 3D-modulvisning</li>
+            <li>IfcSpace romprogram &amp; arealtabell</li>
+            <li>Direkte BIM- og glTF-eksport</li>
+          </ul>
+          <a href="studio.html" class="suite-link">Åpne Studio ↗</a>
+        </article>
+        <article class="suite-card suite-ifc">
+          <span class="suite-tag" style="color:#1b5e3a;background:#eaf5ed">Steg 3 · BIM &amp; NS 3451</span>
+          <h4>AI IFC &amp; BIM-vask</h4>
+          <p>Renser rå Archicad/Revit-filer, reklassifiserer proxyer til ekte BIM-objekter og georefererer til Kartverket.</p>
+          <ul>
+            <li>0–100 BIM-revisjon &amp; GUID-fiks</li>
+            <li>IFC2X3 / IFC4 + glTF 2.0 eksport</li>
+            <li>NS 3451 mengdeliste (CSV)</li>
+          </ul>
+          <a href="ifc-arkitekt.html" class="suite-link">Åpne IFC-vask ↗</a>
+        </article>
+        <article class="suite-card suite-jev">
+          <span class="suite-tag" style="color:#75151E;background:#faecee">Steg 4 · Regelmotor</span>
+          <h4>Jev Regelmotor</h4>
+          <p>Deterministisk PBL- og TEK17-kontroll koblet mot Kartverket-tomter, med automatisk eskalering og sporbar logg.</p>
+          <ul>
+            <li>PBL § 29-4, BYA &amp; høydekrav</li>
+            <li>Saklig dispensasjonsvurdering</li>
+            <li>Testcaser &amp; eksportbar rapport</li>
+          </ul>
+          <a href="jev-arkitekt.html" class="suite-link">Åpne Jev Regelmotor ↗</a>
+        </article>
       </div>
     </div>
   </div>

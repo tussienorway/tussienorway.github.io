@@ -70,7 +70,7 @@ const Data = (() => {
     for (const ep of endpoints) {
       try {
         const controller = new AbortController();
-        const tid = setTimeout(() => controller.abort(), 6000);
+        const tid = setTimeout(() => controller.abort(), 3500);
         const j = await json(ep, {
           method: 'POST',
           body: 'data=' + encodeURIComponent(q),
@@ -95,10 +95,10 @@ const Data = (() => {
             buildings.push({ ll, h, type: t.building });
           } else if (t.highway) roads.push({ ll, type: t.highway, name: t.name });
         }
-        return { buildings, roads };
+        return { buildings, roads, ok: true };
       } catch (e) { console.warn('Overpass', ep, e); }
     }
-    return { buildings: [], roads: [] };
+    return { buildings: [], roads: [], ok: false };
   }
 
   return { searchAddress, reverse, parcel, heights, surroundings };

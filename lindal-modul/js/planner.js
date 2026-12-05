@@ -1,7 +1,7 @@
 /* AI-tomteplanlegger: kart, modulkonfigurator, optimalisering, sol/skygge, regelsjekk */
 const Planner = (() => {
   const S = {
-    address: null, plot: null, terrain: null, env: { buildings: [], roads: [] },
+    address: null, plot: null, terrain: null, env: { buildings: [], roads: [] }, envLoaded: false, envOk: false, loadMs: null,
     house: { cx: 0, cy: 0, facing: 180 }, day: null, hour: 15, suggestions: [], drawing: null, activeSugg: -1
   };
   let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, handle, topo, sat;
@@ -59,32 +59,65 @@ const Planner = (() => {
 
   /* ---------- plot ---------- */
   async function loadPlotAt(lat, lon, addr) {
+    const t0 = performance.now();
     toast('Henter tomtegrense fra Kartverket…', 0);
     try {
       const [par, rev] = await Promise.all([Data.parcel(lat, lon), addr ? Promise.resolve(addr) : Data.reverse(lat, lon)]);
       S.address = addr || rev || { text: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, sted: '', kommune: '' };
       S.address.lat = lat; S.address.lon = lon;
       if (!par) { toast('Fant ingen eiendomsteig her. Tegn tomta selv.'); startDraw(); return; }
-      setPlot(par.ring, par.props);
+      await setPlot(par.ring, par.props, t0);
     } catch (err) {
       console.error(err); toast('Kunne ikke hente tomt: ' + err.message);
     }
   }
 
-  async function setPlot(ring, props) {
+  function updateKartBadge() {
+    const badge = $('kartBadge');
+    if (!badge || !S.plot) return;
+    const gnr = S.plot.props?.matrikkelnummertekst ? `Gnr/bnr ${esc(S.plot.props.matrikkelnummertekst)}` : 'Egendefinert teig';
+    const areaTxt = `${Math.round(S.plot.area).toLocaleString('nb-NO')} m²`;
+    const elevTxt = S.terrain && isFinite(S.terrain.zmin) ? ` · ${Math.round(S.terrain.zmin)}–${Math.round(S.terrain.zmax)} moh.` : '';
+    badge.innerHTML = `<small>Kartverket · Live</small>${gnr}<br><span style="font-weight:400;font-size:.76rem;color:#5a6270">${areaTxt}${elevTxt}</span>`;
+  }
+
+  async function setPlot(ring, props, t0 = performance.now()) {
     if (ring.length > 3 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1]) ring = ring.slice(0, -1);
     const lat0 = ring.reduce((s, p) => s + p[0], 0) / ring.length, lon0 = ring.reduce((s, p) => s + p[1], 0) / ring.length;
     Geo.setOrigin(lat0, lon0);
     let xy = Geo.simplify(ring.map(([la, lo]) => Geo.toXY(la, lo)), 0.1);
     S.plot = { ring, xy, area: Geo.area(xy), props: props || {}, bbox: Geo.bbox(xy) };
+    S.terrain = null;
+    S.env = { buildings: [], roads: [] };
+    S.envLoaded = false;
+    S.envOk = false;
+    S.loadMs = Math.round(performance.now() - t0);
     S.suggestions = []; $('suggestions').innerHTML = '';
     const c = Geo.centroid(xy);
     S.house.cx = c[0]; S.house.cy = c[1]; S.house.facing = 180;
     drawPlot();
+    updateKartBadge();
     map.fitBounds(L.polygon(ring).getBounds().pad(0.6), { maxZoom: 19 });
+    renderPlotInfo();
+    refresh();
+    document.dispatchEvent(new CustomEvent('plot-basic-loaded'));
+
     toast('Henter terreng, nabobygg og veier…', 0);
-    const [terr, env] = await Promise.allSettled([loadTerrain(), loadEnv(lat0, lon0)]);
-    if (terr.status === 'rejected') console.warn(terr.reason);
+    const terrP = loadTerrain().then(() => {
+      S.loadMs = Math.round(performance.now() - t0);
+      updateKartBadge();
+      renderPlotInfo();
+      refresh();
+      document.dispatchEvent(new CustomEvent('plot-terrain-loaded'));
+    }).catch(e => console.warn(e));
+
+    const envP = loadEnv(lat0, lon0).catch(e => {
+      S.envLoaded = true;
+      S.envOk = false;
+      console.warn(e);
+    });
+
+    await Promise.allSettled([terrP, envP]);
     toast('Tomt lastet ✔', 2000);
     renderPlotInfo();
     S.house.cx = c[0]; S.house.cy = c[1];
@@ -136,6 +169,8 @@ const Planner = (() => {
 
   async function loadEnv(lat, lon) {
     const env = await Data.surroundings(lat, lon, 150);
+    S.envLoaded = true;
+    S.envOk = !!env.ok;
     S.env.buildings = env.buildings.map(b => {
       const xy = b.ll.map(([a, c]) => Geo.toXY(a, c));
       if (xy.length > 2 && xy[0][0] === xy[xy.length - 1][0]) xy.pop();

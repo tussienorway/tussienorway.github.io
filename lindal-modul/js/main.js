@@ -45,6 +45,7 @@
     const facts = $('liveFacts');
     const title = $('liveTitle');
     const note = $('liveNote');
+    const timing = $('liveTiming');
     if (!facts || !Planner.state.plot) return;
     const S = Planner.state;
     const a = S.address || {};
@@ -57,18 +58,23 @@
     const num = (n, d = 0) => Number(n).toLocaleString('nb-NO', { maximumFractionDigits: d, minimumFractionDigits: d });
     if (title) title.textContent = a.text || 'Tomt';
     if (note) note.textContent = demo
-      ? 'Eksempel: Lindals fabrikk i Tvedestrand. Skriv din adresse over — da byttes tallene.'
-      : 'Tallene er hentet nå, fra adressen du skrev inn.';
+      ? 'Eksempel: Lindals fabrikk i Tvedestrand. Skriv din adresse over, eller test en tomt under:'
+      : 'Tallene er hentet nå, fra adressen du valgte.';
+    if (timing && S.loadMs != null) timing.textContent = `Hentet på ${(S.loadMs / 1000).toFixed(1).replace('.', ',')} s`;
+    const osmPending = !S.envLoaded;
+    const osmUnavailable = S.envLoaded && !S.envOk;
+    const onPlotTxt = osmPending ? 'Henter…' : (osmUnavailable ? 'OSM utilgjengelig' : String(nOn));
+    const nearTxt = osmPending ? 'Henter…' : (osmUnavailable ? 'OSM utilgjengelig' : String((S.env.buildings || []).length - nOn));
     const rows = [
       ['Gnr/bnr', p.props.matrikkelnummertekst || '–'],
       ['Kommune', a.kommune || p.props.kommunenummer || '–'],
       ['Tomteareal', num(p.area) + ' m²'],
-      ['Terreng', T && isFinite(T.zmin) ? num(T.zmin) + '–' + num(T.zmax) + ' moh.' : '–'],
-      ['Høydeforskjell', slope != null ? num(slope, 1) + ' m' : '–'],
+      ['Terreng', T && isFinite(T.zmin) ? num(T.zmin) + '–' + num(T.zmax) + ' moh.' : 'Henter…'],
+      ['Høydeforskjell', T ? (slope != null ? num(slope, 1) + ' m' : '–') : 'Henter…'],
       ['Nøyaktighet', p.props['nøyaktighetsklasseteig'] || '–'],
       ['Matrikkel oppdatert', (p.props.oppdateringsdato || '–').slice(0, 10) || '–'],
-      ['Bygg på tomta', String(nOn)],
-      ['Nabobygg i 150 m', String((S.env.buildings || []).length - nOn)]
+      ['Bygg på tomta', onPlotTxt],
+      ['Nabobygg i 150 m', nearTxt]
     ];
     facts.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
   }
@@ -100,11 +106,40 @@
       try { r = await Data.searchAddress(q); } catch { }
       if (r[0]) { $('address').value = `${r[0].text}, ${r[0].sted}`; pick(r[0]); } else Planner.toast('Fant ingen adresse – prøv igjen eller klikk i kartet.');
     });
-    document.addEventListener('plot-loaded', () => {
+    const onPlotProgress = () => {
       const c = Planner.context();
-      if (c && c.adresse) $('cfWhere').value = `${c.adresse} (gnr/bnr ${c.gnrbnr || '–'})`;
+      if (c && c.adresse && $('cfWhere')) $('cfWhere').value = `${c.adresse} (gnr/bnr ${c.gnrbnr || '–'})`;
       fillLive();
       syncRegFromPlot();
+    };
+    document.addEventListener('plot-basic-loaded', onPlotProgress);
+    document.addEventListener('plot-terrain-loaded', onPlotProgress);
+    document.addEventListener('plot-loaded', onPlotProgress);
+
+    document.querySelectorAll('.live-preset-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        document.querySelectorAll('.live-preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (btn.dataset.lat && btn.dataset.lon) {
+          Planner.loadPlotAt(+btn.dataset.lat, +btn.dataset.lon, {
+            text: btn.dataset.text || '',
+            sted: btn.dataset.sted || '',
+            kommune: btn.dataset.kommune || ''
+          });
+        } else if (btn.dataset.q) {
+          try {
+            const r = await Data.searchAddress(btn.dataset.q);
+            if (r[0]) {
+              if ($('address')) $('address').value = `${r[0].text}, ${r[0].sted}`;
+              Planner.loadPlotAt(r[0].lat, r[0].lon, { text: r[0].text, sted: r[0].sted, kommune: r[0].kommune });
+            } else {
+              Planner.toast('Fant ikke eksempeladresse hos Kartverket.');
+            }
+          } catch (err) {
+            Planner.toast('Kunne ikke slå opp eksempeladresse.');
+          }
+        }
+      });
     });
 
     // Regulerings- og utnyttelseskalkulator (Tilbygg på eksisterende hus vs. Ubebygd tomt)
