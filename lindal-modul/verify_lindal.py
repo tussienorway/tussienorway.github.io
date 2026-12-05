@@ -52,13 +52,13 @@ for page_name in ["index.html", "ifc-arkitekt.html", "jev-arkitekt.html", "studi
     with open(os.path.join(DIR, page_name), "r", encoding="utf-8") as pf:
         p_html = pf.read()
     for m in re.finditer(r'<script[^>]+src=["\']([^"\']+)["\']', p_html):
-        src = m.group(1)
+        src = m.group(1).split("?")[0]
         if not src.startswith("http"):
             p = os.path.join(DIR, src)
             if not os.path.exists(p):
                 ref_errors.append(f"{page_name} mangler lokalt script: {src}")
     for m in re.finditer(r'<link[^>]+rel=["\']stylesheet["\'][^>]+href=["\']([^"\']+)["\']', p_html):
-        href = m.group(1)
+        href = m.group(1).split("?")[0]
         if not href.startswith("http"):
             p = os.path.join(DIR, href)
             if not os.path.exists(p):
