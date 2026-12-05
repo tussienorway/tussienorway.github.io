@@ -59,6 +59,11 @@
   .hm-note{margin-top:34px;padding:18px 22px;background:#F7F7F7;border-left:4px solid var(--sage);border-radius:10px;font-size:.86rem;color:#5A5A5A}
   .hm-note strong{color:#1C2B3A}
   .empty{padding:36px;text-align:center;color:#777}
+  /* Mobil: wrap gir ni rader og dytter første kort under skjermen. Én scrollbar rad i stedet. */
+  @media(max-width:700px){
+    .tablist{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding-bottom:10px}
+    .tab{flex:0 0 auto;scroll-snap-align:start}
+  }
   @media(max-width:600px){.hm-body{padding:24px 0 60px}.tools{grid-template-columns:1fr}}
 </style>
 </head>
@@ -436,6 +441,10 @@
       t.setAttribute('aria-selected', on ? 'true' : 'false');
       t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
+      // På mobil er stripa én scrollbar rad: en dyp-lenke skal også vise fanen sin.
+      if (on && t.scrollIntoView) {
+        try { t.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) { t.scrollIntoView(false); }
+      }
     });
     panels.forEach(function (p) {
       if (p.id === 'panel-search') return;
@@ -509,6 +518,12 @@
     ev.preventDefault();
     selectTab(b.dataset.slug);
     window.scrollTo({ top: document.querySelector('.tablist').offsetTop - 90, behavior: 'smooth' });
+  });
+
+  // Uten denne gjorde location.hash='#energi' ingenting i en åpen fane (replaceState fyrer ikke hashchange).
+  window.addEventListener('hashchange', function () {
+    var s = (location.hash || '').replace('#', '');
+    if (s && document.getElementById('panel-' + s)) selectTab(s);
   });
 
   var start = (location.hash || '').replace('#', '');
