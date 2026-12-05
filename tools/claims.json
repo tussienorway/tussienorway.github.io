@@ -1,0 +1,9 @@
+{
+  "merknad": "Påstander som er trukket tilbake. Vakten feiler hvis de dukker opp igjen — også i data-search, alt, title eller aria-label, der de er usynlige men søkbare.",
+  "trukket_tilbake": [
+    "qwen3.5-9b-heretic",
+    "131k ctx",
+    "revit åpen lokalt",
+    "sist synkronisert: ikke lastet"
+  ]
+}

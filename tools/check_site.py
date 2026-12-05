@@ -120,6 +120,33 @@ def check_html(path: Path) -> None:
             err("og", rel, f"og:image er ikke PNG/JPEG ({src})")
 
 
+def check_claims() -> None:
+    """Påstander som er trukket tilbake skal ikke kunne snike seg inn igjen.
+
+    Søkes i hele filen, ikke bare synlig tekst: en fjernet påstand som blir
+    liggende i data-search, alt, title eller aria-label er «skjult», ikke
+    «fjernet» — og søket fortsetter å love noe som ikke stemmer.
+    """
+    claims_file = ROOT / "tools/claims.json"
+    if not claims_file.exists():
+        return
+    try:
+        claims = json.loads(claims_file.read_text(encoding="utf-8")).get("trukket_tilbake", [])
+    except json.JSONDecodeError as exc:
+        err("claims", "tools/claims.json", f"ugyldig JSON ({exc})")
+        return
+    if not claims:
+        return
+    for path in sorted(ROOT.rglob("*.html")):
+        if ".git" in path.parts:
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        low = path.read_text(encoding="utf-8", errors="ignore").lower()
+        for claim in claims:
+            if claim.lower() in low:
+                err("claims", rel, f"trukket påstand er tilbake: {claim!r}")
+
+
 def check_data_json() -> None:
     forbidden = re.compile(
         r"(/[A-Za-z0-9_.-]+/){2,}|\.sqlite|ghp_|sk-live|OAuth|cookiesession|"
@@ -183,6 +210,7 @@ def main() -> int:
         err("oppsett", ".", "fant ingen HTML-filer — feil arbeidskatalog?")
     for path in html_files:
         check_html(path)
+    check_claims()
     check_data_json()
     check_og_uniqueness(html_files)
     return report(len(html_files))
