@@ -240,6 +240,14 @@ input[type=range]{accent-color:var(--red);width:100%}
 .reg-kpi strong{display:block;font:700 1.35rem "Roboto Slab",serif;color:#1C2B3A}
 .reg-kpi span{font-size:.76rem;color:#5a6270}
 .reg-fit-banner{background:linear-gradient(135deg,#eef6f1,#f7fbf8);border-left:4px solid #2E7D57;border-radius:8px;padding:12px 15px;font-size:.88rem;color:#1b432c;margin-bottom:14px}
+
+/* Header: menyen bryter til ny linje i stedet for å skjules bak horisontal scroll.
+   Målt: 8 punkter får ikke plass på én linje før 1200 px. */
+@media (max-width:1200px){
+  .topbar-inner{flex-wrap:wrap;height:auto;padding:10px 24px;gap:10px;justify-content:space-between}
+  .mainnav{display:flex;flex-wrap:wrap;order:3;width:100%;margin-left:0;gap:8px 18px;overflow:visible;white-space:normal;padding:8px 0 2px;border-top:1px solid var(--line);font-size:.88rem}
+}
+
 @media (max-width:1000px){.reg-grid{grid-template-columns:1fr}.reg-kpis{grid-template-columns:1fr 1fr}}
 
 .contact-form input,.contact-form select,.contact-form textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:.92rem}
@@ -252,8 +260,6 @@ input[type=range]{accent-color:var(--red);width:100%}
 .report{display:none}
 
 @media (max-width:1000px){
-  .topbar-inner{flex-wrap:wrap;height:auto;padding:10px 24px;gap:10px;justify-content:space-between}
-  .mainnav{display:flex;order:3;width:100%;margin-left:0;gap:16px;overflow-x:auto;white-space:nowrap;padding:8px 0 2px;border-top:1px solid var(--line);font-size:.88rem;-webkit-overflow-scrolling:touch}
   .planner{grid-template-columns:1fr}
   .map-wrap{height:520px;order:-1}
   .panel{max-height:none;border-right:0}
