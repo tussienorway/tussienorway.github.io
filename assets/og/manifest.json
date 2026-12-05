@@ -1,0 +1,110 @@
+{
+ "about": {
+  "file": "og-about.png",
+  "title": "Om tussienorway"
+ },
+ "agder-bilberging": {
+  "file": "og-agder-bilberging.png",
+  "title": "Agder Bilberging AS"
+ },
+ "agy-smart-kit": {
+  "file": "og-agy-smart-kit.png",
+  "title": "agy-smart-kit v2.1"
+ },
+ "agy-swarm": {
+  "file": "og-agy-swarm.png",
+  "title": "AGY-Swarm v2.0"
+ },
+ "b2b-showroom": {
+  "file": "og-b2b-showroom.png",
+  "title": "100 norske B2B-prototyper"
+ },
+ "balefire": {
+  "file": "og-balefire.png",
+  "title": "Balefire"
+ },
+ "blacktower": {
+  "file": "og-blacktower.png",
+  "title": "Blacktower // SuperGrok OS"
+ },
+ "cloudroom": {
+  "file": "og-cloudroom.png",
+  "title": "Hermes Architecture"
+ },
+ "code-trust-evaluator": {
+  "file": "og-code-trust-evaluator.png",
+  "title": "Hurin — Code Trust Evaluator"
+ },
+ "cuendillar": {
+  "file": "og-cuendillar.png",
+  "title": "Cuendillar"
+ },
+ "gleeman": {
+  "file": "og-gleeman.png",
+  "title": "Diktat (gleeman)"
+ },
+ "heartstone": {
+  "file": "og-heartstone.png",
+  "title": "Heartstone (Cuendillar Engine)"
+ },
+ "hermes-install-center": {
+  "file": "og-hermes-install-center.png",
+  "title": "Hermes Install Center"
+ },
+ "hornofvalere": {
+  "file": "og-hornofvalere.png",
+  "title": "Horn of Valere // TV HDMI-lyd fiks"
+ },
+ "laserkatt": {
+  "file": "og-laserkatt.png",
+  "title": "ARNE FX LASERKATT"
+ },
+ "lindal-modul": {
+  "file": "og-lindal-modul.png",
+  "title": "Lindal Modul — AI-tomteplanlegger"
+ },
+ "naf-arendal": {
+  "file": "og-naf-arendal.png",
+  "title": "NAF Senter Arendal"
+ },
+ "portalstone": {
+  "file": "og-portalstone.png",
+  "title": "Portalstone"
+ },
+ "profiltoy": {
+  "file": "og-profiltoy.png",
+  "title": "Profiltøy AS"
+ },
+ "rhuidean": {
+  "file": "og-rhuidean.png",
+  "title": "Rhuidean"
+ },
+ "svarflyt.no": {
+  "file": "og-svarflyt.no.png",
+  "title": "Svarflyt Produkt-Showroom"
+ },
+ "taaveren": {
+  "file": "og-taaveren.png",
+  "title": "Ta'veren"
+ },
+ "talmanes": {
+  "file": "og-talmanes.png",
+  "title": "Talmanes"
+ },
+ "telaranrhiod": {
+  "file": "og-telaranrhiod.png",
+  "title": "Tel'aran'rhiod"
+ },
+ "warder": {
+  "file": "og-warder.png",
+  "title": "Warder"
+ },
+ "odysseus": {
+  "file": "og-odysseus.png",
+  "title": "tussienorway"
+ },
+ "home": {
+  "file": "og-home.png",
+  "title": "Tussie Norway"
+ }
+}
