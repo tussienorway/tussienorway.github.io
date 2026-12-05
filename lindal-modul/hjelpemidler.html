@@ -4,14 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hjelpemidler for arkitekter | Lindal Modul</title>
-<meta name="description" content="Verktøy og tillegg for programmene arkitektene faktisk bruker: Revit, Archicad, AutoCAD, SketchUp, Rhino, Blender, IFC-koordinering og norske plan- og regleressurser.">
+<meta name="description" content="Verktøy og tillegg for programmene arkitektene faktisk brukerr: Revit, Archicad, AutoCAD, SketchUp, Rhino, Blender, IFC-koordinering og norske plan- og regleressurser.">
   <link rel="canonical" href="https://tussienorway.github.io/lindal-modul/hjelpemidler.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tussie Norway">
   <meta property="og:title" content="Hjelpemidler for arkitekter | Lindal Modul">
-  <meta property="og:description" content="59 verktøy og tillegg for Revit, Archicad, AutoCAD, SketchUp, Rhino, Blender, IFC og norsk planverk.">
+  <meta property="og:description" content="68 verktøy og tillegg for Revit, Archicad, AutoCAD, SketchUp, Rhino, Blender, IFC — og kalkyle, energi og norsk planverk.">
   <meta property="og:url" content="https://tussienorway.github.io/lindal-modul/hjelpemidler.html">
   <meta property="og:image" content="https://tussienorway.github.io/assets/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:locale" content="nb_NO">
   <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,14 +31,16 @@
   .hm-search input{border:0;outline:none;flex:1;font:inherit;color:var(--dark);background:transparent}
   .hm-search span{color:#8a8a8a}
   .hm-hint{font-size:.82rem;color:#7a7a7a}
-  .tablist{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin;border-bottom:1px solid var(--line)}
+  .tablist{display:flex;flex-wrap:wrap;gap:8px;padding:4px 2px 12px;border-bottom:1px solid var(--line)}
   .tab{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;font:600 .88rem "Open Sans",sans-serif;color:#37474F;cursor:pointer;transition:.15s}
   .tab:hover{border-color:#bdbdbd;background:#fafafa}
   .tab[aria-selected="true"]{background:#16222E;color:#fff;border-color:#16222E}
   .tab-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
   .tab-count{font-size:.72rem;background:rgba(0,0,0,.08);border-radius:999px;padding:1px 6px}
   .tab[aria-selected="true"] .tab-count{background:rgba(255,255,255,.22)}
-  .panel{padding-top:22px}
+  .panel{padding-top:22px;scroll-margin-top:96px}
+  .hit-from{display:inline-block;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#5b6470;background:#f3f4f6;border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-bottom:10px;cursor:pointer;font-family:inherit}
+  .hit-from:hover{background:#16222E;color:#fff;border-color:#16222E}
   .panel-sub{margin:0 0 18px;color:#6b6b6b;font-size:.95rem}
   .tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
   .tool{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
@@ -78,19 +82,19 @@
   <div class="hm-wrap">
     <p class="eyebrow">Lindal Modul · Arkitektur</p>
     <h1>Hjelpemidler for programmene dere faktisk bruker</h1>
-    <p>59 verktøy, tillegg og oppslagsverk sortert etter program — fra pyRevit og Grasshopper til TEK17, NS 3940 og IFC-kontroll. Velg program, se hva det brukes til, og gå videre.</p>
+    <p>68 verktøy, tillegg og oppslagsverk sortert etter program — fra pyRevit og Grasshopper til TEK17, NS 3940 og IFC-kontroll. Velg program, se hva det brukes til, og gå videre.</p>
   </div>
 </section>
 
 <main class="hm-body">
   <div class="hm-wrap">
     <div class="hm-toolbar">
-      <label class="hm-search"><span>⌕</span><input type="search" id="q" placeholder="Søk i alle 59 verktøy — f.eks. «IFC», «sol», «areal»" aria-label="Søk i verktøy"></label>
+      <label class="hm-search"><span>⌕</span><input type="search" id="q" placeholder="Søk i alle 68 verktøy — f.eks. «IFC», «sol», «areal»" aria-label="Søk i verktøy"></label>
       <span class="hm-hint" id="hint">Søket går på tvers av alle faner</span>
     </div>
 
     <div class="tablist" role="tablist" aria-label="Programmer">
-      <button class="tab" role="tab" id="tab-revit" aria-controls="panel-revit" aria-selected="true" tabindex="0" data-slug="revit"><span class="tab-dot" style="background:#1c4e80"></span>Revit<span class="tab-count">9</span></button><button class="tab" role="tab" id="tab-archicad" aria-controls="panel-archicad" aria-selected="false" tabindex="-1" data-slug="archicad"><span class="tab-dot" style="background:#b45309"></span>Archicad<span class="tab-count">8</span></button><button class="tab" role="tab" id="tab-autocad" aria-controls="panel-autocad" aria-selected="false" tabindex="-1" data-slug="autocad"><span class="tab-dot" style="background:#4d87bd"></span>AutoCAD &amp; Civil 3D<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-sketchup" aria-controls="panel-sketchup" aria-selected="false" tabindex="-1" data-slug="sketchup"><span class="tab-dot" style="background:#b91c1c"></span>SketchUp<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-rhino" aria-controls="panel-rhino" aria-selected="false" tabindex="-1" data-slug="rhino"><span class="tab-dot" style="background:#7c3aed"></span>Rhino &amp; Grasshopper<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-apen-bim" aria-controls="panel-apen-bim" aria-selected="false" tabindex="-1" data-slug="apen-bim"><span class="tab-dot" style="background:#0f766e"></span>Blender &amp; åpen BIM<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-ifc" aria-controls="panel-ifc" aria-selected="false" tabindex="-1" data-slug="ifc"><span class="tab-dot" style="background:#334155"></span>IFC &amp; koordinering<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-norge" aria-controls="panel-norge" aria-selected="false" tabindex="-1" data-slug="norge"><span class="tab-dot" style="background:#166534"></span>Norsk plan, kart og regelverk<span class="tab-count">9</span></button>
+      <button class="tab" role="tab" id="tab-revit" aria-controls="panel-revit" aria-selected="true" tabindex="0" data-slug="revit"><span class="tab-dot" style="background:#1c4e80"></span>Revit<span class="tab-count">10</span></button><button class="tab" role="tab" id="tab-archicad" aria-controls="panel-archicad" aria-selected="false" tabindex="-1" data-slug="archicad"><span class="tab-dot" style="background:#b45309"></span>Archicad<span class="tab-count">8</span></button><button class="tab" role="tab" id="tab-autocad" aria-controls="panel-autocad" aria-selected="false" tabindex="-1" data-slug="autocad"><span class="tab-dot" style="background:#4d87bd"></span>AutoCAD &amp; Civil 3D<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-sketchup" aria-controls="panel-sketchup" aria-selected="false" tabindex="-1" data-slug="sketchup"><span class="tab-dot" style="background:#b91c1c"></span>SketchUp<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-rhino" aria-controls="panel-rhino" aria-selected="false" tabindex="-1" data-slug="rhino"><span class="tab-dot" style="background:#7c3aed"></span>Rhino &amp; Grasshopper<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-apen-bim" aria-controls="panel-apen-bim" aria-selected="false" tabindex="-1" data-slug="apen-bim"><span class="tab-dot" style="background:#0f766e"></span>Blender &amp; åpen BIM<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-ifc" aria-controls="panel-ifc" aria-selected="false" tabindex="-1" data-slug="ifc"><span class="tab-dot" style="background:#334155"></span>IFC &amp; koordinering<span class="tab-count">8</span></button><button class="tab" role="tab" id="tab-norge" aria-controls="panel-norge" aria-selected="false" tabindex="-1" data-slug="norge"><span class="tab-dot" style="background:#166534"></span>Norsk plan, kart og regelverk<span class="tab-count">10</span></button><button class="tab" role="tab" id="tab-kalkyle" aria-controls="panel-kalkyle" aria-selected="false" tabindex="-1" data-slug="kalkyle"><span class="tab-dot" style="background:#92400e"></span>Kalkyle &amp; økonomi<span class="tab-count">3</span></button><button class="tab" role="tab" id="tab-energi" aria-controls="panel-energi" aria-selected="false" tabindex="-1" data-slug="energi"><span class="tab-dot" style="background:#0e7490"></span>Energi &amp; innemiljø<span class="tab-count">3</span></button>
     </div>
 
     <div id="panels">
@@ -132,6 +136,10 @@
   <div class="tool-head"><h3>Autodesk Platform Services</h3><span class="lic paid">Betalt/API</span></div>
   <p>Når data skal ut av Revit og inn i eget system: henter modellgeometri og egenskaper over HTTP.</p>
   <a class="tool-link" href="https://aps.autodesk.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="naviate (symetri) betalt norsk verktøysuite oppå revit: rom- og arealhåndtering, dokumentasjon, modellkontroll og ns-tilpasninger. det norske alternativet når pyrevit blir for mye håndarbeid symetri norsk revit tillegg areal rom">
+  <div class="tool-head"><h3>Naviate (Symetri)</h3><span class="lic paid">Betalt</span></div>
+  <p>Norsk verktøysuite oppå Revit: rom- og arealhåndtering, dokumentasjon, modellkontroll og NS-tilpasninger. Det norske alternativet når pyRevit blir for mye håndarbeid.</p>
+  <a class="tool-link" href="https://www.naviate.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
 </article></div>
 </div><div class="panel" role="tabpanel" id="panel-archicad" aria-labelledby="tab-archicad" hidden>
   <p class="panel-sub">Graphisoft · vanlig på norske små og mellomstore kontor</p>
@@ -314,6 +322,10 @@
   <div class="tool-head"><h3>IfcOpenShell + IDS</h3><span class="lic oss">Åpen kilde</span></div>
   <p>Automatisk kravkontroll: skriv kravene som IDS og la skriptet svare på om modellen oppfyller dem.</p>
   <a class="tool-link" href="https://ifcopenshell.org/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="tekla structures betalt strukturell bim-modellering. ikke arkitektverktøyet, men referansemodellen du koordinerer mot — nyttig å kunne åpne og lese trimble struktur bæresystem koordinering">
+  <div class="tool-head"><h3>Tekla Structures</h3><span class="lic paid">Betalt</span></div>
+  <p>Strukturell BIM-modellering. Ikke arkitektverktøyet, men referansemodellen du koordinerer mot — nyttig å kunne åpne og lese.</p>
+  <a class="tool-link" href="https://www.tekla.com/products/tekla-structures" target="_blank" rel="noopener">Åpne nettsted ↗</a>
 </article></div>
 </div><div class="panel" role="tabpanel" id="panel-norge" aria-labelledby="tab-norge" hidden>
   <p class="panel-sub">Det som avgjør om prosjektet er gjennomførbart</p>
@@ -353,9 +365,43 @@
   <div class="tool-head"><h3>Miljødirektoratet – Naturbase</h3><span class="lic free">Gratis</span></div>
   <p>Naturtyper, arter og aktsomhetsområder. Avgjør om tomta har en blokkering du ikke så på befaringen.</p>
   <a class="tool-link" href="https://www.miljodirektoratet.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="arealplaner.no (norkart) gratis rask sjekk av reguleringsplan, planformål og eiendomsgrenser på kart — det raskeste svaret på «hva er tomta regulert til» før du bestiller planutskrift regulering planformål tomt kommuneplan">
+  <div class="tool-head"><h3>Arealplaner.no (Norkart)</h3><span class="lic free">Gratis</span></div>
+  <p>Rask sjekk av reguleringsplan, planformål og eiendomsgrenser på kart — det raskeste svaret på «hva er tomta regulert til» før du bestiller planutskrift.</p>
+  <a class="tool-link" href="https://arealplaner.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
 </article></div>
 </div>
-      <div class="panel" id="panel-search" hidden><p class="panel-sub" id="search-sub"></p><div class="tools" id="search-tools"></div><p class="empty" id="empty" hidden>Ingen treff. Prøv «Revit», «IFC», «sol» eller «areal».</p></div>
+<div class="panel" role="tabpanel" id="panel-kalkyle" aria-labelledby="tab-kalkyle" hidden>
+  <p class="panel-sub">Kalkyle og mengde — tallene som avgjør om prosjektet er gjennomførbart før du tegner det ferdig</p>
+  <div class="tools"><article class="tool" data-search="holte (eg software) betalt kalkyle, mengdeuttak og prisdatabase koblet mot ns 3451-bygningsdeler. bransjestandard for tidlig kostnadsoverslag i norge eg kalkyle ns3451 prisbok kostnad">
+  <div class="tool-head"><h3>Holte (EG Software)</h3><span class="lic paid">Betalt</span></div>
+  <p>Kalkyle, mengdeuttak og prisdatabase koblet mot NS 3451-bygningsdeler. Bransjestandard for tidlig kostnadsoverslag i Norge.</p>
+  <a class="tool-link" href="https://egsoftware.com/no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="isy calcus (norconsult digital) betalt kalkyle- og mengdeberegning med prisdatabaser, mye brukt på rådgiver- og entreprenørsiden. nyttig å kjenne formatet på — det er disse tallene du blir spurt om isy kalkyle mengde prisdatabase">
+  <div class="tool-head"><h3>ISY Calcus (Norconsult Digital)</h3><span class="lic paid">Betalt</span></div>
+  <p>Kalkyle- og mengdeberegning med prisdatabaser, mye brukt på rådgiver- og entreprenørsiden. Nyttig å kjenne formatet på — det er disse tallene du blir spurt om.</p>
+  <a class="tool-link" href="https://norconsultdigital.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="focus (sogelink) betalt norsk plattform for anbud, kalkyle og prosjektoppfølging i bygg. dukker opp når prosjektet går fra skisse til gjennomføring anbud kalkyle prosjekt styring">
+  <div class="tool-head"><h3>Focus (Sogelink)</h3><span class="lic paid">Betalt</span></div>
+  <p>Norsk plattform for anbud, kalkyle og prosjektoppfølging i bygg. Dukker opp når prosjektet går fra skisse til gjennomføring.</p>
+  <a class="tool-link" href="https://www.sogelink.com/no-no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div></div>
+      <div class="panel" role="tabpanel" id="panel-energi" aria-labelledby="tab-energi" hidden>
+  <p class="panel-sub">TEK17 stiller krav til energiramme og dagslys. Disse gir deg svaret mens du fortsatt kan flytte vegger</p>
+  <div class="tools"><article class="tool" data-search="simien (programbyggerne) betalt norsk energiberegning etter ns 3031 — verktøyet bak de fleste tek17-energirammene her til lands. du kjører den kanskje ikke selv, men du må kunne lese resultatet tek17 energiramme ns3031 simulering">
+  <div class="tool-head"><h3>SIMIEN (Programbyggerne)</h3><span class="lic paid">Betalt</span></div>
+  <p>Norsk energiberegning etter NS 3031 — verktøyet bak de fleste TEK17-energirammene her til lands. Du kjører den kanskje ikke selv, men du må kunne lese resultatet.</p>
+  <a class="tool-link" href="https://programbyggerne.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="ida ice (equa) betalt dynamisk simulering av energi, termisk komfort og dagslys. brukes når dagslyskrav og overoppheting må dokumenteres, ikke bare antas dagslys simulering termisk komfort solar">
+  <div class="tool-head"><h3>IDA ICE (EQUA)</h3><span class="lic paid">Betalt</span></div>
+  <p>Dynamisk simulering av energi, termisk komfort og dagslys. Brukes når dagslyskrav og overoppheting må dokumenteres, ikke bare antas.</p>
+  <a class="tool-link" href="https://www.equa.se/en/ida-ice" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="energyplus / openstudio åpen kilde åpen simuleringsmotor med skriptgrensesnitt. gratis grunnlag når du vil automatisere dagslys- og energiberegninger i stedet for å taste i et skjema energi simulering åpen kilde skript dagslys">
+  <div class="tool-head"><h3>EnergyPlus / OpenStudio</h3><span class="lic oss">Åpen kilde</span></div>
+  <p>Åpen simuleringsmotor med skriptgrensesnitt. Gratis grunnlag når du vil automatisere dagslys- og energiberegninger i stedet for å taste i et skjema.</p>
+  <a class="tool-link" href="https://openstudio.net/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div></div>
+            <div class="panel" id="panel-search" hidden><p class="panel-sub" id="search-sub"></p><div class="tools" id="search-tools"></div><p class="empty" id="empty" hidden>Ingen treff. Prøv «Revit», «IFC», «sol» eller «areal».</p></div>
     </div>
 
     <div class="hm-note">
@@ -395,6 +441,11 @@
       if (p.id === 'panel-search') return;
       p.hidden = p.id !== 'panel-' + slug;
     });
+    // Uten dette sto søkeresultatene og fanen synlig samtidig, med gammel teller.
+    if (q.value) {
+      q.value = '';
+      searchPanel.hidden = true;
+    }
     if (history.replaceState) history.replaceState(null, '', '#' + slug);
   }
 
@@ -430,11 +481,35 @@
     panels.forEach(function (p) { p.hidden = true; });
     searchPanel.hidden = false;
     searchTools.innerHTML = '';
-    hits.forEach(function (el) { searchTools.appendChild(el.cloneNode(true)); });
+    hits.forEach(function (el) {
+      var clone = el.cloneNode(true);
+      var owner = el.parentNode ? el.parentNode.closest('[role="tabpanel"]') : null;
+      var slug = owner ? owner.id.replace('panel-', '') : '';
+      var tabEl = document.getElementById('tab-' + slug);
+      if (tabEl) {
+        var badge = document.createElement('button');
+        badge.type = 'button';
+        badge.className = 'hit-from';
+        badge.dataset.slug = slug;
+        var lbl = tabEl.cloneNode(true);
+        Array.prototype.slice.call(lbl.querySelectorAll('.tab-count, .tab-dot')).forEach(function (x) { x.remove(); });
+        badge.textContent = lbl.textContent.trim();
+        badge.title = 'Gå til fanen ' + badge.textContent;
+        clone.insertBefore(badge, clone.firstChild);
+      }
+      searchTools.appendChild(clone);
+    });
     searchSub.textContent = hits.length + ' treff på «' + q.value.trim() + '»';
     empty.hidden = hits.length > 0;
   }
   q.addEventListener('input', runSearch);
+  searchTools.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.hit-from') : null;
+    if (!b) return;
+    ev.preventDefault();
+    selectTab(b.dataset.slug);
+    window.scrollTo({ top: document.querySelector('.tablist').offsetTop - 90, behavior: 'smooth' });
+  });
 
   var start = (location.hash || '').replace('#', '');
   if (start && document.getElementById('panel-' + start)) selectTab(start);
