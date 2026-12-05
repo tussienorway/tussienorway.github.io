@@ -400,6 +400,35 @@
   </div>
 </section>
 
+<!-- ================= DATAGRUNNLAG ================= -->
+<section id="datagrunnlag" class="services" style="background:#F7F8F9">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Åpenhet om datagrunnlaget</p>
+      <h2>Hvor tallene kommer fra — og hvor presise de er</h2>
+    </div>
+    <div class="cards">
+      <article>
+        <h3>Eiendomsgrense og gnr/bnr</h3>
+        <p>Matrikkelen via Kartverkets <code>eiendom/v1</code>-API. Grensene har en registrert nøyaktighetsklasse — står det «Grønt», er grensa ikke oppmålt, og en plassering nær grensa må kontrolleres mot oppmåling eller erklæring før den brukes i en byggesak.</p>
+      </article>
+      <article>
+        <h3>Terreng og høyder</h3>
+        <p>Kartverkets nasjonale høydemodell (DTM1) via <code>hoydedata/v1</code>. Høydene er gode nok til å se fall og terrengform, men ikke til å erstatte en landmåler ved kotehøyder på tomta.</p>
+      </article>
+      <article>
+        <h3>Bygg i nabolaget</h3>
+        <p>Bygningsomriss hentes fra OpenStreetMap, ikke fra matrikkelen. Det gir et godt bilde av bebyggelsen, men areal, byggeår og bygningstype er ikke offisielle tall — de må hentes fra matrikkelen.</p>
+      </article>
+    </div>
+    <p style="max-width:900px;margin:18px auto 0;font-size:.92rem;color:#5A5A5A">
+      <strong>Neste steg:</strong> byggeår, bruksareal (BRA) og bygningstype per bygning ligger i matrikkelen, men ikke i de åpne API-ene.
+      Kartverket gir virksomheter gratis tilgang etter søknad, og da kan tomteanalysen vise hva som faktisk står på tomta i dag
+      — ikke bare hvor grensa går.
+    </p>
+  </div>
+</section>
+
 <!-- ================= SERVICES ================= -->
 <section id="tjenester" class="services">
   <div class="wrap">
