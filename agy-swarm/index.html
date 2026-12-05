@@ -667,8 +667,9 @@
         <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-left: 3px solid var(--accent-green); border-radius: 14px; padding: 20px 22px;">
           <h3 style="font-size: 0.95rem; font-weight: 800; color: var(--accent-green); margin-bottom: 8px;">✓ Dette er målt</h3>
           <ul style="margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 0.88rem; line-height: 1.7;">
-            <li><code>pytest</code>: 76 bestått, 2 hoppet over, 0 feilet (2026-12-01)</li>
-            <li>GPU-forbruk på tussiertx: 4076 MiB av 16311 MiB, ingen modell lastet (målt 2026-12-05)</li>
+            <li><code>pytest</code> i agy-swarm: 87 bestått, 1 hoppet over, 0 feilet (tussiertx, 2026-12-05)</li>
+            <li>Modell under kjøring: <code>qwen3.5-32k:latest</code> tar 4828 MiB på GPU med 32 768 kontekst, 100 % GPU, 112 tok/s (målt 2026-12-05)</li>
+            <li>Én ende-til-ende-oppgave: «skriv <code>primes(n)</code>» → 24 linjer kode, 174 tokens på 1,6 s, 3 av 3 tester grønne (målt 2026-12-05)</li>
             <li>Agenttavla: hvem som holder hva, hentet fra <code>board-status.json</code></li>
           </ul>
         </div>
@@ -677,7 +678,7 @@
           <ul style="margin: 0; padding-left: 18px; color: var(--text-muted); font-size: 0.88rem; line-height: 1.7;">
             <li>«92 % besparelse» er en formel i <code>ComparativeBenchmarkEngine</code>, ikke en kjøring</li>
             <li>VRAM-kaken under er et budsjett-anslag, ikke en avlesning</li>
-            <li>Ingen ende-til-ende-oppgave er kjørt gjennom svermen med tids- og kostnadsmåling ennå</li>
+            <li>Full orkestrering — git worktrees, footprint-lås, <code>blackboard.sqlite</code> — er ikke kjørt: databasen finnes ikke på tussiertx. Det som er målt er den lokale arbeideren, ikke svermen</li>
           </ul>
         </div>
       </div>
@@ -735,7 +736,7 @@
               <div style="display: flex; align-items: center; gap: 8px;">
                 <strong style="color: #fff; font-size: 1.1rem;">Hermes Koordinator</strong>
                 <span class="status-badge online" id="hermes-badge">OPERATIV</span>
-                <span class="tag purple" style="font-size: 0.72rem;" id="coordinator-model-tag">Lokal koordinator: qwen3.5-32k (Ollama) · målt 2026-12-05</span>
+                <span class="tag purple" style="font-size: 0.72rem;" id="coordinator-model-tag">Lokal koordinator: qwen3.5-32k:latest · 4,2B Q4_K_M · 32k ctx · målt 2026-12-05</span>
               </div>
               <p style="color: var(--text-muted); font-size: 0.85rem; margin: 2px 0 0;" id="hermes-status-desc">
                 Kjører lokalt på RTX 5060 Ti 16 GB · Triage og vaktloop hver 2. time · 0 ubehandlede oppgaver i innboks
@@ -1007,7 +1008,7 @@
         <!-- VRAM Bar -->
         <div class="vram-bar-wrap">
           <div class="vram-bar-label">
-            <span id="vram-usage-text">Budsjett-anslag: 10.60 GB / 16.00 GB (66.3 %) — ikke en avlesning</span>
+            <span id="vram-usage-text">Målt: 4.8 GB / 16.00 GB (30 %) med qwen3.5-32k @ 32k ctx, 2026-12-05</span>
             <span id="vram-free-text" style="color: var(--accent-green);">5.40 GB fri buffer (33.7 %)</span>
           </div>
           <div class="vram-bar">
@@ -1056,6 +1057,7 @@
         Tallene kommer fra <code>ComparativeBenchmarkEngine</code>. Den bruker anslåtte tokentall og setter suksess til sann.
         Ingen live sverm, ingen API-regning og ingen GPU-måling. Kjørt på nytt 2026-12-01: 14 450 skytokens, 1 156 sjefstokens, $0.1003 mot $0.0118.
         pytest samme dag: 76 passed, 2 skipped, 0 failed.
+        Målt 2026-12-05: 87 passed, 1 skipped, 0 failed — og én reell oppgave kjørt ende-til-ende (174 tokens, 1,6 s, 3/3 tester grønne).
       </p>
 
       <div style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px; padding: 28px; overflow-x: auto;">
@@ -1135,16 +1137,16 @@ agy-swarm hardware --edition 16
     const data = {
       16: {
         total: 16.0,
-        weights: 7.70,
-        kv: 1.50,
-        cuda: 1.40,
-        used: 10.60,
-        free: 5.40,
-        cmd: "vllm serve Qwen/Qwen2.5-Coder-14B-Instruct-GPTQ-Int4 --port 8000 --gpu-memory-utilization 0.88 --max-model-len 16384 --kv-cache-dtype fp8 --enforce-eager",
-        cmdType: "vLLM FP8 (14B)",
+        weights: 3.30,
+        kv: 1.00,
+        cuda: 0.50,
+        used: 4.80,
+        free: 11.20,
+        cmd: "ollama run qwen3.5-32k   # PARAMETER num_ctx 32768 (modelfil)",
+        cmdType: "Ollama, målt 2026-12-05",
         specs: [
-          { name: "Qwen2.5-Coder-14B (Q4_K_M)", vram: "10.60 GB", ctx: "16 384 tokens", role: "Hovedkoder for features og refaktorering" },
-          { name: "Dual-Resident: 7B Coder + 7B Reasoner", vram: "10.34 GB", ctx: "8 192 tokens", role: "Samtidig koder + DeepSeek-R1 tenker (null swap-lag)" },
+          { name: "qwen3.5-32k:latest (4,2B Q4_K_M, 24 SSM + 8 attn-lag)", vram: "4.80 GB", ctx: "32 768 tokens", role: "Koordinater og kodehjelper; 112 tok/s målt" },
+          { name: "qwen3.6:35b-a3b (22 GB fil, ikke lastet)", vram: "> 16 GB", ctx: "—", role: "Passer ikke uten CPU-offload på dette kortet" },
           { name: "Gemini 4 Argon (agy CLI)", vram: "Sky (API)", ctx: "1 048 576 tokens", role: "Sjef: Arkitektur, reviews og sluttverifisering" }
         ]
       },
