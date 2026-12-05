@@ -11,6 +11,16 @@
       "fil": "lindal-modul/index.html",
       "inneholder": "ikke oppmålt",
       "hvorfor": "Grønt = teigen er ikke oppmålt. Uten denne setningen kan en arkitekt plassere huset meter feil ved grensa."
+    },
+    {
+      "fil": "lindal-modul/index.html",
+      "inneholder": "representasjonspunkt, ikke et fotavtrykk",
+      "hvorfor": "Bygningsprikkene er punkter fra Matrikkelen, ikke omriss. Uten forbeholdet leses de som fotavtrykk, og da blir avstander til nabobygg feil."
+    },
+    {
+      "fil": "lindal-modul/js/main.js",
+      "inneholder": "viser nærmeste treff",
+      "hvorfor": "Kartverkets geokoder svarer med nærmeste treff når adressen ikke finnes. Uten varselet analyseres feil tomt med ekte tall."
     }
   ]
 }
