@@ -183,11 +183,16 @@
     if (lot.outdatedUGrad) dispRisk += 14;
     dispRisk = clamp(Math.round(dispRisk), 4, 96);
 
-    // Søknadsplikt
+    // Søknadsplikt (SAK10 § 4-1 a: frittliggende <=50 m2 m/ 3m/4m høyde, eller § 4-1 b: tilbygg <=15 m2 uten varig opphold)
     let permit = 'soknadspliktig_med_ansvarsrett';
     if (violations.length > 0 || lot.coastalZone) {
       permit = 'krever_dispensasjon';
-    } else if (u.mode === 'tilbygg' && !u.habitable && u.bya <= 50 && u.gesims <= 3.0 && u.mone <= 4.0 && det.distOk) {
+    } else if (
+      u.mode === 'tilbygg' &&
+      !u.habitable &&
+      det.distOk &&
+      (u.bya <= 15 || (u.bya <= 50 && u.gesims <= 3.0 && u.mone <= 4.0))
+    ) {
       permit = 'unntatt_soknadsplikt';
     } else if (u.mode === 'tilbygg' && u.bya <= 50 && det.distOk && det.byaOk) {
       permit = 'soknadspliktig_uten_ansvarsrett';
@@ -345,7 +350,7 @@
     if (!manualChecks.length) manualChecks.push('- Standard prosjektering og nabovarsling etter valgt søknadsform.');
 
     els.arkitektBrief.value = [
-      `ARKITEKT-BRIEF · LINDAL MODUL (Jev-1.14.0 Demo)`,
+      `ARKITEKT-BRIEF · LINDAL MODUL (Morten Birkedal / Ole Einar Johnsen)`,
       `Tomt: ${lot.label} (gnr/bnr ${lot.gnrBnr})`,
       `Modus: ${u.mode === 'tilbygg' ? 'Tilbygg / Anneks' : 'Nybygg på ubebygd tomt'}`,
       `Tomteareal: ${lot.lotArea} m² | Maks BYA: ${det.maxByaSqm} m² (${lot.maxByaPct} %) | Rest-BYA før tiltak: ${det.remainingBya} m²`,
