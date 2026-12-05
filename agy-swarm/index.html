@@ -751,7 +751,7 @@
 
         <!-- Agent-Grid -->
         <h3 style="font-size: 1.2rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Aktive Agenter på Tavlen</h3>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Sanntidsvisning fra <code>status.json</code> og <code>BOARD.md</code>.</p>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Hvitelistet projeksjon fra <code>data/board-status.json</code> — alder og tidspunkt vises over. Fritekst publiseres ikke.</p>
         <div class="agent-grid" id="agents-container">
           <!-- Server-rendret fra data/board-status.json, oppdateres av JS -->
           <div class="agent-status-card">
@@ -1224,9 +1224,11 @@ agy-swarm hardware --edition 16
           if (ghRes.ok) {
             const ghData = await ghRes.json();
             renderBoard({
-              updated_at: ghData.sist_oppdatert || 'Live GitHub',
-              board_health: { status: 'FRISK', dirty_files_count: 0 },
-              coordinator: { name: 'Hermes', pending_inbox_count: 0, model: 'Qwen3.5-9B-Heretic (RTX 5060 Ti)' },
+              updated_at: ghData.sist_oppdatert || null,
+              // Reservevisning: vi vet ikke helsetilstanden til en ekstern tavle,
+              // og vi påstår ingen modell vi ikke har målt. Se funksjonsbeskrivelsen.
+              board_health: { status: 'UKJENT', dirty_files_count: 0 },
+              coordinator: { name: 'Hermes', pending_inbox_count: 0, model: null },
               agents: ghData.agents || []
             });
           }
@@ -1308,9 +1310,13 @@ agy-swarm hardware --edition 16
         const warnEl = document.getElementById('board-warning-text');
         const warns = data.board_health.warnings || [];
         const isOk = data.board_health.status === 'FRISK' && warns.length === 0;
+        // En tavle som var frisk for fire dager siden er ikke frisk nå.
+        const ageMs = relativeAge(data.updated_at);
+        const staleDays = (ageMs !== null && ageMs > 24 * 3600 * 1000) ? Math.round(ageMs / 86400000) : 0;
         if (badge) {
-          badge.textContent = isOk ? 'TAVLE STATUS: FRISK' : 'TAVLE STATUS: ' + (warns.length ? 'FRISK MED ADVARSEL' : data.board_health.status);
-          badge.style.color = isOk ? 'var(--accent-green)' : 'var(--accent-amber)';
+          const base = isOk ? 'FRISK' : (warns.length ? 'FRISK MED ADVARSEL' : (data.board_health.status || 'UKJENT'));
+          badge.textContent = 'TAVLE STATUS: ' + base + (staleDays ? ` (målt for ${staleDays} d siden)` : '');
+          badge.style.color = (isOk && !staleDays) ? 'var(--accent-green)' : 'var(--accent-amber)';
         }
         if (warnEl) {
           if (warns.length) {

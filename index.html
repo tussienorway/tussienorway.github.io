@@ -913,7 +913,7 @@
           <input type="text" id="searchInput" placeholder="Søk etter verktøy, alias, B2B-kunde..." oninput="filterCatalog()" />
         </div>
         <div class="filter-chips">
-          <button class="chip active" onclick="setCategory('all', this)">Alle (<span id="cat-count">0</span>)</button>
+          <button class="chip active" onclick="setCategory('all', this)">Alle (<span id="cat-count">25</span>)</button>
           <button class="chip" onclick="setCategory('agents', this)">Agenter & Svermer</button>
           <button class="chip" onclick="setCategory('wot', this)">Wheel of Time</button>
           <button class="chip" onclick="setCategory('b2b', this)">B2B & Kunder</button>
@@ -922,7 +922,357 @@
       </div>
 
       <div class="catalog-cards" id="catalogGrid">
-        <!-- Renderes dynamisk av JavaScript -->
+        <!-- Server-rendret fra CATALOG slik at crawlerer og lesere uten JS ser alle prosjektene -->
+        <a href="agy-swarm/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">Flaggskip</span>
+              <span class="alias-badge">ashaman</span>
+            </div>
+            <h3>AGY-Swarm v2.0</h3>
+            <p>Multi-agent produksjonssverm med isolerte Git worktrees og felles tavle.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="taaveren/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">Hermes Profiler</span>
+              <span class="alias-badge">taaveren</span>
+            </div>
+            <h3>Ta'veren Hermes WoT Profile Suite</h3>
+            <p>4 Wheel of Time Hermes-profiler (matrim, forsaken, whitecloaks, aes-sedai) med 13 parallelle sub-boter, hermes-security og memory-wiki.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="warder/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">Session Recovery</span>
+              <span class="alias-badge">warder</span>
+            </div>
+            <h3>Warder AGY Session Radar</h3>
+            <p>Sanntids sesjonsradar og oppstartsbriefing (<40ms) som varsler om uventet avbrutte sesjoner, uferdige sjekklister og aktive parallelle AGY-vinduer.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="portalstone/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">AGY Profiler</span>
+              <span class="alias-badge">portalstone</span>
+            </div>
+            <h3>Portalstone Multi-Account AGY</h3>
+            <p>Isolert multi-konto-oppsett for Antigravity CLI (agy-fam, agy-tussie, agy-majere) med felles ~/.gemini/config og urørt standardkonto.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="telaranrhiod/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">Runpod Video</span>
+              <span class="alias-badge">telaranrhiod</span>
+            </div>
+            <h3>Tel'aran'rhiod Runpod Video Engine</h3>
+            <p>Usensurert åpen-vekt videogenerering på Runpod (Wan 2.1 Apache 2.0 / LTX-Video + LoRA) integrert i Hermes med auto-teardown.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="talmanes/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">AI Finans</span>
+              <span class="alias-badge">talmanes</span>
+            </div>
+            <h3>Talmanes Money Loop Engine</h3>
+            <p>Xero-style autonom Money Loop: fakturaer, bilag, bankavstemming og JAX AI-copilot.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="cuendillar/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">Monitor</span>
+              <span class="alias-badge">cuendillar</span>
+            </div>
+            <h3>Cuendillar Screen Monitor</h3>
+            <p>Periodisk skjermbildeopptak (20s) og automatisk HTML-tidslinje for evaluering av sverm-adferd.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="rhuidean/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-mem">MCP Minne</span>
+              <span class="alias-badge">rhuidean</span>
+            </div>
+            <h3>Rhuidean Photographic Memory</h3>
+            <p>2-lags fotografisk minne med SQLite FTS5 og ChromaDB semantiske embeddings.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="heartstone/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-mem">Ultralett Minne</span>
+              <span class="alias-badge">heartstone</span>
+            </div>
+            <h3>Heartstone (Cuendillar Engine)</h3>
+            <p>Frittstående C99 SSE2 + SQLite FTS5 langtidsminne uten LLM/ONNX (12,8 MB privat RAM og 15,8 ms p50 ved 100k poster).</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="balefire/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">Auto-Pruner</span>
+              <span class="alias-badge">balefire</span>
+            </div>
+            <h3>Balefire Skill Pruner</h3>
+            <p>Automatisk sanering av inaktive agy-skills for å minimere kontekst-kostnader.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="code-trust-evaluator/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Sikkerhet</span>
+              <span class="alias-badge">hurin</span>
+            </div>
+            <h3>Hurin Code Trust Evaluator</h3>
+            <p>Autonom evaluator for tredjepartskode og agent-prompts før lokal kjøring.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="blacktower/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">Agent OS</span>
+              <span class="alias-badge">blacktower</span>
+            </div>
+            <h3>Blacktower SuperGrok OS</h3>
+            <p>Kontrolltårn og runtime for parallelle Grok og Gemini-agenter.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="b2b-showroom/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">Showroom</span>
+              
+            </div>
+            <h3>B2B Showroom (100+ Bedrifter)</h3>
+            <p>Komplett katalog med 100+ skreddersydde AI-prospekter, kalkyler og løsningsforslag for norsk næringsliv.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="svarflyt.no/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Kundeportal</span>
+              
+            </div>
+            <h3>Svarflyt.no</h3>
+            <p>Automatisert kundedialog, AI-triage og responsflyt for profesjonelle tjenesteleverandører.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="profiltoy/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">3D & E-Com</span>
+              
+            </div>
+            <h3>Profiltøy 3D Studio & B2B Plattform</h3>
+            <p>3D-produktkonfigurator og høy-margin arbitrage-katalog for profiltøy og bedriftsklær.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="naf-arendal/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Kundefront & Portal</span>
+              
+            </div>
+            <h3>NAF Arendal & Nora AI</h3>
+            <p>Intelligent verkstedbooking, bildiagnose-AI og mekanikerportal med delekatalog.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="lindal-modul/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Arkitektur & BIM</span>
+              <span class="alias-badge">ogier</span>
+            </div>
+            <h3>Lindal Modul AI</h3>
+            <p>AI-tomteplanlegger (Kartverket, tilbygg vs. nybygg), 3D modulkonfigurator og AI IFC-Eksportvask (NS 3451, IFC2X3/IFC4, glTF).</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="agder-bilberging/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Beredskap</span>
+              
+            </div>
+            <h3>Agder Bilberging AI</h3>
+            <p>Døgnkontinuerlig autonom bergingstriage, posisjonsestimering og flåteallokering.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="open-source/odysseus/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">PR #6955</span>
+              
+            </div>
+            <h3>Odysseus Upstream Contribution</h3>
+            <p>Open source bidrag for multi-session state integrity og minnehåndtering i AI agent-rammeverk.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="agy-smart-kit/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">Verktøysett</span>
+              <span class="alias-badge">terangreal</span>
+            </div>
+            <h3>AGY Smart Kit</h3>
+            <p>To-stegs prompt refining pipeline og automatisert capability discovery for Gemini og Claude.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="hermes-install-center/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">Distro</span>
+              
+            </div>
+            <h3>Hermes Install Center</h3>
+            <p>Uavhengig AI-agent distribusjon med integrert ferdighetsbibliotek og lokal CLI.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="hornofvalere/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">Hardware</span>
+              <span class="alias-badge">hornofvalere</span>
+            </div>
+            <h3>Horn of Valere</h3>
+            <p>Automatisk HDMI- og TV-lydruting ved display-svitsj og sovemodus.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="laserkatt/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Hardware & Spill</span>
+              
+            </div>
+            <h3>ARNE FX Laserkatt</h3>
+            <p>Interaktivt GPU-akselerert spill designet for ID-Cooling LCD og RTX 5070 Ti.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="cloudroom/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">Video Briefing</span>
+              
+            </div>
+            <h3>Cloudroom Agent Distro</h3>
+            <p>Visuell arkitekturpitch og demonstrasjon av autonome AI-arbeidsflyter.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="gleeman/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Tale-til-tekst</span>
+              
+            </div>
+            <h3>Diktat (gleeman)</h3>
+            <p>Helt lokal norsk diktering: whisper.cpp på GPU med nb-whisper-medium, VAD og X11-hurtigtast.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -1182,6 +1532,16 @@
         alias: null,
         desc: "Visuell arkitekturpitch og demonstrasjon av autonome AI-arbeidsflyter.",
         link: "cloudroom/"
+      },
+      {
+        id: "gleeman",
+        title: "Diktat (gleeman)",
+        category: "opensource",
+        badge: "Tale-til-tekst",
+        badgeClass: "tag-sec",
+        alias: null,
+        desc: "Helt lokal norsk diktering: whisper.cpp på GPU med nb-whisper-medium, VAD og X11-hurtigtast.",
+        link: "gleeman/"
       }
     ];
 
