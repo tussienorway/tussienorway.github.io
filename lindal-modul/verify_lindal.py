@@ -244,7 +244,15 @@ print("PASS: Alle Node.js enhets- og JSDOM E2E-tester bestått!")
 
 # TEST 11: Kjør Pytest + IfcOpenShell C++ EXPRESS BIM-skjemavalidering
 print("\n[TEST 11] Kjører Pytest + C++ IfcOpenShell BIM-validering (qa/test_ifc_validation.py)...")
-py_res = subprocess.run([sys.executable, "-B", "-m", "pytest", os.path.join(DIR, "qa/test_ifc_validation.py"), "-q"], capture_output=True, text=True)
+py_exe = sys.executable
+# Fallback til /usr/bin/python3 hvis venv mangler pytest
+try:
+    subprocess.run([py_exe, "-c", "import pytest"], capture_output=True, check=True)
+except Exception:
+    if os.path.exists("/usr/bin/python3"):
+        py_exe = "/usr/bin/python3"
+
+py_res = subprocess.run([py_exe, "-B", "-m", "pytest", os.path.join(DIR, "qa/test_ifc_validation.py"), "-q"], capture_output=True, text=True)
 if py_res.returncode != 0:
     print(py_res.stdout)
     print(py_res.stderr)
