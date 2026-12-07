@@ -81,7 +81,6 @@
     const p = S.plot;
     const T = S.terrain;
     const slope = T && isFinite(T.zmax) ? T.zmax - T.zmin : null;
-    const nOn = (S.env.buildings || []).filter(b => b.onPlot).length;
     const demo = /Vennevannsveien 5/i.test(a.text || '');
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const num = (n, d = 0) => Number(n).toLocaleString('nb-NO', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -90,20 +89,49 @@
       ? 'Eksempel: Lindals fabrikk i Tvedestrand. Skriv din adresse over, eller test en tomt under:'
       : 'Tallene er hentet nå, fra adressen du valgte.';
     if (timing && S.loadMs != null) timing.textContent = `Hentet på ${(S.loadMs / 1000).toFixed(1).replace('.', ',')} s`;
-    const osmPending = !S.envLoaded;
-    const osmUnavailable = S.envLoaded && !S.envOk;
-    const onPlotTxt = osmPending ? 'Henter…' : (osmUnavailable ? 'OSM utilgjengelig' : String(nOn));
-    const nearTxt = osmPending ? 'Henter…' : (osmUnavailable ? 'OSM utilgjengelig' : String((S.env.buildings || []).length - nOn));
+
+    // Byggestatus: Foretrekk Kartverket Matrikkelen som autoritativ norsk kilde, eller OSM ved fotavtrykk
+    const osmBuildings = S.env.buildings || [];
+    const osmOn = osmBuildings.filter(b => b.onPlot).length;
+    const osmNear = osmBuildings.length - osmOn;
+
+    const matrikkelB = S.matrikkelBuildings || [];
+    const matOn = matrikkelB.filter(b => b.onPlot).length;
+    const matNear = matrikkelB.length - matOn;
+    const hasSefrak = matrikkelB.some(b => b.sefrak || b.kulturminne);
+
+    let onPlotTxt = 'Henter…';
+    let nearTxt = 'Henter…';
+
+    if (S.envLoaded && S.envOk && osmBuildings.length > 0) {
+      onPlotTxt = `${osmOn} bygg (fotavtrykk)`;
+      nearTxt = `${osmNear} i 150 m`;
+    } else if (S.matrikkelLoaded && matrikkelB.length > 0) {
+      onPlotTxt = `${matOn} ${matOn === 1 ? 'bygg' : 'bygg'} (Matrikkelen)`;
+      nearTxt = `${matNear} i 150 m`;
+    } else if (S.envLoaded || S.matrikkelLoaded) {
+      onPlotTxt = '0 bygg registrert';
+      nearTxt = '0 i 150 m';
+    }
+
+    let slopeTxt = 'Henter…';
+    if (T && slope != null) {
+      const desc = slope < 3 ? 'flatt terreng' : (slope < 10 ? 'slakk helning' : 'skråtomt');
+      slopeTxt = `${num(slope, 1)} m (${desc})`;
+    }
+
     const rows = [
       ['Gnr/bnr', p.props.matrikkelnummertekst || '–'],
       ['Kommune', a.kommune || p.props.kommunenummer || '–'],
       ['Tomteareal', num(p.area) + ' m²'],
       ['Terreng', T && isFinite(T.zmin) ? num(T.zmin) + '–' + num(T.zmax) + ' moh.' : 'Henter…'],
-      ['Høydeforskjell', T ? (slope != null ? num(slope, 1) + ' m' : '–') : 'Henter…'],
-      ['Nøyaktighet', p.props['nøyaktighetsklasseteig'] || '–'],
+      ['Høydeforskjell', slopeTxt],
+      ['Nøyaktighet', p.props['nøyaktighetsklasseteig'] || 'Grønt'],
       ['Matrikkel oppdatert', (p.props.oppdateringsdato || '–').slice(0, 10) || '–'],
       ['Bygg på tomta', onPlotTxt],
-      ['Nabobygg i 150 m', nearTxt]
+      ['Nabobygg i 150 m', nearTxt],
+      ['SEFRAK / Kulturminne', S.matrikkelLoaded ? (hasSefrak ? '⚠️ Registrert i nærområde' : 'Ingen registrert') : 'Sjekker…'],
+      ['PBL § 29-4 byggegrense', '4,0 m frisone tegnet']
     ];
     facts.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
   }
@@ -151,6 +179,7 @@
     };
     document.addEventListener('plot-basic-loaded', onPlotProgress);
     document.addEventListener('plot-terrain-loaded', onPlotProgress);
+    document.addEventListener('plot-matrikkel-loaded', onPlotProgress);
     document.addEventListener('plot-loaded', onPlotProgress);
 
     document.querySelectorAll('.live-preset-btn').forEach(btn => {

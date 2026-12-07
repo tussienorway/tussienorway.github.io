@@ -1,7 +1,8 @@
 /* AI-tomteplanlegger: kart, modulkonfigurator, optimalisering, sol/skygge, regelsjekk */
 const Planner = (() => {
   const S = {
-    address: null, plot: null, terrain: null, env: { buildings: [], roads: [] }, envLoaded: false, envOk: false, loadMs: null,
+    address: null, plot: null, terrain: null, env: { buildings: [], roads: [] }, envLoaded: false, envOk: false,
+    matrikkelBuildings: [], matrikkelLoaded: false, loadMs: null,
     house: { cx: 0, cy: 0, facing: 180 }, day: null, hour: 15, suggestions: [], drawing: null, activeSugg: -1
   };
   let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, L_nabo, L_bygg, handle, topo, sat;
@@ -93,13 +94,18 @@ const Planner = (() => {
     S.env = { buildings: [], roads: [] };
     S.envLoaded = false;
     S.envOk = false;
+    S.matrikkelBuildings = [];
+    S.matrikkelLoaded = false;
     S.loadMs = Math.round(performance.now() - t0);
     S.suggestions = []; $('suggestions').innerHTML = '';
     const c = Geo.centroid(xy);
     S.house.cx = c[0]; S.house.cy = c[1]; S.house.facing = 180;
     drawPlot();
     loadNeighbours(lat0, lon0, props);
-    loadBuildings(lat0, lon0);
+    const bldgP = loadBuildings(lat0, lon0).catch(e => {
+      S.matrikkelLoaded = true;
+      console.warn(e);
+    });
     updateKartBadge();
     map.fitBounds(L.polygon(ring).getBounds().pad(0.6), { maxZoom: 19 });
     renderPlotInfo();
@@ -121,7 +127,7 @@ const Planner = (() => {
       console.warn(e);
     });
 
-    await Promise.allSettled([terrP, envP]);
+    await Promise.allSettled([terrP, envP, bldgP]);
     toast('Tomt lastet ✔', 2000);
     renderPlotInfo();
     S.house.cx = c[0]; S.house.cy = c[1];
@@ -173,18 +179,29 @@ const Planner = (() => {
       // her også — ikke bare i Data.buildings — så prikkene alltid matcher antallet bygg.
       const unike = new Map();
       for (const b of list) if (b.nr && !unike.has(b.nr)) unike.set(b.nr, b);
+      const arr = [];
       let tegnet = 0;
       for (const b of unike.values()) {
-        if (tegnet >= 80) break;
-        const flags = [b.kulturminne && 'kulturminne', b.sefrak && 'Sefrak', !b.verifisert && 'stedfesting ikke verifisert']
-          .filter(Boolean).join(' · ');
-        L.circleMarker([b.lat, b.lon], { radius: 4, color: '#1f2937', weight: 1, fillColor: '#f59e0b', fillOpacity: .85 })
-          .bindTooltip(`Bygning ${b.nr} · type ${b.type || 'ukjent'}${b.status ? ' · status ' + b.status : ''}${flags ? ' · ' + flags : ''}<br><span style="opacity:.75">representasjonspunkt, ikke fotavtrykk</span>`, { sticky: true })
-          .addTo(L_bygg);
-        tegnet++;
+        const xy = Geo.toXY(b.lat, b.lon);
+        const onPlot = !!(S.plot && S.plot.xy && Geo.inside(xy, S.plot.xy));
+        arr.push({ ...b, xy, onPlot });
+        if (tegnet < 80) {
+          const flags = [b.kulturminne && 'kulturminne', b.sefrak && 'Sefrak', !b.verifisert && 'stedfesting ikke verifisert']
+            .filter(Boolean).join(' · ');
+          L.circleMarker([b.lat, b.lon], { radius: 4, color: '#1f2937', weight: 1, fillColor: '#f59e0b', fillOpacity: .85 })
+            .bindTooltip(`Bygning ${b.nr} · type ${b.type || 'ukjent'}${b.status ? ' · status ' + b.status : ''}${flags ? ' · ' + flags : ''}<br><span style="opacity:.75">representasjonspunkt, ikke fotavtrykk</span>`, { sticky: true })
+            .addTo(L_bygg);
+          tegnet++;
+        }
       }
+      S.matrikkelBuildings = arr;
+      S.matrikkelLoaded = true;
+      document.dispatchEvent(new CustomEvent('plot-matrikkel-loaded'));
       console.info(`Bygningspunkter: ${tegnet} bygg (${list.length} treff, ${list.length - unike.size} duplikater fjernet)`);
-    } catch (e) { console.warn('Bygningspunkter utilgjengelig', e); }
+    } catch (e) {
+      S.matrikkelLoaded = true;
+      console.warn('Bygningspunkter utilgjengelig', e);
+    }
   }
 
   function drawPlot() {

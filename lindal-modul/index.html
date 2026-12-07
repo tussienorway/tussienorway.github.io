@@ -25,8 +25,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="css/style.css?v=20261205c">
-<link rel="stylesheet" href="css/planner.css?v=20261205">
+<link rel="stylesheet" href="css/style.css?v=20261207">
+<link rel="stylesheet" href="css/planner.css?v=20261207">
 </head>
 <body>
 
@@ -76,6 +76,14 @@
     <div class="caps-grid">
       <article class="live-card" id="liveKart">
         <p class="src-line"><span class="live-dot" aria-hidden="true"></span> Hentes automatisk · Kartverket / Geonorge <span id="liveTiming" class="live-timing"></span></p>
+        <div class="live-badges">
+          <span class="live-badge">🏛 Matrikkelteig</span>
+          <span class="live-badge">⛰️ DTM1 1×1m terreng</span>
+          <span class="live-badge">🏘️ Matrikkelbygg &amp; SEFRAK</span>
+          <span class="live-badge">📏 PBL § 29-4 frisone</span>
+          <span class="live-badge">☀️ 365d Sol</span>
+          <span class="live-badge">📐 BIM / IFC</span>
+        </div>
         <h3 id="liveTitle">Henter eksempel fra Kartverket…</h3>
         <p class="hint" id="liveNote">Eksempel: fabrikken i Tvedestrand. Skriv en adresse over, eller test en tomt under:</p>
         <div class="live-presets" id="livePresets">
@@ -84,17 +92,22 @@
           <button type="button" class="live-preset-btn" data-q="Flødevigveien 20, His">Kysttomt Arendal</button>
         </div>
         <div id="liveFacts" class="kv-list"></div>
+        <div class="live-actions">
+          <a href="#planlegger" class="live-action-btn">📐 Test i 3D-planlegger ↓</a>
+          <a href="#regulering" class="live-action-btn">⚖️ Sjekk regulering &amp; BYA ↓</a>
+          <a href="studio.html" class="live-action-btn">🏛️ Åpne Studio ↗</a>
+        </div>
         <p class="hint live-caveat">Veiledende. Reguleringsplan og kommunens vedtak hentes ikke automatisk.</p>
       </article>
       <div class="cap-list">
-        <article class="cap"><span class="src">Kartverket · eiendom</span><b>Tomtegrense</b><p>Teigen tegnes på kartet fra matrikkelen. Ikke en frihåndstegning, med mindre oppslaget ikke treffer.</p></article>
-        <article class="cap"><span class="src">Kartverket · matrikkel</span><b>Gnr/bnr og nøyaktighet</b><p>Gårds- og bruksnummer, kommune, nøyaktighetsklasse og datoen teigen sist ble oppdatert.</p></article>
-        <article class="cap"><span class="src">Kartverket · høydedata</span><b>Terreng på tomta</b><p>DTM1-høyder gir moh. og høydeforskjell. Det er grunnlaget for hvor mye som må graves.</p></article>
-        <article class="cap"><span class="src">OpenStreetMap</span><b>Nabobygg og vei</b><p>Eksisterende bygg på tomta, naboer innen 150 meter, og avstand til kjørbar vei.</p></article>
-        <article class="cap"><span class="src">Egen solmodell</span><b>Sol og skygge</b><p>Vårjevndøgn, sankthans, høst og vinter. Dra i klokken, eller spill av dagen.</p></article>
-        <article class="cap"><span class="src">Plan- og bygningsloven</span><b>Avstand og BYA</b><p>Sjekk mot § 29-4 og valgt utnyttelse. Faller planen utenfor, sier vi fra — vi later ikke som kommunen har godkjent.</p></article>
-        <article class="cap"><span class="src">Plassering</span><b>AI foreslår, du flytter</b><p>Sol, hage, terreng, innkjørsel og utsikt veies. Huset kan dras og roteres etterpå.</p></article>
-        <article class="cap"><span class="src">Modul og arkitekt</span><b>Ekte 3D IFC, NS 3451 og AI-vask</b><p>Eksporter gyldig IFC2X3/IFC4 og glTF, eller vask rå Archicad/Revit-filer i vår <a href="ifc-arkitekt.html">AI IFC-Eksportvask ↗</a>.</p></article>
+        <article class="cap"><span class="src">Kartverket · eiendom</span><b>Tomtegrense &amp; Teig</b><p>Eiendommen hentes direkte via WFS fra Kartverket og tegnes på kartet med eksakt geometri, nøyaktighetsklasse og areal.</p></article>
+        <article class="cap"><span class="src">Kartverket · matrikkel</span><b>Gnr/bnr &amp; Matrikkeldata</b><p>Gårds- og bruksnummer, kommunenummer, teigareal og dato for siste matrikkeloppdatering fylles automatisk inn.</p></article>
+        <article class="cap"><span class="src">Kartverket · høydedata</span><b>DTM1 Terrenganalyse</b><p>Nasjonal detaljert høydemodell (1×1 m laser) beregner kotehøyder, helningsgrad og automatisk vurdering av gravebehov/skråtomt.</p></article>
+        <article class="cap"><span class="src">Kartverket &amp; OSM</span><b>Bygningsregister &amp; SEFRAK</b><p>Eksisterende bygg på tomta, nabobygg i 150 m radius og automatisk avklaring av kulturminne- og SEFRAK-heftelser.</p></article>
+        <article class="cap"><span class="src">Egen solmodell</span><b>365 dagers sol &amp; skygge</b><p>Vårjevndøgn, sankthans, høst og vintersolverv. Simulerer reell solbane og skyggekast på modulen og tomta time for time.</p></article>
+        <article class="cap"><span class="src">Plan- og bygningsloven</span><b>PBL § 29-4 &amp; SAK10 Regelkontroll</b><p>Automatisk 4-meters frisone mot nabogrenser, BYA- og mønehøyde-kontroll, samt unntaksvurdering etter SAK10 § 4-1.</p></article>
+        <article class="cap"><span class="src">AI-plassering</span><b>Optimalisert modulplassering</b><p>Vekter solforhold, terrenghelning, nabogrenser og utsikt. Modulen kan dras, roteres og finjusteres fritt i 2D og 3D.</p></article>
+        <article class="cap"><span class="src">BIM &amp; Produksjon</span><b>Ekte 3D IFC, NS 3451 &amp; AI-vask</b><p>Generer sertifisert IFC2X3/IFC4, glTF 2.0 og OBJ for Archicad/Revit, eller vask rå BIM-modeller i vår <a href="ifc-arkitekt.html">AI IFC-Eksportvask ↗</a>.</p></article>
       </div>
     </div>
 
@@ -518,8 +531,8 @@
 <script src="js/ifc-engine.js?v=20261205h"></script>
 <script src="js/regulation.js?v=20261205h"></script>
 <script src="js/viewer3d.js?v=20261205h"></script>
-<script src="js/planner.js?v=20261205h"></script>
-<script src="js/ai.js?v=20261205h"></script>
-<script src="js/main.js?v=20261205h"></script>
+<script src="js/planner.js?v=20261207"></script>
+<script src="js/ai.js?v=20261207"></script>
+<script src="js/main.js?v=20261207"></script>
 </body>
 </html>
