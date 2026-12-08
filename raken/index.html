@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Raken — Realistisk Helikopter- og Flysimulator (RealFlight InterLink Plus)</title>
+  <title>Raken v2.0.0 — Realistisk Helikopter- og Flysimulator (RealFlight InterLink Plus)</title>
   <link rel="canonical" href="https://tussienorway.github.io/raken/" />
   <meta name="description" content="Realistisk 240 Hz 3D helikopter- og flysimulator med 1.-persons cockpit og rå Linux evdev-støtte for RealFlight InterLink Plus (061c:0010)." />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Raken — Realistisk Helikopter- og Flysimulator" />
-  <meta property="og:description" content="240 Hz Blade Element Momentum Theory (BEMT) helikopterfysikk, STOL bush-fly, Blender 3D-cockpit og rå evdev RealFlight InterLink Plus-bro." />
+  <meta property="og:title" content="Raken v2.0.0 — Realistisk Helikopter- og Flysimulator" />
+  <meta property="og:description" content="240 Hz BEMT helikopterfysikk, STOL bush-fly, Moving Map + Flight Path Vector, KV Nordkapp dekkslanding, Instant 3D Replay og rå evdev RealFlight InterLink Plus-bro." />
   <meta property="og:url" content="https://tussienorway.github.io/raken/" />
   <meta property="og:image" content="https://tussienorway.github.io/assets/og-default.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -24,34 +24,33 @@
 </head>
 <body>
   <p><a href="../">&larr; Tilbake til tussienorway.github.io</a></p>
-  <span class="badge">Wheel of Time Alias: raken</span>
+  <span class="badge">Wheel of Time Alias: raken</span> <span class="badge">v2.0.0 på GitHub</span>
   <h1>Raken — Realistisk Helikopter- og Flysimulator</h1>
+  <p>Kildekode &amp; utgivelser (<code>v1.0.0</code> &rarr; <code>v2.0.0</code>): <a href="https://github.com/tussienorway/raken-sim">github.com/tussienorway/raken-sim</a></p>
 
   <h2>1. Hva som er laget</h2>
   <p>En komplett 240 Hz 3D helikopter- og flysimulator i <code>/home/tussie/prosjekter/raken-sim</code> bygget spesifikt rundt fysisk <strong>RealFlight InterLink Plus (<code>061c:0010</code>)</strong> og førstepersons 3D-cockpit:</p>
   <ul>
-    <li><strong>Rå Linux <code>evdev</code>-bro (0 % maskinvare-dødsone):</strong> <code>server/evdev_interlink.py</code> + WebSocket <code>/ws/interlink</code> leser direkte fra <code>/dev/input/event*</code> og omgår Linux <code>joydev</code> sin 12 % senter-dødsone (<code>flat=15</code>), med auto-tarering av fjærsentrerte akser og 4-stegs kalibreringsveiviser (<code>K</code>).</li>
-    <li><strong>240 Hz BEMT helikopterfysikk (H125-klasse):</strong> 12-asimut &times; 5-radial Blade Element Momentum Theory, Tip-Path-Plane flapping, Effective Translational Lift (ETL), Cheeseman-Bennett Ground Effect (IGE), Vortex Ring State (VRS), halerotor anti-torque &amp; LTE, sprag-clutch autorotasjon, og 4-punkts meier med dynamisk rollover.</li>
-    <li><strong>6-panels STOL Bush-Fly:</strong> Strip-teori vinger, propwash på høyde-/sideror, flaps (dreiehjul), stall-buffet og 3-punkts halehjulunderstell.</li>
-    <li><strong>1.-persons Blender 3D-cockpit &amp; GLSL-verden:</strong> Bevegelig syklisk stikke, collective/gass og pedaler i sanntid, skarp EFIS/PFD + Hover-Drift radar, Rayleigh/Mie himmel, fjordvann-shader med rotor-downwash-ringer, 3 200 instansierte grantrær, 3D aero-vektor-inspektør (<code>V</code>), prosedyregenerert WebAudio rotor-/BVI-/turbinlyd og 5 treningsscenarioer (<code>F1</code>–<code>F5</code>).</li>
+    <li><strong>Rå Linux <code>evdev</code>-bro (0 % dødsone):</strong> <code>server/evdev_interlink.py</code> + WebSocket <code>/ws/interlink</code> leser direkte fra <code>/dev/input/event*</code> uten <code>joydev</code> sitt 12 % senterfilter, med auto-tarering, 4-stegs kalibrering (<code>K</code>) og Helikopter <strong>Force Trim (<code>B</code>)</strong>.</li>
+    <li><strong>240 Hz BEMT helikopterfysikk (H125-klasse):</strong> 12-asimut &times; 5-radial BEMT med ekte asimutal syklisk fjæring (retreating blade stall), TPP flapping, IGE, ETL, VRS + <strong>Vuichard lateral redning</strong>, halerotor/LTE, sprag-clutch autorotasjon, <strong>Cold &amp; Dark oppstart med statisk blade droop (<code>G</code>)</strong>, og 4-punkts meier med dynamisk rollover.</li>
+    <li><strong>STOL Bush-Fly:</strong> 6-panels vingeteori med PT6A-klasse skyvekraft, propwash, flaps, stall-buffet og 3-punkts halehjulunderstell.</li>
+    <li><strong>1280&times;512 Dual PFD/MFD &amp; GLSL-verden:</strong> Grønn <strong>Flight Path Vector (&#8854;)</strong>, <strong>Taktisk Moving Map (<code>Tab</code>)</strong>, Slip/Skid-kule, dobbelnål <code>NR</code>/<code>NG</code>, 440&times;440 fjordfjell, 3-lags grantrær, PAPI-lys, seilende <strong>Kystvakt-fregatt (<code>KV Nordkapp</code>, <code>F6</code>)</strong>, <strong>45s Black-Box 3D Reprise (<code>P</code>)</strong>, Nordnorsk snøbyge (<code>storm</code>), og prosedyregenerert WebAudio rotor-/BVI-/turbinlyd.</li>
   </ul>
 
   <h2>2. Hvordan man starter og bruker det</h2>
-  <p>Start simulatoren direkte fra terminalen (starter lokal server på <code>127.0.0.1:8795</code> og åpner dedikert GPU-appvindu):</p>
   <pre><code>raken</code></pre>
-  <p>Nyttige styringsflagg og hurtigtaster:</p>
   <pre><code>raken --status       # Vis live InterLink Plus evdev-telemetri
 raken --serve-only   # Start kun bakgrunnsserver på http://127.0.0.1:8795
 raken --stop         # Stopp bakgrunnsserver</code></pre>
   <ul>
     <li><strong>1 / 2:</strong> Bytt mellom Helikopter H125 og STOL Bush-Fly</li>
-    <li><strong>F1–F5:</strong> Velg scenario (Fjord Flyplass, Presisjons-Hover, Oljeplattform i Sidevind, Alpin Fjelltopp 680m, Autorotasjon)</li>
-    <li><strong>F / X / K / Space:</strong> Flymodus (HeliSAS / Rå Mekanisk / 3D Idle-Up), Motor-kutt (autorotasjon), Kalibrering, Sentrer stikker</li>
-    <li><strong>C / V / T / L:</strong> Kamera (Cockpit 1P / Følge / Spot), 3D Aero-vektorer, Tid &amp; vær, Søkelys</li>
+    <li><strong>F1–F6:</strong> Scenarioer (Fjord, Hover, Oljeplattform, Fjelltopp 680m, Autorotasjon, <code>KV Nordkapp</code>)</li>
+    <li><strong>F / B / G / X:</strong> Flymodus, Force Trim (<code>Alt+B</code> nullstiller), Kaldstart, Motor-kutt (autorotasjon)</li>
+    <li><strong>Tab / P / C / V / T / L / K / Space:</strong> MFD-kart, Reprise, Kamera, 3D Aero-vektorer, Vær, Søkelys, Kalibrering, Sentrer</li>
   </ul>
 
   <h2>3. Alias (Wheel of Time)</h2>
   <p><strong>Alias:</strong> <code>raken</code> &rarr; <code>/home/tussie/bin/raken</code></p>
-  <p><em>Opprinnelse:</em> I <em>The Wheel of Time</em> er <strong>Raken</strong> Seanchan-hærens flygende himmelspeidere (og <em>Morat'raken</em> er pilotene som mestrer dem i vind og strid) — et passende navn for Tussies realistiske helikopter- og flysimulator.</p>
+  <p><em>Opprinnelse:</em> I <em>The Wheel of Time</em> er <strong>Raken</strong> Seanchan-hærens flygende himmelspeidere (og <em>Morat'raken</em> er pilotene som mestrer dem i vind og strid).</p>
 </body>
 </html>
