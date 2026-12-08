@@ -197,8 +197,11 @@ Henvendelse til: Lindal Modul AS (Morten Birkedal / Ole Einar Johnsen)
 - Dimensjoner: Fotavtrykk ${c.hus.fotavtrykk} (BYA ${c.hus.BYA_m2} m², BRA ca. ${c.hus.BRA_m2} m²)
 - Gesims- og mønehøyde: ${c.hus.gesims_m} m / ${c.hus.mone_m} m
 
-2. TOMTE- OG TERRENGFORHOLD:
+2. TOMTE- OG TERRENGFORHOLD (KARTVERKET & GEONORGE):
+- Datagrunnlag: Kartverket Matrikkelen (WFS) & DTM1 1×1m nasjonal laserskanning
 - Tomteareal: ${c.tomteareal_m2} m², terrengfall over tomt: ${c.hoydeforskjell_tomt_m ?? '–'} m
+- Eksisterende bebyggelse: ${c.eksisterende_bygg_paa_tomta} bygg på tomta, ${c.nabobygg} nabobygg registrert
+- Kulturminne / SEFRAK: ${c.sefrak_status || 'Ingen kulturminneheftelser registrert'}
 - Terrengfall under bygget: ${p.terrengfall_under_hus_m} m
 - Hovedfasade orientert mot: ${p.hovedfasade_mot}
 - Hageareal foran fasade: ca. ${p.hage_foran_m} m

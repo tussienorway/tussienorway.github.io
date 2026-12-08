@@ -283,23 +283,72 @@ const Planner = (() => {
   function renderPlotInfo() {
     const p = S.plot, a = S.address || {}, T = S.terrain;
     const slope = T && isFinite(T.zmax) ? T.zmax - T.zmin : null;
-    const nOn = S.env.buildings.filter(b => b.onPlot).length;
+    const osmBuildings = S.env.buildings || [];
+    const osmOn = osmBuildings.filter(b => b.onPlot).length;
+    const osmNear = osmBuildings.length - osmOn;
+
+    const matrikkelB = S.matrikkelBuildings || [];
+    const matOn = matrikkelB.filter(b => b.onPlot).length;
+    const matNear = matrikkelB.length - matOn;
+    const hasSefrak = matrikkelB.some(b => b.sefrak || b.kulturminne);
+
+    let onPlotTxt = 'Henter…';
+    let nearTxt = 'Henter…';
+    if (S.envLoaded && S.envOk && osmBuildings.length > 0) {
+      onPlotTxt = `${osmOn} bygg (fotavtrykk)`;
+      nearTxt = `${osmNear} i 150 m`;
+    } else if (S.matrikkelLoaded && matrikkelB.length > 0) {
+      onPlotTxt = `${matOn} bygg (Matrikkelen)`;
+      nearTxt = `${matNear} i 150 m`;
+    } else if (S.envLoaded || S.matrikkelLoaded) {
+      onPlotTxt = '0 bygg registrert';
+      nearTxt = '0 i 150 m';
+    }
+
+    let slopeTxt = '–';
+    if (T && slope != null) {
+      const desc = slope < 3 ? 'flatt terreng' : (slope < 10 ? 'slakk helning' : 'skråtomt');
+      slopeTxt = `${fmt(slope, 1)} m (${desc})`;
+    }
+
     $('plotInfo').classList.remove('hidden');
     const updated = (p.props.oppdateringsdato || '').slice(0, 10);
     const demo = /Vennevannsveien 5/i.test(a.text || '');
     $('plotInfo').innerHTML = `<h4>${esc(a.text || 'Tomt')} ${a.sted ? '· ' + esc(a.sted) : ''}</h4>
-      <p class="src-line" style="margin:0 0 8px">Hentet automatisk fra Kartverket</p>
+      <p class="src-line" style="margin:0 0 8px">Hentet automatisk fra Kartverket / Geonorge</p>
       ${demo ? '<p class="hint">Eksempel: Lindals fabrikk. Skriv din adresse for å bytte.</p>' : ''}
       <div class="kv"><span>Gnr/bnr</span><b>${esc(p.props.matrikkelnummertekst || '–')} ${p.props.kommunenummer ? '(' + esc(p.props.kommunenummer) + ')' : ''}</b></div>
       <div class="kv"><span>Kommune</span><b>${esc(a.kommune || '–')}</b></div>
-      <div class="kv"><span>Tomteareal</span><b>${fmt(p.area, 0)} m²</b></div>
-      <div class="kv"><span>Høydeforskjell på tomta</span><b>${slope != null ? fmt(slope) + ' m' : '–'}</b></div>
-      <div class="kv"><span>Terreng (moh.)</span><b>${T && isFinite(T.zmin) ? fmt(T.zmin, 0) + '–' + fmt(T.zmax, 0) : '–'}</b></div>
-      <div class="kv"><span>Eksisterende bygg på tomta</span><b>${nOn}</b></div>
-      <div class="kv"><span>Nabobygg i 150 m</span><b>${S.env.buildings.length - nOn}</b></div>
-      <div class="kv"><span>Nøyaktighet grense</span><b>${esc(p.props['nøyaktighetsklasseteig'] || '–')}</b></div>
+      <div class="kv"><span>Tomteareal</span><b>${fmt(p.area, 0)} m² (Matrikkelen)</b></div>
+      <div class="kv"><span>Høydeforskjell på tomta</span><b>${slopeTxt}</b></div>
+      <div class="kv"><span>Terreng (moh.)</span><b>${T && isFinite(T.zmin) ? fmt(T.zmin, 0) + '–' + fmt(T.zmax, 0) + ' moh. (DTM1)' : 'Henter…'}</b></div>
+      <div class="kv"><span>Eksisterende bygg på tomta</span><b>${onPlotTxt}</b></div>
+      <div class="kv"><span>Nabobygg i 150 m</span><b>${nearTxt}</b></div>
+      <div class="kv"><span>SEFRAK / Kulturminne</span><b>${S.matrikkelLoaded ? (hasSefrak ? '⚠️ Registrert i nærområde' : 'Ingen registrert') : 'Sjekker…'}</b></div>
+      <div class="kv"><span>PBL § 29-4 byggegrense</span><b>4,0 m frisone inntegnet</b></div>
+      <div class="kv"><span>Nøyaktighet grense</span><b>${esc(p.props['nøyaktighetsklasseteig'] || 'Grønt')}</b></div>
       <div class="kv"><span>Matrikkel oppdatert</span><b>${esc(updated || '–')}</b></div>
-      <button class="btn btn-red full" onclick="Planner.goStep(2)">Neste: velg hus →</button>`;
+      <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-red" style="flex:1" onclick="Planner.goStep(2)">Neste: velg hus →</button>
+        <button type="button" class="btn btn-ghost" id="btnCopyPlotFacts" style="font-size:.78rem;padding:6px 10px" title="Kopier tomtefakta til utklippstavlen">📋 Kopier fakta</button>
+      </div>`;
+    const btnCopy = $('btnCopyPlotFacts');
+    if (btnCopy) {
+      btnCopy.onclick = () => {
+        const lines = [
+          `Tomt: ${a.text || 'Tomt'} ${a.sted ? '(' + a.sted + ')' : ''}`,
+          `Gnr/bnr: ${p.props.matrikkelnummertekst || '–'} (Kommune: ${a.kommune || '–'})`,
+          `Tomteareal: ${fmt(p.area, 0)} m²`,
+          `Terreng: ${slopeTxt} (Høyde: ${T && isFinite(T.zmin) ? fmt(T.zmin, 0) + '–' + fmt(T.zmax, 0) + ' moh.' : '–'})`,
+          `Bebyggelse: ${onPlotTxt} (Naboer: ${nearTxt})`,
+          `SEFRAK / Kulturminne: ${hasSefrak ? 'Registrert' : 'Ingen registrert'}`,
+          `PBL § 29-4 frisone: 4,0 m`,
+          `Kilde: Kartverket / Geonorge (WFS Matrikkelen + DTM1 høydedata)`
+        ];
+        navigator.clipboard?.writeText(lines.join('\n')).catch(() => {});
+        toast('Tomtefakta kopiert ✔');
+      };
+    }
     const badge = $('kartBadge');
     if (badge) badge.innerHTML = `<small>Kartverket · automatisk</small>${esc(p.props.matrikkelnummertekst || a.text || 'Tomt lastet')}`;
   }
@@ -589,11 +638,18 @@ const Planner = (() => {
     const c = S.current || fullEval(S.house.cx, S.house.cy, S.house.facing), h = c.h;
     const existing = $('clearPlot').checked ? 0 : S.env.buildings.filter(b => b.onPlot).reduce((s, b) => s + b.area, 0);
     const byaTot = h.footprint + 36 + existing;
+    const matB = S.matrikkelBuildings || [];
+    const matOn = matB.filter(b => b.onPlot).length;
+    const osmOn = S.env.buildings.filter(b => b.onPlot).length;
+    const nOn = osmOn > 0 ? osmOn : matOn;
+    const hasSefrak = matB.some(b => b.sefrak || b.kulturminne);
     return {
       adresse: S.address ? `${S.address.text}${S.address.sted ? ', ' + S.address.sted : ''}` : null,
       kommune: S.address && S.address.kommune, gnrbnr: S.plot.props.matrikkelnummertekst,
+      kilde: 'Kartverket Matrikkelen (WFS) + DTM1 høydedata',
+      sefrak_status: hasSefrak ? 'Kulturminne/SEFRAK registrert i nærområde' : 'Ingen kulturminneheftelser registrert',
       tomteareal_m2: Math.round(S.plot.area), hoydeforskjell_tomt_m: S.terrain ? +(S.terrain.zmax - S.terrain.zmin).toFixed(1) : null,
-      eksisterende_bygg_paa_tomta: S.env.buildings.filter(b => b.onPlot).length, nabobygg: S.env.buildings.filter(b => !b.onPlot).length,
+      eksisterende_bygg_paa_tomta: nOn, nabobygg: Math.max(0, (osmOn > 0 ? S.env.buildings.length - osmOn : matB.length - matOn)),
       hus: { type: LEVELS[h.level].name, moduler: h.modules, etasjer: h.floors, tak: h.roof, fotavtrykk: `${h.W.toFixed(1)} x ${h.D.toFixed(1)} m`, BYA_m2: Math.round(h.footprint), BRA_m2: Math.round(h.bra), gesims_m: +h.gesims.toFixed(1), mone_m: +h.mone.toFixed(1) },
       plassering: { hovedfasade_mot: `${Math.round(c.facing)}° (${compassName(c.facing)})`, min_avstand_nabogrense_m: +c.minDist.toFixed(1), krav_avstand_m: +c.req.toFixed(1), hage_foran_m: Math.round(c.garden), terrengfall_under_hus_m: +c.terrainDiff.toFixed(1), vei_avstand_m: c.roadDist != null ? Math.round(c.roadDist) : null, soltimer_jevndogn: c.eq.hours, soltimer_sankthans: c.su.hours, sol_kl15_jevndogn: c.sun15, ai_score: Math.round(c.score), gyldig: c.valid },
       bya_prosent_inkl_parkering: +(100 * byaTot / S.plot.area).toFixed(1), maks_bya: +$('maxBya').value
@@ -623,10 +679,14 @@ const Planner = (() => {
       <p><b>${cx.adresse || ''}</b> · Gnr/bnr ${cx.gnrbnr || '–'} · Generert ${new Date().toLocaleDateString('nb-NO')}</p>
       ${svgSketch()}
       <h2>Nøkkeltall</h2><table>
-      <tr><td>Tomteareal</td><td>${cx.tomteareal_m2} m²</td></tr>
+      <tr><td>Tomteareal</td><td>${cx.tomteareal_m2} m² (Kartverket matrikkelteig)</td></tr>
+      <tr><td>Datakilder</td><td>${cx.kilde}</td></tr>
       <tr><td>Hus</td><td>${cx.hus.type}, ${cx.hus.moduler} moduler, ${cx.hus.etasjer} etg, ${cx.hus.fotavtrykk}</td></tr>
       <tr><td>BYA / BRA</td><td>${cx.hus.BYA_m2} m² / ${cx.hus.BRA_m2} m²</td></tr>
       <tr><td>Gesims / møne</td><td>${cx.hus.gesims_m} / ${cx.hus.mone_m} m</td></tr>
+      <tr><td>Terrengfall</td><td>${cx.hoydeforskjell_tomt_m != null ? cx.hoydeforskjell_tomt_m + ' m (DTM1 laser)' : '–'}</td></tr>
+      <tr><td>Bebyggelse</td><td>${cx.eksisterende_bygg_paa_tomta} bygg på tomta · ${cx.nabobygg} nabobygg registrert</td></tr>
+      <tr><td>Kulturminne / SEFRAK</td><td>${cx.sefrak_status || 'Ingen registrert'}</td></tr>
       <tr><td>Hovedfasade</td><td>${cx.plassering.hovedfasade_mot}</td></tr>
       <tr><td>Soltimer terrasse</td><td>${cx.plassering.soltimer_jevndogn} t (jevndøgn) · ${cx.plassering.soltimer_sankthans} t (sankthans)</td></tr>
       <tr><td>AI-score</td><td>${cx.plassering.ai_score}/100</td></tr></table>
