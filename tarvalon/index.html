@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tar Valon (BMAX Hub) — Felles Minne &amp; Overlevering for 7 AI-Agenter</title>
+
+  <link rel="canonical" href="https://tussienorway.github.io/tarvalon/">
+  <meta name="description" content="Tar Valon: felles minne- og overleverings-hub på BMAX B1 Pro med Cuendillar C99/FTS5, &lt;25 ms MCP-over-SSH, offline-replika og append-only postkasse.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tussie Norway">
+  <meta property="og:title" content="Tar Valon (BMAX Hub) — Felles Minne &amp; Overlevering">
+  <meta property="og:description" content="Felles langtidsminne og oppgavepostkasse på BMAX B1 Pro for Antigravity, OMP, Hermes, Grok, Claude Code og Codex.">
+  <meta property="og:url" content="https://tussienorway.github.io/tarvalon/">
+  <meta property="og:locale" content="nb_NO">
+
+  <style>
+    :root {
+      --bg: #0b0e14; --panel: #121722; --border: #232b3d;
+      --text: #e6edf3; --muted: #8b949e; --accent: #7c5cff; --ok: #3fb950; --cyan: #06b6d4;
+    }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    a { color: #a58bff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.8rem; background: rgba(124,92,255,.18); border: 1px solid rgba(124,92,255,.45); color: #cdbfff; margin-right: 0.4rem; margin-bottom: 0.35rem; }
+    h1 { font-size: 2rem; margin: 0.6rem 0 0.4rem; }
+    h2 { margin-top: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; font-size: 1.25rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.3rem; margin: 1rem 0; }
+    pre { background: #07090e; border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; font-size: 0.9rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .ok { color: var(--ok); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="../">← Tilbake til oversikten</a></p>
+    <div>
+      <span class="badge">Felles Agent-Hub</span>
+      <span class="badge">Cuendillar C99 + FTS5</span>
+      <span class="badge">MCP-over-SSH (&lt;25 ms oppstart)</span>
+      <span class="badge">Alias: tarvalon</span>
+    </div>
+    <h1>Tar Valon — Felles Minne &amp; Hub på BMAX B1 Pro</h1>
+    <p style="color: var(--muted);">
+      Én felles sannhetskilde for langtidsminne og oppgaveoverlevering mellom <strong>Antigravity</strong>, <strong>OMP</strong>, <strong>Hermes</strong> (lokal og BMAX), <strong>Grok</strong>, <strong>Claude Code</strong> og <strong>Codex</strong> — med null Docker, null ChromaDB og automatisk offline-replika.
+    </p>
+
+    <h2>1. Hva som er laget</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Nativ Cuendillar på BMAX (<code>cuendillar_data/</code>):</strong> Kompileres nativt i C99 SSE2 (<code>libcuendillar.so</code>) + SQLite WAL/FTS5 med norsk/engelsk leksikon (191 192 ord). Søk på <code>~8 ms</code> uten eksterne Python-pakker eller RAM-tunge tjenester.</li>
+        <li><strong>Append-only postkasse (<code>innboks/</code>):</strong> Atomisk filopprettelse per overlevering, der åpne oppgaver lukkes med kvitteringslapp (<code>svar_pa: &lt;filnavn&gt;</code>) uten å mutere eksisterende filer.</li>
+        <li><strong>Samlet <code>bmax_hub</code> MCP-server &amp; <code>&lt;25 ms</code> lokal oppstart:</strong> Svarer umiddelbart lokalt på <code>initialize</code> og <code>tools/list</code> (godt innenfor OMP sin 250 ms-grense) og ruter kall over SSH <code>ControlMaster</code>, eller lokalt via <code>--local</code> for Hermes på BMAX.</li>
+        <li><strong>Offline-replika &amp; deterministisk hemmelighetssperre:</strong> Periodisk <code>systemd</code> pull-replika gir sømløs <code>[OFFLINE-REPLIKA]</code>-lesing og lokal <code>[OFFLINE-KØET]</code>-utboks ved brudd, og alle skriv blokkerer API-nøkler/tokens før disk.</li>
+        <li><strong>Koblet til alle 7 agenter:</strong> Alle aktive agenter deler én synkronisert <code>felles-minne</code>-skill og <code>bmax_hub</code> MCP-konfigurasjon, med 88 migrerte historiske minneposter.</li>
+      </ul>
+    </div>
+
+    <h2>Verktøy i <code>bmax_hub</code> MCP</h2>
+    <table>
+      <thead><tr><th>Verktøy</th><th>Formål</th></tr></thead>
+      <tbody>
+        <tr><td><code>bmax_recall</code> / <code>bmax_remember</code></td><td>Hybrid C99/FTS5-søk og kategorisert lagring (<code>fact</code>, <code>decision</code>, <code>procedure</code>, <code>architecture</code>, <code>incident</code>, <code>candidate</code>).</td></tr>
+        <tr><td><code>bmax_archive</code> / <code>bmax_stats</code></td><td>Idempotent arkivering og helsesjekk (C-kjerne, antall minner og åpne/lukkede lapper).</td></tr>
+        <tr><td><code>bmax_inbox_list</code> / <code>bmax_inbox_get</code></td><td>Oversikt over innboks (støtter <code>only_open=true</code>) og uthenting av lapp + kvitteringer.</td></tr>
+        <tr><td><code>bmax_inbox_post</code> / <code>bmax_inbox_done</code></td><td>Atomisk overlevering og append-only kvittering (<code>svar_pa</code>) uten å overskrive filer.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. Hvordan man starter og bruker det</h2>
+    <pre><code># Status på felles minne, C99-kjerne og åpne overleveringer
+tarvalon status
+
+# Vis kun ubehandlede overleveringslapper
+tarvalon siste --kun-apne
+
+# Søk i felles langtidsminne på tvers av alle agenter
+tarvalon sok "Lindal Modul IFC"
+
+# Lagre varig beslutning eller arkitekturfakta
+tarvalon husk --hvem omp --kategori decision "Bruk MCP-over-SSH med lokal oppstartsstub."
+
+# Lukk en åpen lapp append-only
+tarvalon lukk --hvem antigravity --fil &lt;filnavn.md&gt; --tekst "Ferdig verifisert."
+
+# Manuell synkronisering av lokal offline-replika og utboks
+tarvalon sync</code></pre>
+
+    <h2>3. Wheel of Time-alias</h2>
+    <div class="card">
+      <p><strong>Alias:</strong> <code>tarvalon</code> → <code>~/projects/bmax-hub/bin/tarvalon</code></p>
+      <p style="color: var(--muted); margin-bottom: 0;">
+        <em>Opprinnelse:</em> I <em>The Wheel of Time</em> er <strong>Tar Valon</strong> møtestedet, arkivet og kraftsenteret dit alle veier fører — akkurat som BMAX-huben som knytter Antigravity, OMP, Hermes, Grok, Claude og Codex sammen rundt én felles hukommelse.
+      </p>
+    </div>
+  </div>
+</body>
+</html>
