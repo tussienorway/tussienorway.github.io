@@ -444,6 +444,42 @@
       <strong>Neste steg:</strong> bruksareal (BRA), etasjer og byggeår ligger i Matrikkel-API-et bak avtale — det er de tallene som mangler for å svare på
       «hvor mye kan jeg bygge». Plassering og bygningstype er allerede åpent, så analysen viser hva som står på tomta i dag; den kan ennå ikke si hvor stort det er.
     </p>
+    <!-- Live-datakonsoll: viser kallene siden faktisk gjør -->
+    <div class="dk" id="livekonsoll">
+      <div class="dk-head">
+        <div class="dk-title">
+          <span class="dk-live"><span class="dk-dot"></span>LIVE</span>
+          <h3>Se oppslagene selv — mens de skjer</h3>
+        </div>
+        <p class="dk-intro">Hver gang siden spør Kartverket, OpenStreetMap eller en AI-modell, havner kallet her: kilde, endepunkt, responstid og status. Trykk ↗ for å åpne råsvaret i et nytt felt. Ingenting lagres — loggen lever bare i denne fana.</p>
+      </div>
+
+      <div class="dk-chips">
+        <span class="dk-chip dk-venter" data-src="adresse">📍 Adresse <b>venter</b></span>
+        <span class="dk-chip dk-venter" data-src="eiendom">🏛 Matrikkel <b>venter</b></span>
+        <span class="dk-chip dk-venter" data-src="hoyde">⛰ DTM1 <b>venter</b></span>
+        <span class="dk-chip dk-venter" data-src="bygg">🏘 Bygg WFS <b>venter</b></span>
+        <span class="dk-chip dk-venter" data-src="osm">🗺 OSM <b>venter</b></span>
+        <span class="dk-chip dk-venter" data-src="ki">🤖 AI <b>venter</b></span>
+      </div>
+
+      <div class="dk-panel">
+        <div class="dk-bar">
+          <span class="dk-stat"><b id="dkCount">0</b> kall</span>
+          <span class="dk-stat">samlet <b id="dkMs">0 ms</b></span>
+          <span class="dk-stat"><b id="dkFeil">0</b> feil</span>
+          <span class="dk-stat dk-mute"><b id="dkFlis">0</b> kartfliser</span>
+          <span class="dk-spacer"></span>
+          <button type="button" class="dk-btn" id="dkPause">❚❚ Pause</button>
+          <button type="button" class="dk-btn" id="dkClear">Tøm</button>
+        </div>
+        <div class="dk-cols"><span>Kilde</span><span>Endepunkt</span><span>Tid</span></div>
+        <ol class="dk-log" id="dkLog">
+          <li class="dk-empty">Venter på første oppslag … siden henter eksempelet i toppen automatisk.</li>
+        </ol>
+      </div>
+      <p class="dk-foot">Kallene er de samme som ligger i <code>js/geo.js</code> og <code>js/data.js</code> — konsollen bare lytter, den henter ingenting selv.</p>
+    </div>
   </div>
 </section>
 
@@ -530,6 +566,7 @@
 <div id="report" class="report"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/datakonsoll.js?v=20261212b"></script>
 <script src="js/geo.js"></script>
 <script src="js/sun.js"></script>
 <script src="js/data.js?v=20261205h"></script>
