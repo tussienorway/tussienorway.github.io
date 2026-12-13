@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plattformkart – 32 egenskaper, live-testet | Lindal Modul</title>
+<meta name="description" content="Alt Lindal Modul-plattformen faktisk gjør: 32 egenskaper i fire lag – fra Kartverkets åpne data og DTM1-terreng til IFC4-eksport og NS 3451-mengdelister. Seks datakilder testes live i din nettleser.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://tussienorway.github.io/lindal-modul/egenskaper.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:title" content="Plattformkart – 32 egenskaper i Lindal Modul">
+<meta property="og:description" content="Fra adresseoppslag og tomtegrense til IFC4, glTF og NS 3451. Seks åpne datakilder testes live i nettleseren din.">
+<meta property="og:url" content="https://tussienorway.github.io/lindal-modul/egenskaper.html">
+<meta property="og:image" content="https://tussienorway.github.io/assets/og/og-lindal-modul.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261213">
+<style>
+  .pm-hero{background:linear-gradient(120deg,#16222E,#243447 62%,#2E7D57);color:#fff;padding:56px 0 44px}
+  .pm-hero h1{color:#fff;font-size:clamp(1.7rem,3.3vw,2.5rem);max-width:900px;margin:0 0 14px}
+  .pm-hero .lead{color:#D6E2DC;max-width:780px;margin:0 0 8px}
+  .pm-hero .eyebrow{color:#B9E4CE}
+  .pm-wrap{max-width:1260px;margin:0 auto;padding:0 22px}
+  .pm-note{font-size:.82rem;color:#9FB8AC;margin:14px 0 0}
+  .pm-sec{padding:56px 0}
+  .pm-sec.alt{background:var(--grey)}
+  .pm-sec h2{font-size:clamp(1.35rem,2.2vw,1.85rem);margin:0 0 8px;color:#1C2B3A}
+  .pm-sec .sub{color:#6b6b6b;margin:0 0 26px;max-width:800px}
+
+  /* live-test */
+  .live{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin-top:26px;color:var(--dark)}
+  .live-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+  .live-head h3{margin:0;font-size:1.05rem;color:#16222E}
+  .live-sum{font-size:.9rem;color:#4b5563;font-family:"Open Sans",sans-serif}
+  .live-sum b{color:#16222E}
+  .btn-retry{background:#16222E;color:#fff;border:0;border-radius:999px;padding:9px 18px;font:600 .85rem "Open Sans",sans-serif;cursor:pointer}
+  .btn-retry:hover{background:#75151E}
+  .live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:12px}
+  .lv{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:#FCFCFC;transition:.2s}
+  .lv.ok{background:#F3FBF6;border-color:#BFE3CD}
+  .lv.fail{background:#FCF3F3;border-color:#E7C2C2}
+  .lv.warn{background:#FFFBF0;border-color:#EBD9A8}
+  .lv.warn .dot{background:#C99A06;box-shadow:0 0 0 3px rgba(201,154,6,.14)}
+  .lv-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#BDBDBD;flex:0 0 auto}
+  .lv.ok .dot{background:#2E7D57;box-shadow:0 0 0 3px rgba(46,125,87,.16)}
+  .lv.fail .dot{background:#B3261E;box-shadow:0 0 0 3px rgba(179,38,30,.14)}
+  .lv.busy .dot{background:#f2b705;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .lv-name{font-weight:700;font-size:.9rem;color:#1C2B3A}
+  .lv-ms{margin-left:auto;font-size:.74rem;color:#8a8a8a;font-variant-numeric:tabular-nums}
+  .lv-val{font-size:.9rem;color:#16222E;font-weight:600;word-break:break-word}
+  .lv-sub{font-size:.78rem;color:#6b6b6b;margin-top:2px}
+  .lv-api{font-size:.7rem;color:#9a9a9a;margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
+
+  /* matrise */
+  .grp{margin:0 0 34px}
+  .grp-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .grp-head h3{margin:0;font-size:1.08rem;color:#16222E}
+  .grp-head span{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a;font-family:"Open Sans",sans-serif}
+  .caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .cap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;transition:transform .18s,box-shadow .18s}
+  .cap:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+  .cap-n{font-size:.72rem;font-weight:700;color:#fff;background:#16222E;border-radius:6px;padding:2px 7px;align-self:flex-start;font-variant-numeric:tabular-nums}
+  .cap h4{margin:2px 0 0;font-size:.97rem;color:#1C2B3A}
+  .cap p{margin:0;font-size:.85rem;color:#5A5A5A;line-height:1.5}
+  .cap-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+  .tag{font-size:.7rem;color:#37474F;background:#F3F4F6;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .cap a{font-size:.8rem;font-weight:700;color:#75151E;text-decoration:none}
+  .cap a:hover{text-decoration:underline}
+
+  /* pipeline */
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .step{background:#fff;border:1px solid var(--line);border-left:4px solid #75151E;border-radius:10px;padding:16px 18px}
+  .step b{display:block;font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:#75151E;margin-bottom:6px}
+  .step h4{margin:0 0 4px;font-size:.98rem;color:#1C2B3A}
+  .step p{margin:0;font-size:.84rem;color:#5A5A5A}
+
+  /* ærlighet */
+  .honest{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+  .honest ul{margin:0;padding-left:20px}
+  .honest li{margin:0 0 10px;font-size:.9rem;color:#4B5563;line-height:1.55}
+  .honest li b{color:#16222E}
+  .pm-cta{background:linear-gradient(120deg,#75151E,#8f1d28);color:#fff;border-radius:18px;padding:34px 30px;display:flex;gap:22px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:var(--shadow)}
+  .pm-cta h2{color:#fff;margin:0 0 6px;font-size:1.35rem}
+  .pm-cta p{margin:0;color:#F4DDE0;max-width:560px;font-size:.92rem}
+  .pm-cta .btn{background:#fff;color:#75151E;border-radius:999px;padding:12px 24px;font-weight:700;text-decoration:none;white-space:nowrap}
+  @media(max-width:640px){.pm-hero{padding:40px 0 32px}.pm-sec{padding:38px 0}.live{padding:16px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
+    <nav class="mainnav">
+      <a href="egenskaper.html" style="color:#16222E;font-weight:700;">Plattformkart</a>
+      <a href="ifc-arkitekt.html" style="color:#2E7D57;font-weight:700;">AI IFC &amp; BIM-vask ↗</a>
+      <a href="studio.html" style="color:#f2b705;font-weight:700;">Studio &amp; Romprogram ↗</a>
+      <a href="jev-arkitekt.html" style="color:#75151E;font-weight:700;">Jev Regelmotor ↗</a>
+      <a href="hjelpemidler.html">Hjelpemidler</a>
+      <a href="index.html#planlegger">Tomteplanlegger <span class="pill">AI</span></a>
+      <a href="index.html#kontakt">Kontakt</a>
+    </nav>
+    <a href="index.html#kontakt" class="btn btn-red">Be om tilbud</a>
+  </div>
+</header>
+
+<main>
+
+<section class="pm-hero">
+  <div class="pm-wrap">
+    <p class="eyebrow">Plattformkart · oppdatert 13. desember 2026</p>
+    <h1>32 egenskaper. Seks datakilder. Testet live – her, nå, i din nettleser.</h1>
+    <p class="lead">Du trenger ikke tro på en brosjyre. Denne siden kaller de samme åpne API-ene som tomteplanleggeren bruker, mot en ekte adresse i Tvedestrand, og viser deg svaret, responstiden og hvilket endepunkt som svarte.</p>
+    <p class="pm-note">Ingen innlogging, ingen cookies, ingen sporing. Alt skjer i fanen din.</p>
+
+    <div class="live" id="livePanel">
+      <div class="live-head">
+        <h3>Kapasitetstest – Kartverket &amp; åpne kilder</h3>
+        <div class="live-sum" id="liveSum">Starter …</div>
+        <button class="btn-retry" id="btnLive" type="button">Kjør testen på nytt</button>
+      </div>
+      <div class="live-grid" id="liveGrid"></div>
+    </div>
+  </div>
+</section>
+
+<section class="pm-sec">
+  <div class="pm-wrap">
+    <h2>De fire lagene</h2>
+    <p class="sub">Hver egenskap under er nummerert, og hver av dem peker på hvor i plattformen du ser den i praksis. Merkene i grått viser standarden eller API-et som bærer egenskapen – ikke markedsføring.</p>
+
+    <div class="grp">
+      <div class="grp-head"><span>Lag 1</span><h3>Sted &amp; data</h3><span>8 egenskaper · åpne kilder</span></div>
+      <div class="caps">
+        <div class="cap"><span class="cap-n">01</span><h4>Adressesøk med fuzzy og gnr/bnr</h4><p>Skriv «Vennevannsveien 5» eller «42/17 i Tvedestrand». Fuzzy søk retter skrivefeil, og gards- og bruksnummer slås opp direkte.</p><div class="cap-foot"><span class="tag">adresser/v1/sok</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">02</span><h4>Eiendomsgrense fra Matrikkelen</h4><p>Punkt-oppslag gir teigen som dekker adressen, med meter fra punktet og full ringgeometri – ikke en tegnet firkant.</p><div class="cap-foot"><span class="tag">eiendom/v1/punkt/omrader</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">03</span><h4>Teigareal regnet fra grensa</h4><p>Arealet beregnes sfærisk fra grensekoordinatene i nettleseren. Ingen arealfelt å stole på, ingen avrunding fra en tredjepart.</p><div class="cap-foot"><span class="tag">beregnet lokalt</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">04</span><h4>Terrengprofil fra DTM1</h4><p>Høyde i 1-meters rutenett langs tomta: fall, kotehøyder og hvor en innkjørsel faktisk kan ligge. Batches i kall på 50 punkter.</p><div class="cap-foot"><span class="tag">hoydedata/v1/punkt</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">05</span><h4>Nabolagets bygg fra Matrikkelen</h4><p>Bygningspunkt med bygningstype, bygningsstatus, kulturminneflagg og Sefrak-flagg innen valgt radius – deduplisert på bygningsnummer.</p><div class="cap-foot"><span class="tag">WFS bygningspunkt</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">06</span><h4>Nabo- og vegomriss fra OSM</h4><p>OpenStreetMap-omriss for bygg og bilveger rundt tomta, med automatisk fallback til speilet Overpass-tjener hvis den første ikke svarer.</p><div class="cap-foot"><span class="tag">Overpass API</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">07</span><h4>Kartgrunnlag: topo og flyfoto</h4><p>Topografisk kart i WebMercator med flyfoto som lag over. Zoom opptil 21, native fliser til 18/19.</p><div class="cap-foot"><span class="tag">Kartverket WMTS</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">08</span><h4>Ett koordinatsystem hele veien</h4><p>Alle oppslag går i EPSG:4258. Ingen projisering midt i kjeden, altså ingen GIS-feil som flytter huset 30 meter.</p><div class="cap-foot"><span class="tag">EPSG:4258</span><a href="index.html#planlegger">Prøv →</a></div></div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-head"><span>Lag 2</span><h3>Analyse &amp; regelverk</h3><span>8 egenskaper · deterministisk</span></div>
+      <div class="caps">
+        <div class="cap"><span class="cap-n">09</span><h4>4-metersregelen, PBL § 29-4</h4><p>Avstand fra planlagt bygg til nabogrense måles fra den ekte grenselinja, og bryter du den får du beskjed – ikke bare et kartutsnitt.</p><div class="cap-foot"><span class="tag">PBL § 29-4</span><a href="index.html#regulering">Se reglene →</a></div></div>
+        <div class="cap"><span class="cap-n">10</span><h4>BYA: eksisterende, tillatt og rest</h4><p>Bebygd areal mot tillatt prosent i profilen du velger, med resterende kvadratmeter og hva det rommer av modulstørrelse.</p><div class="cap-foot"><span class="tag">beregnet lokalt</span><a href="jev-arkitekt.html">Jev →</a></div></div>
+        <div class="cap"><span class="cap-n">11</span><h4>Møne- og gesimshøyde</h4><p>Høydekrav mot TEK17 og planprofil, kontrollert mot terrenget under – ikke mot nullnivået på tegninga.</p><div class="cap-foot"><span class="tag">TEK17</span><a href="jev-arkitekt.html">Jev →</a></div></div>
+        <div class="cap"><span class="cap-n">12</span><h4>Søknadsplikt etter SAK10 § 4-1</h4><p>Vurdering av om tiltaket går som unntak, med begrunnelse du kan lese opp for kommunen – og hva som tipper det over i søknad.</p><div class="cap-foot"><span class="tag">SAK10 § 4-1</span><a href="jev-arkitekt.html">Jev →</a></div></div>
+        <div class="cap"><span class="cap-n">13</span><h4>Reguleringsprofiler du kan skru på</h4><p>Småhus, tettsted, strand- og hensynssone med ulike BYA-, høyde- og parkeringskrav. Profilene er redigerbare – de er ikke et live planregister.</p><div class="cap-foot"><span class="tag">justerbar profil</span><a href="jev-arkitekt.html">Jev →</a></div></div>
+        <div class="cap"><span class="cap-n">14</span><h4>Sol og skygge gjennom året</h4><p>Solbane for valgt dato og klokketime, med terreng, nabobygg og egen modul som kaster skygge. Se når hagen faktisk er i sol i juni og desember.</p><div class="cap-foot"><span class="tag">solbane + DTM1</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">15</span><h4>AI-plassering med vekter</h4><p>Forslaget veier sol, hage, terrengfall, adkomst og utsikt mot hverandre, og du ser hvilken vekt som dro forslaget dit det havnet.</p><div class="cap-foot"><span class="tag">vektet modell</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">16</span><h4>Fall, helning og kotehøyder</h4><p>Terrengfall i prosent og grader over tomta, med høyeste og laveste punkt – grunnlaget for om det må sprenges, fylles eller peles.</p><div class="cap-foot"><span class="tag">DTM1 1 m</span><a href="index.html#planlegger">Prøv →</a></div></div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-head"><span>Lag 3</span><h3>BIM &amp; eksport</h3><span>8 egenskaper · åpne formater</span></div>
+      <div class="caps">
+        <div class="cap"><span class="cap-n">17</span><h4>IFC2X3-eksport</h4><p>Modellen ut som IFC2X3, formatet de fleste kommuner og arkitektkontor fortsatt krever inn.</p><div class="cap-foot"><span class="tag">IFC2X3</span><a href="ifc-arkitekt.html">Eksporter →</a></div></div>
+        <div class="cap"><span class="cap-n">18</span><h4>IFC4-eksport</h4><p>Samme modell i IFC4 med rikere egenskapssett. Du velger schema selv, og fila inneholder begge – ikke bare det ene.</p><div class="cap-foot"><span class="tag">IFC4</span><a href="ifc-arkitekt.html">Eksporter →</a></div></div>
+        <div class="cap"><span class="cap-n">19</span><h4>glTF 2.0</h4><p>Lett 3D-format for nettvisning, presentasjon og AR. Åpnes uten plugin i de fleste visere.</p><div class="cap-foot"><span class="tag">glTF 2.0</span><a href="ifc-arkitekt.html">Eksporter →</a></div></div>
+        <div class="cap"><span class="cap-n">20</span><h4>OBJ</h4><p>Ren geometri for modellering og visualisering i verktøy som ikke leser BIM.</p><div class="cap-foot"><span class="tag">Wavefront OBJ</span><a href="ifc-arkitekt.html">Eksporter →</a></div></div>
+        <div class="cap"><span class="cap-n">21</span><h4>Mengdeliste etter NS 3451</h4><p>Bygningsdelsnummerert mengdeliste som CSV – vegg, dekke, tak, dør og vindu med areal og antall, klart for kalkyle.</p><div class="cap-foot"><span class="tag">NS 3451:2022</span><a href="ifc-arkitekt.html">Hent →</a></div></div>
+        <div class="cap"><span class="cap-n">22</span><h4>IfcSpace-romprogram</h4><p>Hvert rom som eget IfcSpace-objekt med navn, funksjon og areal, pluss arealtabell du kan legge ved romprogrammet.</p><div class="cap-foot"><span class="tag">IfcSpace</span><a href="studio.html">Studio →</a></div></div>
+        <div class="cap"><span class="cap-n">23</span><h4>BIM-vask: proxy til riktig klasse</h4><p>IfcBuildingElementProxy reklassifiseres til IfcWall, IfcSlab, IfcRoof osv., GUID-er kontrolleres, og du får en revisjonsscore fra 0 til 100 med feilliste.</p><div class="cap-foot"><span class="tag">IfcOpenShell-regler</span><a href="ifc-arkitekt.html">Vask →</a></div></div>
+        <div class="cap"><span class="cap-n">24</span><h4>Georeferering mot Kartverket</h4><p>IfcSite får de samme koordinatene som tomta. Modellen lander på riktig sted i kommunens kart, ikke i origo.</p><div class="cap-foot"><span class="tag">IfcSite + EPSG:4258</span><a href="ifc-arkitekt.html">Se →</a></div></div>
+      </div>
+    </div>
+
+    <div class="grp">
+      <div class="grp-head"><span>Lag 4</span><h3>Leveranse &amp; drift</h3><span>8 egenskaper · ingen sporing</span></div>
+      <div class="caps">
+        <div class="cap"><span class="cap-n">25</span><h4>Situasjonsplan klar for print</h4><p>Kart, grense, plassering, nordpil og mål i ett utskriftsvennlig oppsett – PDF via nettleseren, uten egen programvare.</p><div class="cap-foot"><span class="tag">print-CSS</span><a href="index.html#planlegger">Skriv ut →</a></div></div>
+        <div class="cap"><span class="cap-n">26</span><h4>Live-datakonsoll</h4><p>Hvert API-kall vises med URL, status og tidsbruk mens det skjer. Du kan etterprøve hvert eneste tall på siden.</p><div class="cap-foot"><span class="tag">åpen logging</span><a href="index.html#datakonsoll">Se konsollen →</a></div></div>
+        <div class="cap"><span class="cap-n">27</span><h4>Fra regelmotor til 3D</h4><p>Anbefalt modulstørrelse fra regelmotoren overføres med ett klikk til 3D-planleggeren – uten å skrive noe på nytt.</p><div class="cap-foot"><span class="tag">delvis automatisert</span><a href="jev-arkitekt.html">Jev →</a></div></div>
+        <div class="cap"><span class="cap-n">28</span><h4>AI-assistent uten innlogging</h4><p>Beskriv huset i fritekst og få romprogram og plassering. Uten egen nøkkel bruker den lokale regler – med nøkkel går kallet rett fra din nettleser.</p><div class="cap-foot"><span class="tag">lokal / egen nøkkel</span><a href="index.html#planlegger">Prøv →</a></div></div>
+        <div class="cap"><span class="cap-n">29</span><h4>Henvendelse med tallene vedlagt</h4><p>Kontaktskjemaet fylles med adresse og gnr/bnr, og hele tomteanalysen følger med som JSON. Arkitekten slipper å spørre om det du alt har svart på.</p><div class="cap-foot"><span class="tag">mailto + JSON</span><a href="index.html#kontakt">Kontakt →</a></div></div>
+        <div class="cap"><span class="cap-n">30</span><h4>Ingen cookies, ingen sporing</h4><p>Ingen analyseverktøy, ingen tredjepartscookie, ingen innlogging. Adressen du skriver ligger i fanen din, ikke i en database hos oss.</p><div class="cap-foot"><span class="tag">personvern</span><a href="index.html#kontakt">Les →</a></div></div>
+        <div class="cap"><span class="cap-n">31</span><h4>Ren HTML, CSS og JavaScript</h4><p>Ingen byggesteg og ingen rammeverk som må lastes. Siden er oppe på under et sekund på mobilnett.</p><div class="cap-foot"><span class="tag">statisk</span><a href="index.html">Forside →</a></div></div>
+        <div class="cap"><span class="cap-n">32</span><h4>Mobil først – testet automatisk</h4><p>Egen testpakke sjekker at menyen ikke flyter ut, at kartet får høyde og at ingen side får horisontal scrolling på mobil.</p><div class="cap-foot"><span class="tag">Playwright-suite</span><a href="hjelpemidler.html">Hjelpemidler →</a></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pm-sec alt">
+  <div class="pm-wrap">
+    <h2>Fra adresse til ferdig modell</h2>
+    <p class="sub">De fire lagene henger sammen i én kjede. Du kan hoppe inn hvor du vil, men tallene arves videre.</p>
+    <div class="flow">
+      <div class="step"><b>Steg 1</b><h4>Adresse</h4><p>Adressesøk gir koordinat, gnr/bnr og kommune. Alt annet starter her.</p></div>
+      <div class="step"><b>Steg 2</b><h4>Tomta</h4><p>Grense, areal, terreng, nabolag og veg – fem kall, ingen skjema å fylle ut.</p></div>
+      <div class="step"><b>Steg 3</b><h4>Reglene</h4><p>BYA, høyder, avstand og søknadsplikt avgjør hva som faktisk er lov å bygge.</p></div>
+      <div class="step"><b>Steg 4</b><h4>Modellen</h4><p>Plassering, 3D, IFC2X3/IFC4, mengdeliste og georeferering ut til arkitekt eller kommune.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pm-sec">
+  <div class="pm-wrap">
+    <h2>Det vi ikke kan – sagt rett ut</h2>
+    <p class="sub">En plattform som skjuler grensene sine, er ikke verdt å bruke. Dette er grensene.</p>
+    <div class="honest">
+      <ul>
+        <li><b>BRA, etasjer og byggeår er ikke med.</b> De feltene ligger bak en Matrikkel-avtale vi ikke har. Vi henter areal fra grensa i stedet, og sier at det er beregnet.</li>
+        <li><b>Reguleringsplanene er profiler, ikke live planregister.</b> Du må fortsatt sjekke gjeldende plan hos kommunen. Profilene er et godt første overslag, ikke en avgjørelse.</li>
+        <li><b>DTM1 er ikke landmåling.</b> 1-meters høydegrid er godt nok til å se fallretning og plassering, ikke til å dimensjonere grunnmur.</li>
+        <li><b>OSM-omriss er frivillige.</b> Naboens tilbygg kan mangle. Matrikkelens bygningspunkt er tyngre, men har heller ikke geometri.</li>
+        <li><b>AI-en er rådgiver, ikke ansvarlig prosjekterende.</b> Forslaget er et utgangspunkt for en arkitekt, ikke en byggesøknad.</li>
+        <li><b>Ingenting lagres.</b> Laster du inn en annen adresse, er den forrige borte. Det er et personvernvalg, men betyr også at du må ta vare på utskriften selv.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="pm-sec alt">
+  <div class="pm-wrap">
+    <div class="pm-cta">
+      <div>
+        <h2>Vil du se det på din egen tomt?</h2>
+        <p>Skriv adressen i tomteplanleggeren. Tallene står der før du har bedt om noe – og arkitekten får dem med henvendelsen.</p>
+      </div>
+      <a class="btn" href="index.html#planlegger">Åpne tomteplanleggeren →</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer style="border-top:1px solid var(--line);padding:26px 0;color:#7a7a7a;font-size:.85rem">
+  <div class="pm-wrap" style="display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap">
+    <span>© Lindal Modul · tomteanalyse og modularkitektur</span>
+    <span><a href="index.html" style="color:#75151E">Forside</a> · <a href="hjelpemidler.html" style="color:#75151E">Hjelpemidler</a> · <a href="ifc-arkitekt.html" style="color:#75151E">IFC &amp; BIM</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var grid = document.getElementById('liveGrid');
+  var sumEl = document.getElementById('liveSum');
+  var btn = document.getElementById('btnLive');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function get(url, ms) {
+    var c = new AbortController();
+    var t = setTimeout(function () { c.abort(); }, ms || 9000);
+    var t0 = performance.now();
+    return fetch(url, { signal: c.signal, headers: { 'Accept': 'application/json,text/xml,*/*' } })
+      .then(function (r) {
+        return r.text().then(function (txt) {
+          clearTimeout(t);
+          return { ok: r.ok, status: r.status, txt: txt, ms: Math.round(performance.now() - t0) };
+        });
+      })
+      .catch(function (e) {
+        clearTimeout(t);
+        throw new Error(e && e.name === 'AbortError' ? 'tidsavbrudd' : (e.message || 'nettverksfeil'));
+      });
+  }
+
+  function areaM2(ring) {
+    var R = 6371008.8, rad = Math.PI / 180, a = 0, n = ring.length;
+    for (var i = 0; i < n; i++) {
+      var p1 = ring[i], p2 = ring[(i + 1) % n];
+      a += (p2[1] - p1[1]) * rad * (2 + Math.sin(p1[0] * rad) + Math.sin(p2[0] * rad));
+    }
+    return Math.abs(a * R * R / 2);
+  }
+
+  var ADDR = 'Vennevannsveien 5';
+  var pt = null;
+
+  var CHECKS = [
+    {
+      id: 'adresse', name: 'Adressesøk', api: 'adresser/v1/sok',
+      run: function () {
+        return get('https://ws.geonorge.no/adresser/v1/sok?sok=' + encodeURIComponent(ADDR) +
+          '&fuzzy=false&treffPerSide=1', 9000).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          var j = JSON.parse(r.txt);
+          var a = (j.adresser || [])[0];
+          if (!a) throw new Error('ingen treff');
+          var p = a.representasjonspunkt || {};
+          pt = { lat: +p.lat, lon: +p.lon };
+          return {
+            val: a.adressetekst || ADDR,
+            sub: (a.postnummer || '') + ' ' + (a.poststed || '') + ' · gnr ' + a.gardsnummer + ' / bnr ' + a.bruksnummer,
+            proof: 'lat ' + pt.lat.toFixed(5) + ', lon ' + pt.lon.toFixed(5) + ' · EPSG:4258',
+            ms: r.ms
+          };
+        });
+      }
+    },
+    {
+      id: 'eiendom', name: 'Eiendomsgrense', api: 'eiendom/v1/punkt/omrader',
+      run: function () {
+        if (!pt) throw new Error('venter på koordinat');
+        return get('https://ws.geonorge.no/eiendom/v1/punkt/omrader?nord=' + pt.lat + '&ost=' + pt.lon +
+          '&koordsys=4258&radius=1&utkoordsys=4258', 9000).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          var j = JSON.parse(r.txt);
+          var f = (j.features || []).filter(function (x) { return x.geometry; })[0];
+          if (!f) throw new Error('ingen teig');
+          var g = f.geometry, ring;
+          if (g.type === 'Polygon') ring = g.coordinates[0];
+          else if (g.type === 'MultiPolygon') ring = g.coordinates.sort(function (a, b) { return b[0].length - a[0].length; })[0][0];
+          var pr = f.properties || {};
+          var m2 = ring ? areaM2(ring.map(function (c) { return [c[1], c[0]]; })) : 0;
+          return {
+            val: (pr.matrikkelnummertekst || 'teig') + ' · ' + Math.round(m2).toLocaleString('nb-NO') + ' m²',
+            sub: 'nøyaktighet «' + (pr.nøyaktighetsklasseteig || '?') + '» · ' + (ring ? ring.length : 0) + ' grensepunkter · areal regnet lokalt',
+            proof: 'oppdatert ' + String(pr.oppdateringsdato || '').slice(0, 10),
+            ms: r.ms
+          };
+        });
+      }
+    },
+    {
+      id: 'hoyde', name: 'Terreng (DTM1)', api: 'hoydedata/v1/punkt',
+      run: function () {
+        if (!pt) throw new Error('venter på koordinat');
+        var p = encodeURIComponent('[[' + pt.lon.toFixed(7) + ',' + pt.lat.toFixed(7) + ']]');
+        return get('https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=4258&punkter=' + p + '&geojson=false', 9000)
+          .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            var j = JSON.parse(r.txt);
+            var q = j.punkter && j.punkter[0] ? j.punkter[0] : null;
+            if (!q || q.z == null) throw new Error('ingen høyde');
+            return {
+              val: q.z.toFixed(2) + ' m over havet',
+              sub: 'datakilde ' + (q.datakilde || 'dtm1') + (q.terreng ? ' · ' + q.terreng : '') + ' · 1-meters rutenett',
+              proof: 'kote i adressepunktet',
+              ms: r.ms
+            };
+          });
+      }
+    },
+    {
+      id: 'bygg', name: 'Nabolagets bygg', api: 'WFS matrikkelen-bygningspunkt',
+      run: function () {
+        if (!pt) throw new Error('venter på koordinat');
+        var R = 400;
+        var dLat = R / 111320, dLon = R / (111320 * Math.cos(pt.lat * Math.PI / 180));
+        var bbox = (pt.lat - dLat) + ',' + (pt.lon - dLon) + ',' + (pt.lat + dLat) + ',' + (pt.lon + dLon) + ',urn:ogc:def:crs:EPSG::4258';
+        return get('https://wfs.geonorge.no/skwms1/wfs.matrikkelen-bygningspunkt?service=WFS&version=2.0.0' +
+          '&request=GetFeature&typeNames=app:Bygning&count=400&srsName=urn:ogc:def:crs:EPSG::4258' +
+          '&bbox=' + encodeURIComponent(bbox), 14000).then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          var doc = new DOMParser().parseFromString(r.txt, 'text/xml');
+          var nodes = doc.getElementsByTagName('*'), seen = {}, n = 0, kultur = 0;
+          for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            if (el.localName !== 'Bygning') continue;
+            var nrEl = null, kEl = null;
+            for (var k = 0; k < el.children.length; k++) {
+              if (el.children[k].localName === 'bygningsnummer') nrEl = el.children[k];
+              if (el.children[k].localName === 'harKulturminne') kEl = el.children[k];
+            }
+            var nr = nrEl ? nrEl.textContent.trim() : '';
+            if (!nr || seen[nr]) continue;
+            seen[nr] = 1; n++;
+            if (kEl && kEl.textContent.trim() === 'true') kultur++;
+          }
+          if (!n) throw new Error('0 bygg i radius');
+          return {
+            val: n + ' bygg innen ' + R + ' m',
+            sub: kultur + ' med kulturminneflagg · deduplisert på bygningsnummer',
+            proof: 'Matrikkelen, åpen WFS – ingen avtale',
+            ms: r.ms
+          };
+        });
+      }
+    },
+    {
+      id: 'osm', name: 'OpenStreetMap-omriss', api: 'Overpass (speil)',
+      run: function () {
+        if (!pt) throw new Error('venter på koordinat');
+        var q = '[out:json][timeout:12];(way["building"](around:150,' + pt.lat.toFixed(6) + ',' + pt.lon.toFixed(6) + '););out count;';
+        var mirrors = [
+          'https://overpass.kumi.systems/api/interpreter',
+          'https://overpass.private.coffee/api/interpreter',
+          'https://overpass-api.de/api/interpreter'
+        ];
+        var t0 = performance.now();
+        function attempt(i) {
+          if (i >= mirrors.length) return Promise.resolve(null);
+          return get(mirrors[i] + '?data=' + encodeURIComponent(q), 13000).then(function (r) {
+            if (!r.ok) return attempt(i + 1);
+            var j;
+            try { j = JSON.parse(r.txt); } catch (e) { return attempt(i + 1); }
+            var c = 0;
+            if (j.elements && j.elements[0] && j.elements[0].tags) c = +j.elements[0].tags.total || 0;
+            if (!c) return attempt(i + 1);
+            return {
+              val: c + ' byggomriss innen 150 m',
+              sub: 'frivillig kilde – kan mangle tilbygg · speil ' + mirrors[i].replace('https://', '').split('/')[0],
+              proof: 'Overpass count',
+              ms: Math.round(performance.now() - t0)
+            };
+          }).catch(function () { return attempt(i + 1); });
+        }
+        return attempt(0).then(function (res) {
+          if (res) return res;
+          return {
+            warn: true,
+            val: 'speilene svarte ikke nå',
+            sub: 'frivillig kilde · ustabile offentlige speil – prøv igjen om litt',
+            proof: 'ingen data hentet (ikke en feil i plattformen)',
+            ms: Math.round(performance.now() - t0)
+          };
+        });
+      }
+    },
+
+    {
+      id: 'flis', name: 'Kartflis (topo)', api: 'Kartverket WMTS',
+      run: function () {
+        if (!pt) throw new Error('venter på koordinat');
+        var z = 15, n = Math.pow(2, z);
+        var x = Math.floor((pt.lon + 180) / 360 * n);
+        var latR = pt.lat * Math.PI / 180;
+        var y = Math.floor((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n);
+        var url = 'https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/' + z + '/' + y + '/' + x + '.png';
+        var t0 = performance.now();
+        return new Promise(function (res, rej) {
+          var img = new Image();
+          var to = setTimeout(function () { rej(new Error('tidsavbrudd')); }, 9000);
+          img.onload = function () {
+            clearTimeout(to);
+            res({ val: img.naturalWidth + '×' + img.naturalHeight + ' px flis', sub: 'zoom ' + z + ' · x=' + x + ' y=' + y, proof: 'bildet lastet fra cache.kartverket.no', ms: Math.round(performance.now() - t0) });
+          };
+          img.onerror = function () { clearTimeout(to); rej(new Error('flis lastet ikke')); };
+          img.src = url;
+        });
+      }
+    }
+  ];
+
+  function render() {
+    grid.innerHTML = CHECKS.map(function (c) {
+      return '<div class="lv busy" id="lv-' + c.id + '">' +
+        '<div class="lv-top"><span class="dot"></span><span class="lv-name">' + esc(c.name) + '</span><span class="lv-ms"></span></div>' +
+        '<div class="lv-val">testes …</div><div class="lv-sub"></div>' +
+        '<div class="lv-api">' + esc(c.api) + '</div></div>';
+    }).join('');
+  }
+
+  function run() {
+    render();
+    btn.disabled = true;
+    sumEl.textContent = 'Kjører …';
+    var ok = 0, fail = 0, warn = 0, total = 0;
+    var chain = Promise.resolve();
+    CHECKS.forEach(function (c) {
+      chain = chain.then(function () {
+        var el = document.getElementById('lv-' + c.id);
+        return Promise.resolve().then(c.run).then(function (res) {
+          if (res.warn) {
+            warn++;
+            el.className = 'lv warn';
+            el.querySelector('.lv-ms').textContent = (res.ms || 0) + ' ms';
+            el.querySelector('.lv-val').textContent = res.val;
+            el.querySelector('.lv-sub').textContent = res.sub + ' · ' + res.proof;
+            return;
+          }
+          ok++;
+          el.className = 'lv ok';
+          el.querySelector('.lv-ms').textContent = (res.ms || 0) + ' ms';
+          el.querySelector('.lv-val').textContent = res.val;
+          el.querySelector('.lv-sub').textContent = res.sub + ' · ' + res.proof;
+          total += res.ms || 0;
+        }).catch(function (e) {
+          fail++;
+          el.className = 'lv fail';
+          el.querySelector('.lv-ms').textContent = '—';
+          el.querySelector('.lv-val').textContent = 'svarte ikke';
+          el.querySelector('.lv-sub').textContent = String(e.message || e);
+        });
+      });
+    });
+    chain.then(function () {
+      sumEl.innerHTML = '<b>' + ok + ' av ' + CHECKS.length + '</b> kilder svarte' +
+        (warn ? ' · ' + warn + ' utilgjengelig' : '') +
+        (fail ? ' · ' + fail + ' feilet' : '') +
+        (!fail && !warn ? ' · alt grønt' : '') +
+        (total ? ' · ' + (total / 1000).toFixed(1) + ' s samlet' : '');
+      btn.disabled = false;
+    });
+  }
+
+  btn.addEventListener('click', run);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script>
+</body>
+</html>

@@ -15,6 +15,7 @@ required_files = [
     "ifc-arkitekt.html",
     "jev-arkitekt.html",
     "studio.html",
+    "egenskaper.html",
     "css/style.css",
     "js/geo.js",
     "js/sun.js",
@@ -48,7 +49,7 @@ with open(INDEX_PATH, "r", encoding="utf-8") as f:
     html_content = f.read()
 
 ref_errors = []
-for page_name in ["index.html", "ifc-arkitekt.html", "jev-arkitekt.html", "studio.html"]:
+for page_name in ["index.html", "ifc-arkitekt.html", "jev-arkitekt.html", "studio.html", "egenskaper.html"]:
     with open(os.path.join(DIR, page_name), "r", encoding="utf-8") as pf:
         p_html = pf.read()
     for m in re.finditer(r'<script[^>]+src=["\']([^"\']+)["\']', p_html):
