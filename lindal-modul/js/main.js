@@ -70,6 +70,49 @@
     Planner.loadPlotAt(a.lat, a.lon, { text: a.text, sted: a.sted, kommune: a.kommune });
   }
 
+  /* Mini-tomteplan i live-kortet: teiga slik Kartverket sendte den, med 4 m frisone
+     (PBL § 29-4) og målestokk. Samme polygon som planleggeren bruker – ikke en illustrasjon. */
+  function renderMiniPlan(p) {
+    const box = $('liveMiniPlan');
+    if (!box) return;
+    const xy = p && p.xy;
+    if (!Array.isArray(xy) || xy.length < 3 || typeof Geo === 'undefined') {
+      box.hidden = true; box.innerHTML = ''; return;
+    }
+    const bb = Geo.bbox(xy);
+    const W = 340, H = 200, pad = 24;
+    const spanX = Math.max(bb.x1 - bb.x0, 1), spanY = Math.max(bb.y1 - bb.y0, 1);
+    const k = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+    const w = spanX * k, h = spanY * k;
+    const ox = (W - w) / 2, oy = (H - h) / 2;
+    const P = q => `${(ox + (q[0] - bb.x0) * k).toFixed(1)},${(H - oy - (q[1] - bb.y0) * k).toFixed(1)}`;
+    const d = poly => 'M' + poly.map(P).join('L') + 'Z';
+    const inner = Geo.offsetInward(xy, 4);
+    const innerArea = Geo.area(inner);
+    const innerOk = isFinite(innerArea) && innerArea > 0 && innerArea < (p.area || Infinity);
+    const fmt = n => Number(n).toLocaleString('nb-NO', { maximumFractionDigits: 0 });
+
+    const bar = [5, 10, 20, 25, 50, 100, 200].find(m => m * k >= 48 && m * k <= Math.max(w * 0.7, 48)) || 50;
+    const barW = bar * k, barX = W - pad - barW, barY = H - 10;
+
+    box.hidden = false;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tomtegrense fra Kartverket med 4 meters byggegrense og malestokk">
+      <path d="${d(xy)}" fill="rgba(77,135,189,.13)" stroke="#4D87BD" stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round"/>
+      ${innerOk ? `<path d="${d(inner)}" fill="rgba(46,125,87,.16)" stroke="#2E7D57" stroke-width="1.4" stroke-linejoin="round"/>` : ''}
+      <g stroke="#47647a" stroke-width="1.2">
+        <line x1="${barX}" y1="${barY}" x2="${barX + barW}" y2="${barY}"/>
+        <line x1="${barX}" y1="${barY - 4}" x2="${barX}" y2="${barY + 4}"/>
+        <line x1="${barX + barW}" y1="${barY - 4}" x2="${barX + barW}" y2="${barY + 4}"/>
+      </g>
+      <text x="${barX + barW / 2}" y="${barY - 7}" text-anchor="middle" font-size="10" font-weight="700" fill="#47647a">${bar} m</text>
+      <g transform="translate(${W - 26},18)">
+        <path d="M0,-11 L4.5,7 L0,3 Z" fill="#75151E"/><path d="M0,-11 L-4.5,7 L0,3 Z" fill="#b9c6d2"/>
+        <text x="0" y="20" text-anchor="middle" font-size="10" font-weight="700" fill="#75151E">N</text>
+      </g>
+    </svg>
+    <p class="lp-cap"><span>${innerOk ? `Grønt areal = byggbar flate, ${fmt(innerArea)} m²` : 'Teiga er for smal for 4 m frisone'}</span><span>Kartverket · teig</span></p>`;
+  }
+
   function fillLive() {
     const facts = $('liveFacts');
     const title = $('liveTitle');
@@ -120,10 +163,26 @@
       slopeTxt = `${num(slope, 1)} m (${desc})`;
     }
 
+    // Byggbar flate: samme innover-forskyvning som planleggeren tegner byggegrensen med,
+    // regnet på Kartverkets geometri. Er teiga for smal eller polygonet selvskjærende,
+    // sier vi det i stedet for å pynte på tallet.
+    let byggbarTxt = '–';
+    let formTxt = '–';
+    if (Array.isArray(p.xy) && p.xy.length > 3 && typeof Geo !== 'undefined') {
+      const bb = Geo.bbox(p.xy);
+      formTxt = `${p.xy.length} knekkpunkt · ${num(bb.x1 - bb.x0)} × ${num(bb.y1 - bb.y0)} m`;
+      const innerArea = Geo.area(Geo.offsetInward(p.xy, 4));
+      byggbarTxt = (isFinite(innerArea) && innerArea > 0 && innerArea < p.area)
+        ? `${num(innerArea)} m² (${num(innerArea / p.area * 100)} % av teiga)`
+        : 'For smal til 4 m frisone';
+    }
+
     const rows = [
       ['Gnr/bnr', p.props.matrikkelnummertekst || '–'],
       ['Kommune', a.kommune || p.props.kommunenummer || '–'],
       ['Tomteareal', num(p.area) + ' m²'],
+      ['Byggbar flate, 4 m inn', byggbarTxt],
+      ['Teigform', formTxt],
       ['Terreng', T && isFinite(T.zmin) ? num(T.zmin) + '–' + num(T.zmax) + ' moh.' : 'Henter…'],
       ['Høydeforskjell', slopeTxt],
       ['Nøyaktighet', p.props['nøyaktighetsklasseteig'] || 'Grønt'],
@@ -134,6 +193,7 @@
       ['PBL § 29-4 byggegrense', '4,0 m frisone tegnet']
     ];
     facts.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+    renderMiniPlan(p);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
