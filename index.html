@@ -650,6 +650,7 @@
       <a href="#bento">Flaggskip</a>
       <a href="#wot-vault">WoT Vault</a>
       <a href="#katalog">Katalog</a>
+      <a href="register/">Register</a>
       <a href="b2b-showroom/">Showroom (100+)</a>
       <a href="https://github.com/tussienorway" target="_blank" class="btn-gh" rel="noopener">GitHub ↗</a>
     </nav>
@@ -685,6 +686,30 @@
         <div class="stat-box">
           <div class="val">Sub-20s</div>
           <div class="lbl">Live Skjermdokumentasjon</div>
+
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">ailab</span>
+              <span class="bento-tag tag-swarm">AI Stack</span>
+            </div>
+            <div class="cmd-desc">Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline.</div>
+            <div class="cmd-exec-row">
+              <code>ailab status</code>
+              <button class="copy-btn" onclick="copyCmd('ailab status', this)">Kopier</button>
+            </div>
+          </div>
+
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">loial</span>
+              <span class="bento-tag tag-wot">Register</span>
+            </div>
+            <div class="cmd-desc">Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.</div>
+            <div class="cmd-exec-row">
+              <code>loial status</code>
+              <button class="copy-btn" onclick="copyCmd('loial status', this)">Kopier</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1590,6 +1615,26 @@
         alias: null,
         desc: "Helt lokal norsk diktering: whisper.cpp på GPU med nb-whisper-medium, VAD og X11-hurtigtast.",
         link: "gleeman/"
+      },
+      {
+        id: "ai-lab",
+        title: "AI Lab · GCP Free Trial & RTX 5060 Ti Stack",
+        category: "agents",
+        badge: "AI Stack",
+        badgeClass: "tag-swarm",
+        alias: "ailab",
+        desc: "Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline.",
+        link: "ai-lab/"
+      },
+      {
+        id: "register",
+        title: "Loial · Leveranse- & Aliasregister",
+        category: "wot",
+        badge: "Register",
+        badgeClass: "tag-wot",
+        alias: "loial",
+        desc: "Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.",
+        link: "register/"
       }
     ];
 
