@@ -8,14 +8,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tussie Norway">
   <meta property="og:title" content="AI Lab · GCP Free Trial &amp; RTX 5060 Ti Stack · Tussie Norway">
-  <meta property="og:description" content="Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline.">
+  <meta property="og:description" content="Helhetlig lokal + sky AI-plattform: Vertex AI (Gemini 3.1/3/2.5) med fallback til qwen3.5:9b-32k og qwen3-abliterated:14b-64k på RTX 5060 Ti, 75 kr/dag budsjettvakt, OpenCode/OMP/Codex/Gemini/Hermes, 3 GCP CPU-VM-maler og QLoRA→GGUF-pipeline.">
   <meta property="og:url" content="https://tussienorway.github.io/ai-lab/">
   <meta property="og:image" content="https://tussienorway.github.io/assets/og-default.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="AI Lab · GCP Free Trial &amp; RTX 5060 Ti Stack · Tussie Norway">
-  <meta name="twitter:description" content="Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline.">
+  <meta name="twitter:description" content="Helhetlig lokal + sky AI-plattform: Vertex AI (Gemini 3.1/3/2.5) med fallback til qwen3.5:9b-32k og qwen3-abliterated:14b-64k på RTX 5060 Ti, 75 kr/dag budsjettvakt, OpenCode/OMP/Codex/Gemini/Hermes, 3 GCP CPU-VM-maler og QLoRA→GGUF-pipeline.">
   <meta name="twitter:image" content="https://tussienorway.github.io/assets/og-default.png">
-  <meta name="description" content="Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline." />
+  <meta name="description" content="Helhetlig lokal + sky AI-plattform: Vertex AI (Gemini 3.1/3/2.5) med fallback til qwen3.5:9b-32k og qwen3-abliterated:14b-64k på RTX 5060 Ti, 75 kr/dag budsjettvakt, OpenCode/OMP/Codex/Gemini/Hermes, 3 GCP CPU-VM-maler og QLoRA→GGUF-pipeline." />
   <style>
     :root {
       --bg: #07090e;
@@ -116,13 +116,14 @@
       <span class="date-badge">Registrert: 2026-12-17</span>
     </div>
     <h1>AI Lab · GCP Free Trial &amp; RTX 5060 Ti Stack</h1>
-    <p class="lead">Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline.</p>
+    <p class="lead">Helhetlig lokal + sky AI-plattform: Vertex AI (Gemini 3.1/3/2.5) med fallback til qwen3.5:9b-32k og qwen3-abliterated:14b-64k på RTX 5060 Ti, 75 kr/dag budsjettvakt, OpenCode/OMP/Codex/Gemini/Hermes, 3 GCP CPU-VM-maler og QLoRA→GGUF-pipeline.</p>
 
     <section class="panel">
       <h2>Hva som er laget</h2>
       <ul>
-        <li>Installert og konfigurert gcloud, Hermes Agent, OpenCode, OMP, Gemini CLI, Antigravity (agy), LiteLLM-proxy, HuggingFace (hf) og GitHub (gh) CLI.</li>
-        <li>Lokal hjerne qwen3.5:9b-32k (og qwen3-embedding:0.6b) på RTX 5060 Ti (16 GB VRAM) med automatisk fallback og oppgavedelegering fra Vertex AI.</li>
+        <li>Aktiverte Vertex AI-prosjektet i gcloud, ADC og lokal LiteLLM-proxy med live Gemini 3.1 Flash-Lite, Gemini 3 Flash Preview, Gemini 3.1 Pro Preview og Gemini 2.5.</li>
+        <li>Installerte og konfigurerte OpenCode, OMP, Codex CLI, Gemini CLI, Hermes Agent, Antigravity (agy), HuggingFace (hf) og GitHub (gh) CLI med kostnadsoptimalisert ruting.</li>
+        <li>Lokal hjerne qwen3.5:9b-32k, qwen3-abliterated:14b-64k og qwen3-embedding:0.6b på RTX 5060 Ti (16 GB VRAM) med automatisk fallback og oppgavedelegering (0 NOK).</li>
         <li>SQLite-basert dagsbudsjettsperre (75 NOK/dag standard) i LiteLLM som ruter skykall over til lokal GPU når dagsgrensen nås.</li>
         <li>3 trygge GCP CPU-VM-maler i europe-north1 (sandbox, data-worker, agent-node) med dobbel inaktivitets-stopp (in-VM timer + lokal watchdog).</li>
         <li>Full LLM-treningspipeline i ~/ai-lab/: syntetisk datasett -&gt; VRAM-frigjøring -&gt; LoRA/QLoRA -&gt; GGUF -&gt; import til Ollama og LiteLLM.</li>
@@ -133,9 +134,9 @@
       <h2>Hvordan bruke det</h2>
       <ul>
         <li>Kjør &#x27;ailab status&#x27; for full oversikt over GPU, Ollama, dagsbudsjett, GCP og VM-er.</li>
-        <li>Kjør &#x27;ailab login gcp&#x27; for å logge inn GCP-kontoen i nettleser og koble til prosjektet.</li>
-        <li>Kjør &#x27;ailab vm create min-box --template sandbox --confirm&#x27; for å starte en trygg CPU-VM.</li>
-        <li>Kjør &#x27;ailab train run --name min-modell --topic &quot;Tema&quot;&#x27; for ende-til-ende modelltrening.</li>
+        <li>Start agentene direkte med opencode, omp, codex (eller codex -p flash / -p pro / -p local), gemini eller hermes.</li>
+        <li>Overvåk forbruk og dagsgrense med ai-budget (ailab proxy budget) og ai-login ved behov.</li>
+        <li>Kjør &#x27;ailab vm create min-box --template sandbox --confirm&#x27; eller &#x27;ailab train run --name min-modell --topic &quot;Tema&quot;&#x27;.</li>
       </ul>
     </section>
 
@@ -151,6 +152,17 @@
           <div class="cmd-exec">
             <code>ailab status</code>
             <button class="copy-btn" data-cmd="ailab status" onclick="copyCmd(this)">Kopier</button>
+          </div>
+        </div>
+        <div class="cmd-card">
+          <div class="cmd-head">
+            <span class="alias-badge">codex</span>
+            <span class="cmd-kind">cli</span>
+          </div>
+          <p class="cmd-desc">OpenAI Codex CLI rutet via lokal LiteLLM Vertex AI + RTX 5060 Ti fallback</p>
+          <div class="cmd-exec">
+            <code>codex</code>
+            <button class="copy-btn" data-cmd="codex" onclick="copyCmd(this)">Kopier</button>
           </div>
         </div>
         <div class="cmd-card">

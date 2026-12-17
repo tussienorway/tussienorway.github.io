@@ -651,7 +651,6 @@
       <a href="#wot-vault">WoT Vault</a>
       <a href="#katalog">Katalog</a>
       <a href="register/">Register</a>
-      <a href="b2b-showroom/">Showroom (100+)</a>
       <a href="https://github.com/tussienorway" target="_blank" class="btn-gh" rel="noopener">GitHub ↗</a>
     </nav>
   </header>
@@ -680,48 +679,12 @@
           <div class="lbl">Wheel of Time Aliaser</div>
         </div>
         <div class="stat-box">
-          <div class="val">100+</div>
-          <div class="lbl">B2B Prototyper & Kunder</div>
+          <div class="val">19</div>
+          <div class="lbl">Kuraterte Flaggskip</div>
         </div>
         <div class="stat-box">
           <div class="val">Sub-20s</div>
           <div class="lbl">Live Skjermdokumentasjon</div>
-
-          <div class="cmd-pill-card">
-            <div class="cmd-meta">
-              <span class="cmd-name">ailab</span>
-              <span class="bento-tag tag-swarm">AI Stack</span>
-            </div>
-            <div class="cmd-desc">Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline.</div>
-            <div class="cmd-exec-row">
-              <code>ailab status</code>
-              <button class="copy-btn" onclick="copyCmd('ailab status', this)">Kopier</button>
-            </div>
-          </div>
-
-          <div class="cmd-pill-card">
-            <div class="cmd-meta">
-              <span class="cmd-name">loial</span>
-              <span class="bento-tag tag-wot">Register</span>
-            </div>
-            <div class="cmd-desc">Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.</div>
-            <div class="cmd-exec-row">
-              <code>loial status</code>
-              <button class="copy-btn" onclick="copyCmd('loial status', this)">Kopier</button>
-            </div>
-          </div>
-
-          <div class="cmd-pill-card">
-            <div class="cmd-meta">
-              <span class="cmd-name">codex</span>
-              <span class="bento-tag tag-swarm">Vertex AI</span>
-            </div>
-            <div class="cmd-desc">Felles, kostnadsoptimalisert Vertex AI-ruting via lokal LiteLLM-proxy med daglig budsjettvern (75 NOK/dag) og gratis RTX 5060 Ti-fallback for OpenCode, OMP, Codex CLI, Gemini CLI og Hermes.</div>
-            <div class="cmd-exec-row">
-              <code>opencode | omp | codex | gemini | hermes</code>
-              <button class="copy-btn" onclick="copyCmd('opencode | omp | codex | gemini | hermes', this)">Kopier</button>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -861,13 +824,37 @@
 
           <div class="cmd-pill-card">
             <div class="cmd-meta">
-              <span class="cmd-name">cuendillar</span>
-              <span class="bento-tag tag-wot">Monitor</span>
+              <span class="cmd-name">ailab</span>
+              <span class="bento-tag tag-swarm">AI Stack</span>
             </div>
-            <div class="cmd-desc">Autonom skjermbildeopptaker og live HTML-rapport hvert 20s.</div>
+            <div class="cmd-desc">Vertex AI + lokal RTX 5060 Ti (qwen3.5:9b-32k / 14b-64k), 75 kr/dag budsjettvakt, trygge GCP-VM-er og QLoRA→GGUF-pipeline.</div>
             <div class="cmd-exec-row">
-              <code>cuendillar --interval 20</code>
-              <button class="copy-btn" onclick="copyCmd('cuendillar --interval 20', this)">Kopier</button>
+              <code>ailab status</code>
+              <button class="copy-btn" onclick="copyCmd('ailab status', this)">Kopier</button>
+            </div>
+          </div>
+
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">loial</span>
+              <span class="bento-tag tag-wot">Register</span>
+            </div>
+            <div class="cmd-desc">Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.</div>
+            <div class="cmd-exec-row">
+              <code>loial status</code>
+              <button class="copy-btn" onclick="copyCmd('loial status', this)">Kopier</button>
+            </div>
+          </div>
+
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">codex</span>
+              <span class="bento-tag tag-swarm">Vertex AI</span>
+            </div>
+            <div class="cmd-desc">Felles kostnadsoptimalisert Vertex AI-ruting via lokal LiteLLM-proxy med RTX 5060 Ti-fallback for OpenCode, OMP, Codex, Gemini og Hermes.</div>
+            <div class="cmd-exec-row">
+              <code>opencode | omp | codex | gemini | hermes</code>
+              <button class="copy-btn" onclick="copyCmd('opencode | omp | codex | gemini | hermes', this)">Kopier</button>
             </div>
           </div>
 
@@ -885,13 +872,13 @@
 
           <div class="cmd-pill-card">
             <div class="cmd-meta">
-              <span class="cmd-name">balefire</span>
-              <span class="bento-tag tag-wot">Pruner</span>
+              <span class="cmd-name">cuendillar</span>
+              <span class="bento-tag tag-wot">Monitor</span>
             </div>
-            <div class="cmd-desc">Sanerer og rydder ut ubrukte agent-skills fra konteksten.</div>
+            <div class="cmd-desc">Autonom skjermbildeopptaker og live HTML-rapport hvert 20s.</div>
             <div class="cmd-exec-row">
-              <code>balefire --dry-run</code>
-              <button class="copy-btn" onclick="copyCmd('balefire --dry-run', this)">Kopier</button>
+              <code>cuendillar --interval 20</code>
+              <button class="copy-btn" onclick="copyCmd('cuendillar --interval 20', this)">Kopier</button>
             </div>
           </div>
 
@@ -909,6 +896,18 @@
 
           <div class="cmd-pill-card">
             <div class="cmd-meta">
+              <span class="cmd-name">balefire</span>
+              <span class="bento-tag tag-wot">Pruner</span>
+            </div>
+            <div class="cmd-desc">Sanerer og rydder ut ubrukte agent-skills fra konteksten.</div>
+            <div class="cmd-exec-row">
+              <code>balefire --dry-run</code>
+              <button class="copy-btn" onclick="copyCmd('balefire --dry-run', this)">Kopier</button>
+            </div>
+          </div>
+
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
               <span class="cmd-name">hurin</span>
               <span class="bento-tag tag-sec">Sikkerhet</span>
             </div>
@@ -916,18 +915,6 @@
             <div class="cmd-exec-row">
               <code>hurin --check .</code>
               <button class="copy-btn" onclick="copyCmd('hurin --check .', this)">Kopier</button>
-            </div>
-          </div>
-
-          <div class="cmd-pill-card">
-            <div class="cmd-meta">
-              <span class="cmd-name">hornofvalere</span>
-              <span class="bento-tag tag-wot">Hardware</span>
-            </div>
-            <div class="cmd-desc">Gjenoppretter TV/HDMI-lydprofil og ruting ved skjermsvitsj.</div>
-            <div class="cmd-exec-row">
-              <code>hornofvalere</code>
-              <button class="copy-btn" onclick="copyCmd('hornofvalere', this)">Kopier</button>
             </div>
           </div>
 
@@ -950,7 +937,7 @@
           <input type="text" id="searchInput" placeholder="Søk etter verktøy, alias, B2B-kunde..." oninput="filterCatalog()" />
         </div>
         <div class="filter-chips">
-          <button class="chip active" onclick="setCategory('all', this)">Alle (<span id="cat-count">25</span>)</button>
+          <button class="chip active" onclick="setCategory('all', this)">Alle (<span id="cat-count">19</span>)</button>
           <button class="chip" onclick="setCategory('agents', this)">Agenter & Svermer</button>
           <button class="chip" onclick="setCategory('wot', this)">Wheel of Time</button>
           <button class="chip" onclick="setCategory('b2b', this)">B2B & Kunder</button>
@@ -960,6 +947,34 @@
 
       <div class="catalog-cards" id="catalogGrid">
         <!-- Server-rendret fra CATALOG slik at crawlerer og lesere uten JS ser alle prosjektene -->
+                        <a href="ai-lab/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">AI Stack</span>
+              <span class="alias-badge">ailab</span>
+            </div>
+            <h3>AI Lab · GCP Free Trial &amp; RTX 5060 Ti Stack</h3>
+            <p>Helhetlig lokal + sky AI-plattform: Vertex AI (Gemini 3.1/3/2.5) med fallback til qwen3.5:9b-32k og qwen3-abliterated:14b-64k på RTX 5060 Ti, 75 kr/dag budsjettvakt, OpenCode/OMP/Codex/Gemini/Hermes, 3 GCP CPU-VM-maler og QLoRA→GGUF-pipeline.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="register/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-wot">Register</span>
+              <span class="alias-badge">loial</span>
+            </div>
+            <h3>Loial · Leveranse- &amp; Aliasregister</h3>
+            <p>Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
         <a href="agy-swarm/" class="cat-card">
           <div>
             <div class="cat-card-top">
@@ -974,20 +989,6 @@
             <span>&rarr;</span>
           </div>
         </a>
-        <a href="taaveren/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-wot">Hermes Profiler</span>
-              <span class="alias-badge">taaveren</span>
-            </div>
-            <h3>Ta'veren Hermes WoT Profile Suite</h3>
-            <p>4 Wheel of Time Hermes-profiler (matrim, forsaken, whitecloaks, aes-sedai) med 13 parallelle sub-boter, hermes-security og memory-wiki.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
         <a href="warder/" class="cat-card">
           <div>
             <div class="cat-card-top">
@@ -995,77 +996,7 @@
               <span class="alias-badge">warder</span>
             </div>
             <h3>Warder AGY Session Radar</h3>
-            <p>Sanntids sesjonsradar og oppstartsbriefing (<40ms) som varsler om uventet avbrutte sesjoner, uferdige sjekklister og aktive parallelle AGY-vinduer.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="skimming/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-wot">Revit MCP</span>
-              <span class="alias-badge">skimming</span>
-            </div>
-            <h3>Skimming Revit MCP → ChatGPT</h3>
-            <p>Streamable HTTP + OAuth 2.0 (PKCE + PIN)-bridge og 1-klikks Windows 11 Cloudflare Tunnel-launcher for å koble Autodesk Revit (Horizun MCP) til ChatGPT.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="raken/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-wot">3D Simulator</span>
-              <span class="alias-badge">raken</span>
-            </div>
-            <h3>Raken Helikopter- &amp; Flysimulator</h3>
-            <p>240 Hz BEMT helikopterfysikk, STOL bush-fly, 1.-persons 3D-cockpit og rå evdev-bro for RealFlight InterLink Plus med GLSL fjordvann, WebAudio og 5 scenarioer.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="portalstone/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-wot">AGY Profiler</span>
-              <span class="alias-badge">portalstone</span>
-            </div>
-            <h3>Portalstone Multi-Account AGY</h3>
-            <p>Isolert multi-konto-oppsett for Antigravity CLI (agy-fam, agy-tussie, agy-majere) med felles ~/.gemini/config og urørt standardkonto.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="telaranrhiod/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-wot">Runpod Video</span>
-              <span class="alias-badge">telaranrhiod</span>
-            </div>
-            <h3>Tel'aran'rhiod Runpod Video Engine</h3>
-            <p>Usensurert åpen-vekt videogenerering på Runpod (Wan 2.1 Apache 2.0 / LTX-Video + LoRA) integrert i Hermes med auto-teardown.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="talmanes/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-wot">AI Finans</span>
-              <span class="alias-badge">talmanes</span>
-            </div>
-            <h3>Talmanes Money Loop Engine</h3>
-            <p>Xero-style autonom Money Loop: fakturaer, bilag, bankavstemming og JAX AI-copilot.</p>
+            <p>Sanntids sesjonsradar og oppstartsbriefing (&lt;40ms) som varsler om uventet avbrutte sesjoner, uferdige sjekklister og aktive parallelle AGY-vinduer.</p>
           </div>
           <div class="cat-card-action">
             <span>Utforsk ressurs</span>
@@ -1094,20 +1025,6 @@
             </div>
             <h3>Rhuidean Photographic Memory</h3>
             <p>2-lags fotografisk minne med SQLite FTS5 og ChromaDB semantiske embeddings.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="heartstone/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-mem">Ultralett Minne</span>
-              <span class="alias-badge">heartstone</span>
-            </div>
-            <h3>Heartstone (Cuendillar Engine)</h3>
-            <p>Frittstående C99 SSE2 + SQLite FTS5 langtidsminne uten LLM/ONNX (12,8 MB privat RAM og 15,8 ms p50 ved 100k poster).</p>
           </div>
           <div class="cat-card-action">
             <span>Utforsk ressurs</span>
@@ -1156,104 +1073,6 @@
             <span>&rarr;</span>
           </div>
         </a>
-        <a href="b2b-showroom/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-wot">Showroom</span>
-              
-            </div>
-            <h3>B2B Showroom (100+ Bedrifter)</h3>
-            <p>Komplett katalog med 100+ skreddersydde AI-prospekter, kalkyler og løsningsforslag for norsk næringsliv.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="svarflyt.no/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-sec">Kundeportal</span>
-              
-            </div>
-            <h3>Svarflyt.no</h3>
-            <p>Automatisert kundedialog, AI-triage og responsflyt for profesjonelle tjenesteleverandører.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="profiltoy/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-sec">3D & E-Com</span>
-              
-            </div>
-            <h3>Profiltøy 3D Studio & B2B Plattform</h3>
-            <p>3D-produktkonfigurator og høy-margin arbitrage-katalog for profiltøy og bedriftsklær.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="naf-arendal/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-sec">Kundefront & Portal</span>
-              
-            </div>
-            <h3>NAF Arendal & Nora AI</h3>
-            <p>Intelligent verkstedbooking, bildiagnose-AI og mekanikerportal med delekatalog.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="lindal-modul/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-sec">Arkitektur & BIM</span>
-              <span class="alias-badge">ogier</span>
-            </div>
-            <h3>Lindal Modul AI</h3>
-            <p>AI-tomteplanlegger (Kartverket, tilbygg vs. nybygg), 3D modulkonfigurator og AI IFC-Eksportvask (NS 3451, IFC2X3/IFC4, glTF).</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="agder-bilberging/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-sec">Beredskap</span>
-              
-            </div>
-            <h3>Agder Bilberging AI</h3>
-            <p>Døgnkontinuerlig autonom bergingstriage, posisjonsestimering og flåteallokering.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="open-source/odysseus/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-swarm">PR #6955</span>
-              
-            </div>
-            <h3>Odysseus Upstream Contribution</h3>
-            <p>Open source bidrag for multi-session state integrity og minnehåndtering i AI agent-rammeverk.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
         <a href="agy-smart-kit/" class="cat-card">
           <div>
             <div class="cat-card-top">
@@ -1282,42 +1101,14 @@
             <span>&rarr;</span>
           </div>
         </a>
-        <a href="hornofvalere/" class="cat-card">
+        <a href="raken/" class="cat-card">
           <div>
             <div class="cat-card-top">
-              <span class="bento-tag tag-wot">Hardware</span>
-              <span class="alias-badge">hornofvalere</span>
+              <span class="bento-tag tag-sec">3D Simulator</span>
+              <span class="alias-badge">raken</span>
             </div>
-            <h3>Horn of Valere</h3>
-            <p>Automatisk HDMI- og TV-lydruting ved display-svitsj og sovemodus.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="laserkatt/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-sec">Hardware & Spill</span>
-              
-            </div>
-            <h3>ARNE FX Laserkatt</h3>
-            <p>Interaktivt GPU-akselerert spill designet for ID-Cooling LCD og RTX 5070 Ti.</p>
-          </div>
-          <div class="cat-card-action">
-            <span>Utforsk ressurs</span>
-            <span>&rarr;</span>
-          </div>
-        </a>
-        <a href="cloudroom/" class="cat-card">
-          <div>
-            <div class="cat-card-top">
-              <span class="bento-tag tag-swarm">Video Briefing</span>
-              
-            </div>
-            <h3>Cloudroom Agent Distro</h3>
-            <p>Visuell arkitekturpitch og demonstrasjon av autonome AI-arbeidsflyter.</p>
+            <h3>Raken Helikopter- &amp; Flysimulator</h3>
+            <p>240 Hz BEMT helikopterfysikk, STOL bush-fly, 1.-persons 3D-cockpit og rå evdev-bro for RealFlight InterLink Plus med GLSL fjordvann, WebAudio og 5 scenarioer.</p>
           </div>
           <div class="cat-card-action">
             <span>Utforsk ressurs</span>
@@ -1332,6 +1123,90 @@
             </div>
             <h3>Diktat (gleeman)</h3>
             <p>Helt lokal norsk diktering: whisper.cpp på GPU med nb-whisper-medium, VAD og X11-hurtigtast.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="open-source/odysseus/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">PR #6955</span>
+              
+            </div>
+            <h3>Odysseus Upstream Contribution</h3>
+            <p>Open source bidrag for multi-session state integrity og minnehåndtering i AI agent-rammeverk.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="lindal-modul/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Arkitektur &amp; BIM</span>
+              <span class="alias-badge">ogier</span>
+            </div>
+            <h3>Lindal Modul AI</h3>
+            <p>AI-tomteplanlegger (Kartverket, tilbygg vs. nybygg), 3D modulkonfigurator og AI IFC-Eksportvask (NS 3451, IFC2X3/IFC4, glTF).</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="svarflyt.no/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Kundeportal</span>
+              
+            </div>
+            <h3>Svarflyt.no</h3>
+            <p>Automatisert kundedialog, AI-triage og responsflyt for profesjonelle tjenesteleverandører.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="profiltoy/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">3D &amp; E-Com</span>
+              
+            </div>
+            <h3>Profiltøy 3D Studio &amp; B2B Plattform</h3>
+            <p>3D-produktkonfigurator og høy-margin arbitrage-katalog for profiltøy og bedriftsklær.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="naf-arendal/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Kundefront &amp; Portal</span>
+              
+            </div>
+            <h3>NAF Arendal &amp; Nora AI</h3>
+            <p>Intelligent verkstedbooking, bildiagnose-AI og mekanikerportal med delekatalog.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="agder-bilberging/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-sec">Beredskap</span>
+              
+            </div>
+            <h3>Agder Bilberging AI</h3>
+            <p>Døgnkontinuerlig autonom bergingstriage, posisjonsestimering og flåteallokering.</p>
           </div>
           <div class="cat-card-action">
             <span>Utforsk ressurs</span>
@@ -1359,6 +1234,26 @@
   <script>
     const CATALOG = [
       {
+        id: "ai-lab",
+        title: "AI Lab · GCP Free Trial & RTX 5060 Ti Stack",
+        category: "agents",
+        badge: "AI Stack",
+        badgeClass: "tag-swarm",
+        alias: "ailab",
+        desc: "Helhetlig lokal + sky AI-plattform: Vertex AI (Gemini 3.1/3/2.5) med fallback til qwen3.5:9b-32k og qwen3-abliterated:14b-64k på RTX 5060 Ti, 75 kr/dag budsjettvakt, OpenCode/OMP/Codex/Gemini/Hermes, 3 GCP CPU-VM-maler og QLoRA→GGUF-pipeline.",
+        link: "ai-lab/"
+      },
+      {
+        id: "register",
+        title: "Loial · Leveranse- & Aliasregister",
+        category: "wot",
+        badge: "Register",
+        badgeClass: "tag-wot",
+        alias: "loial",
+        desc: "Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.",
+        link: "register/"
+      },
+      {
         id: "agy-swarm",
         title: "AGY-Swarm v2.0",
         category: "agents",
@@ -1369,16 +1264,6 @@
         link: "agy-swarm/"
       },
       {
-        id: "taaveren",
-        title: "Ta'veren Hermes WoT Profile Suite",
-        category: "wot",
-        badge: "Hermes Profiler",
-        badgeClass: "tag-wot",
-        alias: "taaveren",
-        desc: "4 Wheel of Time Hermes-profiler (matrim, forsaken, whitecloaks, aes-sedai) med 13 parallelle sub-boter, hermes-security og memory-wiki.",
-        link: "taaveren/"
-      },
-      {
         id: "warder",
         title: "Warder AGY Session Radar",
         category: "wot",
@@ -1387,46 +1272,6 @@
         alias: "warder",
         desc: "Sanntids sesjonsradar og oppstartsbriefing (<40ms) som varsler om uventet avbrutte sesjoner, uferdige sjekklister og aktive parallelle AGY-vinduer.",
         link: "warder/"
-      },
-      {
-        id: "skimming",
-        title: "Skimming Revit MCP → ChatGPT",
-        category: "wot",
-        badge: "Revit MCP",
-        badgeClass: "tag-wot",
-        alias: "skimming",
-        desc: "Streamable HTTP + OAuth 2.0 (PKCE + PIN)-bridge og 1-klikks Windows 11 Cloudflare Tunnel-launcher for å koble Autodesk Revit (Horizun MCP) til ChatGPT.",
-        link: "skimming/"
-      },
-      {
-        id: "portalstone",
-        title: "Portalstone Multi-Account AGY",
-        category: "wot",
-        badge: "AGY Profiler",
-        badgeClass: "tag-wot",
-        alias: "portalstone",
-        desc: "Isolert multi-konto-oppsett for Antigravity CLI (agy-fam, agy-tussie, agy-majere) med felles ~/.gemini/config og urørt standardkonto.",
-        link: "portalstone/"
-      },
-      {
-        id: "telaranrhiod",
-        title: "Tel'aran'rhiod Runpod Video Engine",
-        category: "wot",
-        badge: "Runpod Video",
-        badgeClass: "tag-wot",
-        alias: "telaranrhiod",
-        desc: "Usensurert åpen-vekt videogenerering på Runpod (Wan 2.1 Apache 2.0 / LTX-Video + LoRA) integrert i Hermes med auto-teardown.",
-        link: "telaranrhiod/"
-      },
-      {
-        id: "talmanes",
-        title: "Talmanes Money Loop Engine",
-        category: "wot",
-        badge: "AI Finans",
-        badgeClass: "tag-wot",
-        alias: "talmanes",
-        desc: "Xero-style autonom Money Loop: fakturaer, bilag, bankavstemming og JAX AI-copilot.",
-        link: "talmanes/"
       },
       {
         id: "cuendillar",
@@ -1447,26 +1292,6 @@
         alias: "rhuidean",
         desc: "2-lags fotografisk minne med SQLite FTS5 og ChromaDB semantiske embeddings.",
         link: "rhuidean/"
-      },
-      {
-        id: "heartstone",
-        title: "Heartstone (Cuendillar Engine)",
-        category: "agents",
-        badge: "Ultralett Minne",
-        badgeClass: "tag-mem",
-        alias: "heartstone",
-        desc: "Frittstående C99 SSE2 + SQLite FTS5 langtidsminne uten LLM/ONNX (12,8 MB privat RAM og 15,8 ms p50 ved 100k poster).",
-        link: "heartstone/"
-      },
-      {
-        id: "tarvalon",
-        title: "Tar Valon (BMAX Felles Minne & Hub)",
-        category: "agents",
-        badge: "Felles Hub",
-        badgeClass: "tag-mem",
-        alias: "tarvalon",
-        desc: "Felles Cuendillar-minne og append-only overleverings-hub på BMAX B1 Pro for 7 agenter via <25 ms MCP-over-SSH og offline-replika.",
-        link: "tarvalon/"
       },
       {
         id: "balefire",
@@ -1499,14 +1324,64 @@
         link: "blacktower/"
       },
       {
-        id: "b2b-showroom",
-        title: "B2B Showroom (100+ Bedrifter)",
-        category: "b2b",
-        badge: "Showroom",
-        badgeClass: "tag-wot",
+        id: "agy-smart-kit",
+        title: "AGY Smart Kit",
+        category: "agents",
+        badge: "Verktøysett",
+        badgeClass: "tag-swarm",
+        alias: "terangreal",
+        desc: "To-stegs prompt refining pipeline og automatisert capability discovery for Gemini og Claude.",
+        link: "agy-smart-kit/"
+      },
+      {
+        id: "hermes-install",
+        title: "Hermes Install Center",
+        category: "agents",
+        badge: "Distro",
+        badgeClass: "tag-swarm",
         alias: null,
-        desc: "Komplett katalog med 100+ skreddersydde AI-prospekter, kalkyler og løsningsforslag for norsk næringsliv.",
-        link: "b2b-showroom/"
+        desc: "Uavhengig AI-agent distribusjon med integrert ferdighetsbibliotek og lokal CLI.",
+        link: "hermes-install-center/"
+      },
+      {
+        id: "raken",
+        title: "Raken Helikopter- & Flysimulator",
+        category: "opensource",
+        badge: "3D Simulator",
+        badgeClass: "tag-sec",
+        alias: "raken",
+        desc: "240 Hz BEMT helikopterfysikk, STOL bush-fly, 1.-persons 3D-cockpit og rå evdev-bro for RealFlight InterLink Plus med GLSL fjordvann, WebAudio og 5 scenarioer.",
+        link: "raken/"
+      },
+      {
+        id: "gleeman",
+        title: "Diktat (gleeman)",
+        category: "opensource",
+        badge: "Tale-til-tekst",
+        badgeClass: "tag-sec",
+        alias: null,
+        desc: "Helt lokal norsk diktering: whisper.cpp på GPU med nb-whisper-medium, VAD og X11-hurtigtast.",
+        link: "gleeman/"
+      },
+      {
+        id: "odysseus",
+        title: "Odysseus Upstream Contribution",
+        category: "opensource",
+        badge: "PR #6955",
+        badgeClass: "tag-swarm",
+        alias: null,
+        desc: "Open source bidrag for multi-session state integrity og minnehåndtering i AI agent-rammeverk.",
+        link: "open-source/odysseus/"
+      },
+      {
+        id: "lindal-modul",
+        title: "Lindal Modul AI",
+        category: "b2b",
+        badge: "Arkitektur & BIM",
+        badgeClass: "tag-sec",
+        alias: "ogier",
+        desc: "AI-tomteplanlegger (Kartverket, tilbygg vs. nybygg), 3D modulkonfigurator og AI IFC-Eksportvask (NS 3451, IFC2X3/IFC4, glTF).",
+        link: "lindal-modul/"
       },
       {
         id: "svarflyt",
@@ -1539,16 +1414,6 @@
         link: "naf-arendal/"
       },
       {
-        id: "lindal-modul",
-        title: "Lindal Modul AI",
-        category: "b2b",
-        badge: "Arkitektur & BIM",
-        badgeClass: "tag-sec",
-        alias: "ogier",
-        desc: "AI-tomteplanlegger (Kartverket, tilbygg vs. nybygg), 3D modulkonfigurator og AI IFC-Eksportvask (NS 3451, IFC2X3/IFC4, glTF).",
-        link: "lindal-modul/"
-      },
-      {
         id: "agder-bilberging",
         title: "Agder Bilberging AI",
         category: "b2b",
@@ -1557,106 +1422,6 @@
         alias: null,
         desc: "Døgnkontinuerlig autonom bergingstriage, posisjonsestimering og flåteallokering.",
         link: "agder-bilberging/"
-      },
-      {
-        id: "odysseus",
-        title: "Odysseus Upstream Contribution",
-        category: "opensource",
-        badge: "PR #6955",
-        badgeClass: "tag-swarm",
-        alias: null,
-        desc: "Open source bidrag for multi-session state integrity og minnehåndtering i AI agent-rammeverk.",
-        link: "open-source/odysseus/"
-      },
-      {
-        id: "agy-smart-kit",
-        title: "AGY Smart Kit",
-        category: "agents",
-        badge: "Verktøysett",
-        badgeClass: "tag-swarm",
-        alias: "terangreal",
-        desc: "To-stegs prompt refining pipeline og automatisert capability discovery for Gemini og Claude.",
-        link: "agy-smart-kit/"
-      },
-      {
-        id: "hermes-install",
-        title: "Hermes Install Center",
-        category: "agents",
-        badge: "Distro",
-        badgeClass: "tag-swarm",
-        alias: null,
-        desc: "Uavhengig AI-agent distribusjon med integrert ferdighetsbibliotek og lokal CLI.",
-        link: "hermes-install-center/"
-      },
-      {
-        id: "hornofvalere",
-        title: "Horn of Valere",
-        category: "wot",
-        badge: "Hardware",
-        badgeClass: "tag-wot",
-        alias: "hornofvalere",
-        desc: "Automatisk HDMI- og TV-lydruting ved display-svitsj og sovemodus.",
-        link: "hornofvalere/"
-      },
-      {
-        id: "laserkatt",
-        title: "ARNE FX Laserkatt",
-        category: "opensource",
-        badge: "Hardware & Spill",
-        badgeClass: "tag-sec",
-        alias: null,
-        desc: "Interaktivt GPU-akselerert spill designet for ID-Cooling LCD og RTX 5070 Ti.",
-        link: "laserkatt/"
-      },
-      {
-        id: "cloudroom",
-        title: "Cloudroom Agent Distro",
-        category: "agents",
-        badge: "Video Briefing",
-        badgeClass: "tag-swarm",
-        alias: null,
-        desc: "Visuell arkitekturpitch og demonstrasjon av autonome AI-arbeidsflyter.",
-        link: "cloudroom/"
-      },
-      {
-        id: "gleeman",
-        title: "Diktat (gleeman)",
-        category: "opensource",
-        badge: "Tale-til-tekst",
-        badgeClass: "tag-sec",
-        alias: null,
-        desc: "Helt lokal norsk diktering: whisper.cpp på GPU med nb-whisper-medium, VAD og X11-hurtigtast.",
-        link: "gleeman/"
-      },
-      {
-        id: "ai-lab",
-        title: "AI Lab · GCP Free Trial & RTX 5060 Ti Stack",
-        category: "agents",
-        badge: "AI Stack",
-        badgeClass: "tag-swarm",
-        alias: "ailab",
-        desc: "Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline.",
-        link: "ai-lab/"
-      },
-      {
-        id: "register",
-        title: "Loial · Leveranse- & Aliasregister",
-        category: "wot",
-        badge: "Register",
-        badgeClass: "tag-wot",
-        alias: "loial",
-        desc: "Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.",
-        link: "register/"
-      },
-      {
-        id: "vertex-credit-agent-stack",
-        title: "Vertex AI Credit Agent Stack (LiteLLM + OpenCode + OMP + Codex + Hermes)",
-        category: "agents",
-        badge: "Vertex AI",
-        badgeClass: "tag-swarm",
-        alias: "codex",
-        desc: "Felles, kostnadsoptimalisert Vertex AI-ruting via lokal LiteLLM-proxy med daglig budsjettvern (75 NOK/dag) og gratis RTX 5060 Ti-fallback for OpenCode, OMP, Codex CLI, Gemini CLI og Hermes.",
-        link: "vertex-credit-agent-stack/"
       }
     ];
 

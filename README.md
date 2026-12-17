@@ -2,7 +2,7 @@
 
 Offisiell portal for **Tussie Norway** på **[https://tussienorway.github.io/](https://tussienorway.github.io/)**. 
 
-Dette repositoriet huser den offentlige nettportalen for autonome AI-agenter, multi-agent-svermer, Wheel of Time-utviklerverktøy og et omfattende B2B-showroom.
+Dette repositoriet huser den offentlige nettportalen for autonome AI-agenter, multi-agent-svermer, Wheel of Time-utviklerverktøy, 3D-simulator og utvalgte B2B-flaggskip.
 
 ---
 
@@ -20,13 +20,15 @@ Dette repositoriet huser den offentlige nettportalen for autonome AI-agenter, mu
 
 | Ressurs | Mappe / URL | Beskrivelse |
 |---|---|---|
+| **AI Lab** | `/ai-lab/` | Vertex AI (Gemini 3.1/3/2.5) + lokal RTX 5060 Ti (`ailab`), 75 kr/dag budsjettvakt, GCP-VM-er og QLoRA→GGUF |
+| **Loial Register** | `/register/` | Sentralt kronologisk leveranse- og aliasregister (`loial`) |
 | **AGY-Swarm v2.0** | `/agy-swarm/` | Multi-agent sverm med Git worktrees og felles tavle (`ashaman`) |
 | **Cuendillar** | `/cuendillar/` | Periodisk skjermbildeopptak (20s) og HTML-tidslinje (`cuendillar`) |
 | **Rhuidean** | `/rhuidean/` | 2-lags fotografisk minnesystem for AI-agenter (`rhuidean`) |
 | **Balefire** | `/balefire/` | Automatisk sanering og pruning av inaktive agy-skills (`balefire`) |
 | **Hurin** | `/code-trust-evaluator/` | Sikkerhetsevaluator for kode og prompts før utførelse (`hurin`) |
 | **Blacktower** | `/blacktower/` | SuperGrok OS gateway og agent-kontrollsenter (`blacktower`) |
-| **B2B Showroom** | `/b2b-showroom/` | 100+ skreddersydde AI-prospekter og industriløsninger |
+| **Raken v2.0.0** | `/raken/` | 240 Hz 3D helikopter- og flysimulator med evdev-støtte (`raken`) |
 | **Svarflyt.no** | `/svarflyt.no/` | Automatisert kundedialog, AI-triage og responsflyt |
 | **Profiltøy 3D** | `/profiltoy/` | 3D-konfigurator og arbitrage-katalog |
 | **NAF Arendal** | `/naf-arendal/` | Intelligent verkstedbooking og mekanikerportal med AI |
