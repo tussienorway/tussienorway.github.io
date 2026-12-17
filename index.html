@@ -710,6 +710,18 @@
               <button class="copy-btn" onclick="copyCmd('loial status', this)">Kopier</button>
             </div>
           </div>
+
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">codex</span>
+              <span class="bento-tag tag-swarm">Vertex AI</span>
+            </div>
+            <div class="cmd-desc">Felles, kostnadsoptimalisert Vertex AI-ruting via lokal LiteLLM-proxy med daglig budsjettvern (75 NOK/dag) og gratis RTX 5060 Ti-fallback for OpenCode, OMP, Codex CLI, Gemini CLI og Hermes.</div>
+            <div class="cmd-exec-row">
+              <code>opencode | omp | codex | gemini | hermes</code>
+              <button class="copy-btn" onclick="copyCmd('opencode | omp | codex | gemini | hermes', this)">Kopier</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1636,6 +1648,16 @@
         desc: "Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.",
         link: "register/"
       },
+      {
+        id: "vertex-credit-agent-stack",
+        title: "Vertex AI Credit Agent Stack (LiteLLM + OpenCode + OMP + Codex + Hermes)",
+        category: "agents",
+        badge: "Vertex AI",
+        badgeClass: "tag-swarm",
+        alias: "codex",
+        desc: "Felles, kostnadsoptimalisert Vertex AI-ruting via lokal LiteLLM-proxy med daglig budsjettvern (75 NOK/dag) og gratis RTX 5060 Ti-fallback for OpenCode, OMP, Codex CLI, Gemini CLI og Hermes.",
+        link: "vertex-credit-agent-stack/"
+      }
     ];
 
     let currentCategory = 'all';

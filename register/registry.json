@@ -1,6 +1,27 @@
 {
-  "updated_at": "2026-12-17T14:17:44Z",
+  "updated_at": "2026-12-17T14:26:14Z",
   "entries": [
+    {
+      "slug": "vertex-credit-agent-stack",
+      "date": "2026-12-17",
+      "title": "Vertex AI Credit Agent Stack (LiteLLM + OpenCode + OMP + Codex + Hermes)",
+      "category": "agents",
+      "badge": "Vertex AI",
+      "badge_class": "tag-swarm",
+      "alias": "codex",
+      "start_cmd": "opencode | omp | codex | gemini | hermes",
+      "summary": "Felles, kostnadsoptimalisert Vertex AI-ruting via lokal LiteLLM-proxy med daglig budsjettvern (75 NOK/dag) og gratis RTX 5060 Ti-fallback for OpenCode, OMP, Codex CLI, Gemini CLI og Hermes.",
+      "what_built": [
+        "Aktiverte aktivt Vertex AI-prosjekt i gcloud, ADC og LiteLLM-proxy med live Gemini 3.1 Flash-Lite, Gemini 3 Flash Preview og Gemini 3.1 Pro Preview.",
+        "Installerte Codex CLI og konfigurerte OpenCode, OMP, Codex, Gemini CLI og Hermes-delegasjon til rimeligste Gemini 3.1 Flash-Lite som standard og 0 NOK lokal RTX 5060 Ti for hjelpeoppgaver.",
+        "La inn lokal qwen3-abliterated:14b-64k i Ollama, OpenCode og LiteLLM for lokal 64K-kjøring."
+      ],
+      "how_to_use": [
+        "Start agentene direkte med opencode, omp, codex (eller codex -p flash / -p pro / -p local), gemini eller hermes.",
+        "Overvåk forbruk og dagsgrense med ai-budget (ailab proxy budget) og ai-status."
+      ],
+      "link": "vertex-credit-agent-stack/"
+    },
     {
       "slug": "agy-swarm",
       "date": "2026-12-15",
@@ -694,6 +715,15 @@
       "command": "gcp-vm templates",
       "description": "Trygg GCP Free Trial CPU VM-forvalter i europe-north1 med auto-stopp og kostnadsoversikt.",
       "project_slug": "ai-lab",
+      "date": "2026-12-17"
+    },
+    {
+      "name": "codex",
+      "kind": "cli",
+      "category": "agents",
+      "command": "codex",
+      "description": "OpenAI Codex CLI rutet via LiteLLM til Vertex AI (profiler: -p lite, -p flash, -p pro, -p local)",
+      "project_slug": "vertex-credit-agent-stack",
       "date": "2026-12-17"
     }
   ]
