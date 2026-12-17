@@ -1,51 +1,6 @@
 {
-  "updated_at": "2026-12-17T14:17:24Z",
+  "updated_at": "2026-12-17T14:17:44Z",
   "entries": [
-    {
-      "slug": "register",
-      "date": "2026-12-17",
-      "title": "Loial · Leveranse- & Aliasregister",
-      "category": "wot",
-      "badge": "Register",
-      "badge_class": "tag-wot",
-      "alias": "loial",
-      "start_cmd": "loial status",
-      "summary": "Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.",
-      "what_built": [
-        "Automatisk post-bygg skill (tussie-chronicle) aktivert globalt i Antigravity, Grok og Hermes.",
-        "CLI-verktøyet loial som genererer prosjektsider, skanner ~/.bash_aliases og verifiserer mot Site-vakt."
-      ],
-      "how_to_use": [
-        "Kjør 'loial status' for å se registrerte leveranser, aliaser og Git-synk.",
-        "Kjør 'loial auth' for å logge inn med tussieaustenaa@gmail.com og pushe ventende commits."
-      ],
-      "link": "register/"
-    },
-    {
-      "slug": "ai-lab",
-      "date": "2026-12-17",
-      "title": "AI Lab · GCP Free Trial & RTX 5060 Ti Stack",
-      "category": "agents",
-      "badge": "AI Stack",
-      "badge_class": "tag-swarm",
-      "alias": "ailab",
-      "start_cmd": "ailab status",
-      "summary": "Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline.",
-      "what_built": [
-        "Installert og konfigurert gcloud, Hermes Agent, OpenCode, OMP, Gemini CLI, Antigravity (agy), LiteLLM-proxy, HuggingFace (hf) og GitHub (gh) CLI.",
-        "Lokal hjerne qwen3.5:9b-32k (og qwen3-embedding:0.6b) på RTX 5060 Ti (16 GB VRAM) med automatisk fallback og oppgavedelegering fra Vertex AI.",
-        "SQLite-basert dagsbudsjettsperre (75 NOK/dag standard) i LiteLLM som ruter skykall over til lokal GPU når dagsgrensen nås.",
-        "3 trygge GCP CPU-VM-maler i europe-north1 (sandbox, data-worker, agent-node) med dobbel inaktivitets-stopp (in-VM timer + lokal watchdog).",
-        "Full LLM-treningspipeline i ~/ai-lab/: syntetisk datasett -> VRAM-frigjøring -> LoRA/QLoRA -> GGUF -> import til Ollama og LiteLLM."
-      ],
-      "how_to_use": [
-        "Kjør 'ailab status' for full oversikt over GPU, Ollama, dagsbudsjett, GCP og VM-er.",
-        "Kjør 'ailab login gcp' for å logge inn GCP-kontoen i nettleser og koble til prosjektet.",
-        "Kjør 'ailab vm create min-box --template sandbox --confirm' for å starte en trygg CPU-VM.",
-        "Kjør 'ailab train run --name min-modell --topic \"Tema\"' for ende-til-ende modelltrening."
-      ],
-      "link": "ai-lab/"
-    },
     {
       "slug": "agy-swarm",
       "date": "2026-12-15",
@@ -109,9 +64,9 @@
       "badge_class": "tag-wot",
       "alias": "skimming",
       "start_cmd": "skimming",
-      "summary": "Streamable HTTP + OAuth 2.0 (PKCE + PIN)-bridge og 1-klikks Windows 11 Cloudflare Tunnel-launcher for å koble Autodesk Revit (Horizun MCP) til ChatGPT.",
+      "summary": "Streamable HTTP + nettleser-innlogging 2.0 (PKCE + PIN)-bridge og 1-klikks Windows 11 Cloudflare Tunnel-launcher for å koble Autodesk Revit (Horizun MCP) til ChatGPT.",
       "what_built": [
-        "Streamable HTTP + OAuth 2.0 (PKCE + PIN)-bridge og 1-klikks Windows 11 Cloudflare Tunnel-launcher for å koble Autodesk Revit (Horizun MCP) til ChatGPT."
+        "Streamable HTTP + nettleser-innlogging 2.0 (PKCE + PIN)-bridge og 1-klikks Windows 11 Cloudflare Tunnel-launcher for å koble Autodesk Revit (Horizun MCP) til ChatGPT."
       ],
       "how_to_use": [
         "Se detaljer på skimming/"
@@ -533,6 +488,49 @@
       "link": "gleeman/"
     },
     {
+      "slug": "ai-lab",
+      "date": "2026-12-17",
+      "title": "AI Lab · GCP Free Trial & RTX 5060 Ti Stack",
+      "category": "agents",
+      "badge": "AI Stack",
+      "badge_class": "tag-swarm",
+      "alias": "ailab",
+      "start_cmd": "ailab status",
+      "summary": "Helhetlig lokal + sky AI-plattform: Vertex AI med automatisk fallback til qwen3.5:9b-32k på RTX 5060 Ti, 75 kr/dag budsjettsperre, 3 auto-stoppende GCP CPU-VM-maler og A-til-Å QLoRA til GGUF-pipeline.",
+      "what_built": [
+        "Installert og konfigurert gcloud, Hermes Agent, OpenCode, OMP, Gemini CLI, Antigravity (agy), LiteLLM-proxy, HuggingFace (hf) og GitHub (gh) CLI.",
+        "Lokal hjerne qwen3.5:9b-32k (og qwen3-embedding:0.6b) på RTX 5060 Ti (16 GB VRAM) med automatisk fallback og oppgavedelegering fra Vertex AI.",
+        "SQLite-basert dagsbudsjettsperre (75 NOK/dag standard) i LiteLLM som ruter skykall over til lokal GPU når dagsgrensen nås.",
+        "3 trygge GCP CPU-VM-maler i europe-north1 (sandbox, data-worker, agent-node) med dobbel inaktivitets-stopp (in-VM timer + lokal watchdog).",
+        "Full LLM-treningspipeline i ~/ai-lab/: syntetisk datasett -> VRAM-frigjøring -> LoRA/QLoRA -> GGUF -> import til Ollama og LiteLLM."
+      ],
+      "how_to_use": [
+        "Kjør 'ailab status' for full oversikt over GPU, Ollama, dagsbudsjett, GCP og VM-er.",
+        "Kjør 'ailab login gcp' for å logge inn GCP-kontoen i nettleser og koble til prosjektet.",
+        "Kjør 'ailab vm create min-box --template sandbox --confirm' for å starte en trygg CPU-VM.",
+        "Kjør 'ailab train run --name min-modell --topic \"Tema\"' for ende-til-ende modelltrening."
+      ],
+      "link": "ai-lab/"
+    },
+    {
+      "slug": "register",
+      "date": "2026-12-15",
+      "title": "Loial · Leveranse- & Aliasregister",
+      "category": "wot",
+      "badge": "Register",
+      "badge_class": "tag-wot",
+      "alias": "loial",
+      "start_cmd": "loial",
+      "summary": "Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.",
+      "what_built": [
+        "Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway."
+      ],
+      "how_to_use": [
+        "Se detaljer på register/"
+      ],
+      "link": "register/"
+    },
+    {
       "slug": "dragonmount",
       "date": "2026-12-15",
       "title": "Dragonmount – rEFInd Nordic Dark Theme",
@@ -552,6 +550,24 @@
     }
   ],
   "aliases": [
+    {
+      "name": "ailab",
+      "kind": "cli",
+      "category": "agents",
+      "command": "ailab status",
+      "description": "Felles kontroll-CLI for GPU, Ollama, LiteLLM-dagsbudsjett, GCP VM-er og LLM-trening.",
+      "project_slug": "ai-lab",
+      "date": "2026-12-17"
+    },
+    {
+      "name": "loial",
+      "kind": "cli",
+      "category": "wot",
+      "command": "loial status",
+      "description": "Publiserer leveransesider og oppdaterer sentralt prosjekt- og aliasregister på tussienorway.github.io.",
+      "project_slug": "register",
+      "date": "2026-12-17"
+    },
     {
       "name": "cuendillar",
       "kind": "wot-alias",
@@ -670,30 +686,12 @@
       "date": "2026-12-17"
     },
     {
-      "name": "ailab",
-      "kind": "cli",
-      "category": "agents",
-      "command": "ailab status",
-      "description": "Felles kontroll-CLI for GPU, Ollama, LiteLLM-dagsbudsjett, GCP VM-er og LLM-trening.",
-      "project_slug": "ai-lab",
-      "date": "2026-12-17"
-    },
-    {
       "name": "gcp-vm",
       "kind": "cli",
       "category": "agents",
       "command": "gcp-vm templates",
       "description": "Trygg GCP Free Trial CPU VM-forvalter i europe-north1 med auto-stopp og kostnadsoversikt.",
       "project_slug": "ai-lab",
-      "date": "2026-12-17"
-    },
-    {
-      "name": "loial",
-      "kind": "cli",
-      "category": "wot",
-      "command": "loial status",
-      "description": "Publiserer leveransesider og oppdaterer sentralt prosjekt- og aliasregister på tussienorway.github.io.",
-      "project_slug": "register",
       "date": "2026-12-17"
     }
   ]
