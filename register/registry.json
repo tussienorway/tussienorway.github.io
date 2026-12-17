@@ -514,19 +514,21 @@
     },
     {
       "slug": "register",
-      "date": "2026-12-15",
+      "date": "2026-12-17",
       "title": "Loial · Leveranse- & Aliasregister",
       "category": "wot",
       "badge": "Register",
       "badge_class": "tag-wot",
       "alias": "loial",
-      "start_cmd": "loial",
+      "start_cmd": "loial status",
       "summary": "Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway.",
       "what_built": [
-        "Sentralt kronologisk leveranseregister og søkbart alias-/CLI-register for alt som bygges på tvers av Tussie Norway."
+        "Automatisk post-bygg skill (tussie-chronicle) aktivert globalt i Antigravity, Grok og Hermes.",
+        "CLI-verktøyet loial som genererer prosjektsider, skanner ~/.bash_aliases og verifiserer mot Site-vakt."
       ],
       "how_to_use": [
-        "Se detaljer på register/"
+        "Kjør 'loial status' for å se registrerte leveranser, aliaser og Git-synk.",
+        "Kjør 'loial auth' for å logge inn med tussieaustenaa@gmail.com og pushe ventende commits."
       ],
       "link": "register/"
     },
