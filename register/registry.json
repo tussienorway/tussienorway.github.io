@@ -1,6 +1,28 @@
 {
-  "updated_at": "2026-12-18T11:40:49Z",
+  "updated_at": "2026-12-18T11:47:37Z",
   "entries": [
+    {
+      "slug": "mailvakt",
+      "date": "2026-12-18",
+      "title": "Hermes Mailvakt — Dedikert E-post- og Jobbsøknadsvakt",
+      "category": "agents",
+      "badge": "Hermes Profil · IMAP",
+      "badge_class": "tag-swarm",
+      "alias": "mailvakt",
+      "start_cmd": "mailvakt",
+      "summary": "Dedikert Hermes-profil som overvåker innboks og spam hvert 10. minutt for jobbsøknader, intervjuinvitasjoner, tester og viktige svar — 100 % read-only med Telegram- og skrivebordsvarsling.",
+      "what_built": [
+        "Hermes-profilen mailvakt på gemini-3-flash-preview via lokal LiteLLM (fallback til lokal RTX 5060 Ti), med email-platform deaktivert og memory-rewind aktivert.",
+        "Skrivebeskyttet IMAP-motor (readonly + BODY.PEEK) som sjekker både INBOX og Spam/Søppelpost, filtrerer bort jobbvarsel-støy, og skanner Sendt-mappen etter utsendte søknader.",
+        "Deterministisk 10-minutters cron-jobb (0 LLM-kall ved uendret innboks), arbeidsområde ~/mailvakt/ med jobbsøknad-tracker og svarsutkast, samt varsling via Telegram og notify-send."
+      ],
+      "how_to_use": [
+        "Kjør mailvakt-koble for å legge inn Google App-passord lokalt (chmod 600).",
+        "Start interaktiv økt med mailvakt for å skanne sendte søknader, se status eller finpusse svarsutkast i ~/mailvakt/utkast/.",
+        "Kjør mailvakt-tool status eller mailvakt-tool list --only-relevant for rask terminaloversikt."
+      ],
+      "link": "mailvakt/"
+    },
     {
       "slug": "agent-memory-palace",
       "date": "2026-12-18",
@@ -598,6 +620,24 @@
       "command": "~/memory/search.sh",
       "description": "Deterministisk søk gjennom hele Memory Palace (L1–L3)",
       "project_slug": "memory-palace-stack",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "mailvakt-koble",
+      "kind": "cli",
+      "category": "agents",
+      "command": "~/.local/bin/mailvakt-koble",
+      "description": "Kobler Gmail App-passord (read-only IMAP) til mailvakt-profilen",
+      "project_slug": "mailvakt",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "mailvakt-tool",
+      "kind": "cli",
+      "category": "agents",
+      "command": "~/.local/bin/mailvakt-tool",
+      "description": "Skrivebeskyttet CLI for å lese, søke og skanne sendte jobbsøknader",
+      "project_slug": "mailvakt",
       "date": "2026-12-18"
     }
   ]

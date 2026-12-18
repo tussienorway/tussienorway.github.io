@@ -928,6 +928,18 @@
               <button class="copy-btn" onclick="copyCmd('majere -s ai-paper', this)">Kopier</button>
             </div>
           </div>
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">mailvakt</span>
+              <span class="bento-tag tag-swarm">Hermes Profil · IMAP</span>
+            </div>
+            <div class="cmd-desc">Dedikert Hermes-profil som overvåker innboks og spam hvert 10. minutt for jobbsøknader, intervjuinvitasjoner, tester og viktige svar — 100 % read-only med Telegram- og skrivebordsvarsling.</div>
+            <div class="cmd-exec-row">
+              <code>mailvakt</code>
+              <button class="copy-btn" onclick="copyCmd('mailvakt', this)">Kopier</button>
+            </div>
+          </div>
+
 
 
         </div>
@@ -959,7 +971,7 @@
 
       <div class="catalog-cards" id="catalogGrid">
         <!-- Server-rendret fra CATALOG slik at crawlerer og lesere uten JS ser alle prosjektene -->
-                                                        <a href="ai-lab/" class="cat-card">
+                                                                <a href="ai-lab/" class="cat-card">
           <div>
             <div class="cat-card-top">
               <span class="bento-tag tag-swarm">AI Stack</span>
@@ -1281,6 +1293,20 @@
             <span>&rarr;</span>
           </div>
         </a>
+        <a href="mailvakt/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">Hermes Profil · IMAP</span>
+              <span class="alias-badge">mailvakt</span>
+            </div>
+            <h3>Hermes Mailvakt — Dedikert E-post- og Jobbsøknadsvakt</h3>
+            <p>Dedikert Hermes-profil som overvåker innboks og spam hvert 10. minutt for jobbsøknader, intervjuinvitasjoner, tester og viktige svar — 100 % read-only med Telegram- og skrivebordsvarsling.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -1530,6 +1556,16 @@
         alias: "memory-search",
         desc: "Zero-dependency lagdelt Markdown-minne (L0-L3), deterministisk søk, cross-agent skills og arXiv-forankret arkitekturpapir publisert under MIT-lisens.",
         link: "register/"
+      },
+      {
+        id: "mailvakt",
+        title: "Hermes Mailvakt — Dedikert E-post- og Jobbsøknadsvakt",
+        category: "agents",
+        badge: "Hermes Profil · IMAP",
+        badgeClass: "tag-swarm",
+        alias: "mailvakt",
+        desc: "Dedikert Hermes-profil som overvåker innboks og spam hvert 10. minutt for jobbsøknader, intervjuinvitasjoner, tester og viktige svar — 100 % read-only med Telegram- og skrivebordsvarsling.",
+        link: "mailvakt/"
       }
     ];
 
