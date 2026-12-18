@@ -950,6 +950,18 @@
               <button class="copy-btn" onclick="copyCmd('agent-security-audit', this)">Kopier</button>
             </div>
           </div>
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">ai-os-status</span>
+              <span class="bento-tag tag-swarm">AI OS · CLI + Skill</span>
+            </div>
+            <div class="cmd-desc">Lokal Python-CLI (ai-os), delt cross-agent skill (ai-company-os) og norsk driftsmanual som omsetter AI Buyback Loop, 5-trinns AI Replacement Ladder, 4-stegs utrulling, Master Prompt og alle 29 RCCF- og systemprompter direkte til din lokale Linux-stack.</div>
+            <div class="cmd-exec-row">
+              <code>ai-os ladder</code>
+              <button class="copy-btn" onclick="copyCmd('ai-os ladder', this)">Kopier</button>
+            </div>
+          </div>
+
 
 
 
@@ -983,7 +995,7 @@
 
       <div class="catalog-cards" id="catalogGrid">
         <!-- Server-rendret fra CATALOG slik at crawlerer og lesere uten JS ser alle prosjektene -->
-                                                                                <a href="ai-lab/" class="cat-card">
+                                                                                        <a href="ai-lab/" class="cat-card">
           <div>
             <div class="cat-card-top">
               <span class="bento-tag tag-swarm">AI Stack</span>
@@ -1347,6 +1359,20 @@
             <span>&rarr;</span>
           </div>
         </a>
+        <a href="ai-os/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">AI OS · CLI + Skill</span>
+              <span class="alias-badge">ai-os-status</span>
+            </div>
+            <h3>AI Company OS (CLI, Skill &amp; Driftsmanual)</h3>
+            <p>Lokal Python-CLI (ai-os), delt cross-agent skill (ai-company-os) og norsk driftsmanual som omsetter AI Buyback Loop, 5-trinns AI Replacement Ladder, 4-stegs utrulling, Master Prompt og alle 29 RCCF- og systemprompter direkte til din lokale Linux-stack.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -1626,6 +1652,16 @@
         alias: "agent-audit",
         desc: "Firelags lokal sikkerhetsarkitektur for autonome AI-agenter med Bubblewrap/Docker-sandkasse, adskilt Moon-verifiseringsagent, kryptografisk SHA-256-revisjonskjede og godkjenningskø for destruktive handlinger.",
         link: "agent-security/"
+      },
+      {
+        id: "ai-os",
+        title: "AI Company OS (CLI, Skill & Driftsmanual)",
+        category: "agents",
+        badge: "AI OS · CLI + Skill",
+        badgeClass: "tag-swarm",
+        alias: "ai-os-status",
+        desc: "Lokal Python-CLI (ai-os), delt cross-agent skill (ai-company-os) og norsk driftsmanual som omsetter AI Buyback Loop, 5-trinns AI Replacement Ladder, 4-stegs utrulling, Master Prompt og alle 29 RCCF- og systemprompter direkte til din lokale Linux-stack.",
+        link: "ai-os/"
       }
     ];
 

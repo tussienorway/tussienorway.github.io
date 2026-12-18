@@ -1,6 +1,29 @@
 {
-  "updated_at": "2026-12-18T15:19:59Z",
+  "updated_at": "2026-12-18T15:45:00Z",
   "entries": [
+    {
+      "slug": "ai-os",
+      "date": "2026-12-18",
+      "title": "AI Company OS (CLI, Skill & Driftsmanual)",
+      "category": "agents",
+      "badge": "AI OS · CLI + Skill",
+      "badge_class": "tag-swarm",
+      "alias": "ai-os-status",
+      "start_cmd": "ai-os ladder",
+      "summary": "Lokal Python-CLI (ai-os), delt cross-agent skill (ai-company-os) og norsk driftsmanual som omsetter AI Buyback Loop, 5-trinns AI Replacement Ladder, 4-stegs utrulling, Master Prompt og alle 29 RCCF- og systemprompter direkte til din lokale Linux-stack.",
+      "what_built": [
+        "ai-os audit: Søndagsrevisjon (Buyback Rate, 9 blokkategorier, energi-fordeling, DRIP-matrise og 2x2 Truth Grid fra .ics, JSON eller CSV).",
+        "ai-os rccf: Master Prompt- og RCCF-kompilator med alle 26 avdelingsprompter (6 avdelinger) og 3 kjerneprompter.",
+        "ai-os ladder & deploy-audit: Live 5-trinns modenhetsscore mot lokal stack og ROI-rangering av topp 3-5 automatiseringsprosesser.",
+        "Delt skill ~/.agents/skills/ai-company-os/SKILL.md aktivert i Antigravity, Hermes og Majere + norsk driftsmanual i ~/Dokumenter/."
+      ],
+      "how_to_use": [
+        "Kjør ai-os-status (ai-os ladder) for live oversikt over trinn 1-5 og neste beste trekk.",
+        "Kjør ai-os-sunday --demo (eller --input <kalender.ics> --annual-income <beløp>) for energi- og DRIP-revisjon.",
+        "Kjør ai-os-prompts (ai-os rccf list) og ai-os rccf build <id> --var NØKKEL=VERDI --strict for å kompilere prompter."
+      ],
+      "link": "ai-os/"
+    },
     {
       "slug": "agent-security",
       "date": "2026-12-18",
@@ -732,6 +755,42 @@
       "category": "agents",
       "command": "agent-approve list",
       "description": "Vis ventende destruktive agenthandlinger i godkjenningskøen",
+      "project_slug": "ai-lab",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "ai-os",
+      "kind": "cli",
+      "category": "agents",
+      "command": "ai-os --help",
+      "description": "Lokal AI Company OS CLI (audit, rccf, ladder, deploy-audit)",
+      "project_slug": "ai-os",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "ai-os-status",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "ai-os ladder",
+      "description": "Vis 5-trinns AI Replacement Ladder-status på din lokale stack",
+      "project_slug": "ai-lab",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "ai-os-sunday",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "ai-os audit",
+      "description": "Kjør søndagsrevisjon (AI Buyback Loop: energi, DRIP-matrise og 2x2 Truth Grid)",
+      "project_slug": "ai-lab",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "ai-os-prompts",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "ai-os rccf list",
+      "description": "List alle 29 RCCF- og systemprompter fra AI Company OS Playbook",
       "project_slug": "ai-lab",
       "date": "2026-12-18"
     }
