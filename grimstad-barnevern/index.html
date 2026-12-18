@@ -57,6 +57,43 @@
       margin: 0 auto;
     }
 
+    .site-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+      padding: 0.5rem;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+    }
+
+    .site-tabs a {
+      flex: 1 1 180px;
+      text-align: center;
+      padding: 0.65rem 1rem;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .site-tabs a:hover {
+      color: #ffffff;
+      background: rgba(59, 130, 246, 0.1);
+      text-decoration: none;
+    }
+
+    .site-tabs a[aria-current="page"] {
+      color: #ffffff;
+      background: rgba(59, 130, 246, 0.2);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+
     header {
       border-bottom: 1px solid var(--surface-border);
       padding-bottom: 2rem;
@@ -457,7 +494,7 @@
         break-inside: avoid;
       }
 
-      .badge-bar, .crosslink-bar {
+      .badge-bar, .crosslink-bar, .site-tabs {
         display: none;
       }
 
@@ -472,6 +509,12 @@
 
 <div class="container">
 
+  <nav class="site-tabs" aria-label="Saksfaner">
+    <a href="./" aria-current="page">Dokumentasjon &amp; Lovkrav</a>
+    <a href="../heidi/">Veikart for Heidi</a>
+    <a href="../advokathjelp/">Gratis advokat &amp; Søk</a>
+  </nav>
+
   <header>
     <div class="badge-bar">
       <span class="badge">Offisiell forvaltningskritikk</span>
@@ -484,8 +527,11 @@
       <strong>Offisielt postmottak:</strong> <a href="mailto:postmottak@grimstad.kommune.no">postmottak@grimstad.kommune.no</a> | <strong>Tilsynsmyndighet:</strong> Statsforvalteren i Agder
     </div>
     <div class="crosslink-bar">
-      <span>Tilrettelagt handlingsplan og veiledning for mor (Heidi):</span>
-      <a href="../heidi/">Åpne veikart for gjenforening (/heidi/) &rarr;</a>
+      <span>Veiledning og gratis advokatsøknad for mor (Heidi):</span>
+      <span>
+        <a href="../heidi/">Veikart for Heidi &rarr;</a> &nbsp;|&nbsp;
+        <a href="../advokathjelp/">Gratis advokat &amp; Brevgenerator &rarr;</a>
+      </span>
     </div>
   </header>
 
@@ -779,7 +825,7 @@
   </section>
 
   <footer>
-    Dokumentert for offentlig innsyn | <a href="https://tussienorway.github.io/grimstad-barnevern/">tussienorway.github.io/grimstad-barnevern/</a> | <a href="../heidi/">Veikart for gjenforening (Heidi)</a><br>
+    Dokumentert for offentlig innsyn | <a href="https://tussienorway.github.io/grimstad-barnevern/">tussienorway.github.io/grimstad-barnevern/</a> | <a href="../heidi/">Veikart for Heidi</a> | <a href="../advokathjelp/">Gratis advokat &amp; Søk</a><br>
     Sist oppdatert: 18. desember 2026 | Grunnlag: Offentlige tilsynsrapporter, Barnevernsloven av 2021 og Den europeiske menneskerettskonvensjon.
   </footer>
 

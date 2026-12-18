@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gratis advokat &amp; Søknadsgenerator: Fri rettshjelp i barnevernssak | Tussie Norway</title>
+  <meta name="description" content="Fri sakførsel uten behovsprøving etter rettshjelploven § 17 tredje ledd nr. 2 og § 16. Kalkulator for 12-månedersfristen i barnevernsloven § 5-7 (3) og lokal generator for ferdige brev og e-poster." />
+  <link rel="canonical" href="https://tussienorway.github.io/advokathjelp/" />
+
+  <!-- OpenGraph & Twitter -->
+  <meta property="og:title" content="Gratis advokat &amp; Søknadsgenerator: Fri rettshjelp i barnevernssak" />
+  <meta property="og:description" content="Statlig betalt advokat uten behovsprøving (rettshjelploven §§ 17, 16 og 11), § 5-7 (3) fristkalkulator og privat lokal brevgenerator." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://tussienorway.github.io/advokathjelp/" />
+  <meta property="og:locale" content="nb_NO" />
+  <meta property="og:site_name" content="Tussie Norway" />
+  <meta property="og:image" content="https://tussienorway.github.io/assets/og/og-home.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Gratis advokat &amp; Søknadsgenerator: Fri rettshjelp i barnevernssak" />
+  <meta name="twitter:description" content="Statlig betalt advokat uten behovsprøving (rettshjelploven §§ 17, 16 og 11), § 5-7 (3) fristkalkulator og privat lokal brevgenerator." />
+  <meta name="twitter:image" content="https://tussienorway.github.io/assets/og/og-home.png" />
+
+  <style>
+    :root {
+      --bg: #07090e;
+      --surface: #0f172a;
+      --surface-card: #131d35;
+      --surface-border: rgba(255, 255, 255, 0.08);
+      --surface-border-hover: rgba(99, 102, 241, 0.35);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-danger: #ef4444;
+      --accent-warn: #f59e0b;
+      --accent-emerald: #10b981;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.68;
+      padding: 1.75rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Felles topp-fanenavigasjon */
+    .site-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .site-tab {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .site-tab:hover {
+      border-color: var(--surface-border-hover);
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .site-tab[aria-current="page"] {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.55);
+      color: #ffffff;
+    }
+
+    header {
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 0.3rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .badge.blue {
+      background: rgba(59, 130, 246, 0.12);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.25);
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 3.5vw, 2.25rem);
+      line-height: 1.25;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.7rem;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--accent-cyan);
+      font-weight: 500;
+    }
+
+    section {
+      margin-bottom: 2.75rem;
+    }
+
+    h2 {
+      font-size: 1.38rem;
+      color: #ffffff;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--surface-border);
+      padding-bottom: 0.5rem;
+    }
+
+    p {
+      margin-bottom: 1rem;
+      color: #cbd5e1;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    .law-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 1.35rem;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      color: #38bdf8;
+      margin-bottom: 0.55rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tag {
+      font-size: 0.73rem;
+      font-family: var(--font-mono);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .key-box {
+      background: rgba(16, 185, 129, 0.08);
+      border-left: 4px solid var(--accent-emerald);
+      border-radius: 0 8px 8px 0;
+      padding: 1.15rem 1.35rem;
+      color: #e2e8f0;
+    }
+
+    .privacy-box {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.93rem;
+      color: #dbeafe;
+    }
+
+    /* Form styling */
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .field input {
+      background: #070b14;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25);
+    }
+
+    .field small {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .calc-status {
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      margin: 1rem 0 1.25rem;
+      font-size: 0.94rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+    }
+
+    .calc-status.ok {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .calc-status.wait {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: #2563eb;
+      color: #ffffff;
+      border: 1px solid #3b82f6;
+      border-radius: 8px;
+      padding: 0.78rem 1.35rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      text-decoration: none;
+    }
+
+    .btn-emerald {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: #059669;
+      color: #ffffff;
+      border: 1px solid #10b981;
+      border-radius: 8px;
+      padding: 0.78rem 1.35rem;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-decoration: none;
+      margin: 0.75rem 0;
+    }
+
+    .btn-emerald:hover {
+      background: #047857;
+      text-decoration: none;
+    }
+
+    /* Output letter tabs */
+    .letter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.5rem 0 1rem;
+    }
+
+    .letter-tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .letter-tab-btn.active {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: rgba(6, 182, 212, 0.55);
+      color: #ffffff;
+    }
+
+    .letter-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 1.4rem;
+    }
+
+    .letter-panel.active {
+      display: block;
+    }
+
+    .letter-meta {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .letter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 6px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-action:hover {
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .btn-action.mail {
+      background: rgba(37, 99, 235, 0.2);
+      border-color: rgba(59, 130, 246, 0.55);
+      color: #bfdbfe;
+    }
+
+    .btn-action.gmail {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .advokat-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 0.75rem;
+      margin: 0.85rem 0 1rem;
+    }
+
+    .advokat-pick-btn {
+      text-align: left;
+      background: #0b1222;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .advokat-pick-btn:hover,
+    .advokat-pick-btn.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.12);
+    }
+
+    .advokat-pick-btn strong {
+      display: block;
+      color: #ffffff;
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .advokat-pick-btn span {
+      display: block;
+      color: #94a3b8;
+      font-size: 0.8rem;
+    }
+
+    .advokat-note {
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 3px solid var(--accent-warn);
+      padding: 0.75rem 1rem;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.86rem;
+      color: #fde68a;
+      margin-bottom: 1rem;
+    }
+
+    .letter-preview {
+      background: #020617;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 8px;
+      padding: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      line-height: 1.58;
+      overflow-x: auto;
+    }
+
+    .copy-feedback {
+      font-size: 0.82rem;
+      color: #6ee7b7;
+      margin-left: 0.35rem;
+    }
+
+    .advokat-guide {
+      background: var(--surface-card);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 1.15rem 1.3rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .advokat-guide ol {
+      margin: 0.65rem 0 0 1.25rem;
+      color: #cbd5e1;
+    }
+
+    .advokat-guide li {
+      margin-bottom: 0.35rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--surface-border);
+      padding-top: 1.75rem;
+      margin-top: 2.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 1.15rem 0.85rem 2.5rem;
+      }
+      .site-tab {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+      .form-panel,
+      .letter-panel,
+      .card {
+        padding: 1.1rem;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #111827;
+        padding: 0;
+      }
+      .site-tabs,
+      .form-panel,
+      .letter-tabs,
+      .letter-actions,
+      .btn-emerald,
+      .privacy-box {
+        display: none !important;
+      }
+      .letter-panel.active {
+        display: block !important;
+        border: none;
+        padding: 0;
+      }
+      .letter-preview {
+        background: #ffffff;
+        color: #111827;
+        border: 1px solid #cbd5e1;
+      }
+      h1, h2, h3, p, li, .subtitle {
+        color: #111827 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <nav class="site-tabs" aria-label="Saksfaner">
+    <a class="site-tab" href="../grimstad-barnevern/">Dokumentasjon &amp; Lovkrav</a>
+    <a class="site-tab" href="../heidi/">Veikart for Heidi</a>
+    <a class="site-tab" href="./" aria-current="page">Gratis advokat &amp; Søk</a>
+  </nav>
+
+  <header>
+    <div class="badge-bar">
+      <span class="badge">Fri rettshjelp uten behovsprøving</span>
+      <span class="badge blue">100 % lokal nettlesergenerator</span>
+    </div>
+    <h1>Gratis advokat &amp; ferdige brev i barnevernssaken</h1>
+    <p class="subtitle">Lovfestet rett til statlig betalt advokat, § 5-7 (3) fristkalkulator og ferdige e-poster til advokat, kommune, Statsforvalter og nemnd</p>
+  </header>
+
+  <section aria-labelledby="sec-lov">
+    <h2 id="sec-lov">1. Slik betaler staten advokaten (Rettshjelploven)</h2>
+    <div class="law-grid">
+      <div class="card">
+        <h3>
+          <span>Barneverns- og helsenemnda</span>
+          <span class="tag">Rettshjelploven § 17 (3) nr. 2</span>
+        </h3>
+        <p>
+          Det gis <strong>fri sakførsel uten behovsprøving</strong> i saker for Barneverns- og helsenemnda etter barnevernsloven kapittel 14. Staten betaler 100 % uavhengig av inntekt og formue — både for mor (Heidi) og for David (14) og Mali (12) når nemnda innvilger partsrettigheter etter <strong>barnevernsloven § 12-3 annet ledd</strong>.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span>Overprøving i domstolene</span>
+          <span class="tag">Rettshjelploven § 16</span>
+        </h3>
+        <p>
+          Bringes nemndas vedtak inn for tingretten (og eventuelt lagmannsretten), gjelder <strong>fri sakførsel uten behovsprøving</strong> etter rettshjelploven § 16. Du betaler ikke salær uavhengig av inntekt.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span>Akuttvedtak og forberedte saker</span>
+          <span class="tag">Rettshjelploven § 11 (1)</span>
+        </h3>
+        <p>
+          Du har rett til <strong>fritt rettsråd uten behovsprøving</strong> blant annet ved visse akuttvedtak eller dersom barneverntjenesten har forberedt sak for nemnda som likevel ikke blir oversendt.
+        </p>
+      </div>
+    </div>
+
+    <div class="key-box">
+      <strong>Praktisk nøkkel:</strong> Heidi trenger <strong>ikke</strong> fylle ut noe tungt statlig søknadsskjema på forhånd. Når du velger en barnevernsadvokat, sender advokaten selv inn kravet om fri sakførsel direkte til Barneverns- og helsenemnda.
+    </div>
+  </section>
+
+  <section aria-labelledby="sec-generator">
+    <h2 id="sec-generator">2. Fyll inn saksopplysninger &amp; sjekk 12-månedersfristen</h2>
+
+    <div class="privacy-box">
+      <strong>Personvern:</strong> Alt i dette verktøyet kjører 100 % lokalt i din egen nettleser. Ingen data sendes til eller lagres på noen server. Skjemaet ber <strong>aldri</strong> om fødselsnummer — og du skal aldri sende fødselsnummer i vanlig e-post.
+    </div>
+
+    <div class="form-panel">
+      <div class="form-grid">
+        <div class="field">
+          <label for="in-mor-navn">Morens navn</label>
+          <input id="in-mor-navn" type="text" value="Heidi" />
+        </div>
+        <div class="field">
+          <label for="in-mor-tlf">Telefon</label>
+          <input id="in-mor-tlf" type="tel" placeholder="F.eks. 900 00 000" />
+        </div>
+        <div class="field">
+          <label for="in-mor-epost">Din e-post</label>
+          <input id="in-mor-epost" type="email" placeholder="navn@eksempel.no" />
+        </div>
+        <div class="field">
+          <label for="in-saksnr">Saksnummer hos Grimstad (valgfritt)</label>
+          <input id="in-saksnr" type="text" placeholder="F.eks. 2025/XXXX" />
+        </div>
+        <div class="field">
+          <label for="in-vedtaksdato">Dato for siste endelige vedtak (§ 5-7)</label>
+          <input id="in-vedtaksdato" type="date" />
+          <small>Brukes til å beregne 12-månedersfristen i bvl. § 5-7 (3).</small>
+        </div>
+        <div class="field">
+          <label for="in-advokat-epost">Valgfri advokat-e-post</label>
+          <input id="in-advokat-epost" type="email" placeholder="advokat@firma.no" />
+        </div>
+        <div class="field">
+          <label for="in-david-alder">Alder David (år)</label>
+          <input id="in-david-alder" type="number" min="1" max="17" value="14" />
+        </div>
+        <div class="field">
+          <label for="in-mali-alder">Alder Mali (år)</label>
+          <input id="in-mali-alder" type="number" min="1" max="17" value="12" />
+        </div>
+        <div class="field">
+          <label for="in-tvilling-mnd">Tvillingenes alder hjemme (mnd.)</label>
+          <input id="in-tvilling-mnd" type="number" min="1" max="36" value="15" />
+          <small>Bor hjemme hos mor med full daglig omsorg.</small>
+        </div>
+      </div>
+
+      <div id="frist-status" class="calc-status" role="status" aria-live="polite">
+        Velg dato for siste endelige vedtak om omsorgsovertakelse over for å sjekke 12-månedersfristen etter barnevernsloven § 5-7 tredje ledd.
+      </div>
+
+      <button id="btn-generate" type="button" class="btn-primary">Generer ferdige søknader og brev</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="sec-brev">
+    <h2 id="sec-brev">3. Ferdige søknader, e-poster og brev</h2>
+
+    <div class="letter-tabs" role="tablist" aria-label="Velg mottaker">
+      <button type="button" class="letter-tab-btn active" data-tab="advokat" role="tab" aria-selected="true">1. Barnevernsadvokat</button>
+      <button type="button" class="letter-tab-btn" data-tab="grimstad" role="tab" aria-selected="false">2. Grimstad barneverntjeneste</button>
+      <button type="button" class="letter-tab-btn" data-tab="statsforvalter" role="tab" aria-selected="false">3. Statsforvalteren i Agder</button>
+      <button type="button" class="letter-tab-btn" data-tab="nemnd" role="tab" aria-selected="false">4. Barneverns- og helsenemnda</button>
+    </div>
+
+    <!-- Tab 1: Advokat -->
+    <div id="panel-advokat" class="letter-panel active" role="tabpanel">
+      <div class="advokat-guide">
+        <strong>Hurtigvelger — 5 verifiserte barnevernsadvokater i Agder (klikk for å fylle inn e-post):</strong>
+        <div class="advokat-picker">
+          <button type="button" class="advokat-pick-btn" data-email="kjetil@advokatsorensen.no" data-name="Sørensen Advokater AS">
+            <strong>Sørensen Advokater AS</strong>
+            <span>Adv. Kjetil Sørensen · Kristiansand</span>
+            <span>kjetil@advokatsorensen.no · tlf. 99 37 72 63</span>
+          </button>
+          <button type="button" class="advokat-pick-btn" data-email="post@advokatbenestad.no" data-name="Advokatfirmaet Benestad MNA">
+            <strong>Advokatfirmaet Benestad MNA</strong>
+            <span>Kristiansand</span>
+            <span>post@advokatbenestad.no · tlf. 92 24 81 02</span>
+          </button>
+          <button type="button" class="advokat-pick-btn" data-email="post@advokatsylte.no" data-name="Advokatfirmaet Sylte AS">
+            <strong>Advokatfirmaet Sylte AS</strong>
+            <span>Kristiansand / landsdekkende barnevern</span>
+            <span>post@advokatsylte.no · tlf. 22 20 50 40</span>
+          </button>
+          <button type="button" class="advokat-pick-btn" data-email="" data-web="https://adv-kh.no" data-name="Knutsen &amp; Hoel Advokatfirma">
+            <strong>Knutsen &amp; Hoel Advokatfirma</strong>
+            <span>Arendal · barnevern i Agder</span>
+            <span>https://adv-kh.no (kontaktskjema på nettside)</span>
+          </button>
+          <button type="button" class="advokat-pick-btn" data-email="otved@online.no" data-name="GrimstadAdvokatene">
+            <strong>GrimstadAdvokatene</strong>
+            <span>Adv. Øyvind Tvedt / Kari Høgevold · Grimstad</span>
+            <span>otved@online.no · tlf. 924 11 099 / 37 25 02 00</span>
+          </button>
+        </div>
+        <div class="advokat-note">
+          Velg gjerne et kontor i Kristiansand eller Arendal for full uavhengighet fra Grimstad kommune. Dersom David (14) og Mali (12) får egne partsrettigheter etter § 12-3 annet ledd, skal ungdommene ha et annet advokatkontor enn mors advokat.
+        </div>
+        <div id="advokat-web-hint" class="copy-feedback" style="display:block; margin: 0 0 0.75rem 0;" aria-live="polite"></div>
+        <strong>Eller søk via Advokatforeningen:</strong>
+        <br />
+        <a class="btn-emerald" href="https://www.advokatenhjelperdeg.no/" target="_blank" rel="noopener noreferrer">Åpne AdvokatenHjelperDeg.no &rarr;</a>
+        <ol>
+          <li>Velg fylke: <strong>Agder</strong></li>
+          <li>Velg sted: <strong>Grimstad</strong> (eller Arendal / Kristiansand)</li>
+          <li>Velg fagområde: <strong>Barn og foreldre</strong> (barnevern)</li>
+        </ol>
+      </div>
+      <div class="letter-meta">
+        <strong>Mottaker:</strong> Valgt barnevernsadvokat (<span id="meta-advokat-epost">fyll inn advokat-e-post over eller lim inn i eget e-postprogram</span>)
+      </div>
+      <div class="letter-actions">
+        <a id="mail-advokat" class="btn-action mail" href="#">Åpne ferdig e-post</a>
+        <a id="gmail-advokat" class="btn-action gmail" href="#" target="_blank" rel="noopener noreferrer">Åpne i Gmail (nettleser)</a>
+        <button type="button" class="btn-action copy-btn" data-target="txt-advokat">Kopier full tekst</button>
+        <button type="button" class="btn-action print-btn">Skriv ut / Lagre PDF</button>
+        <span id="fb-txt-advokat" class="copy-feedback" aria-live="polite"></span>
+      </div>
+      <pre id="txt-advokat" class="letter-preview"></pre>
+    </div>
+
+    <!-- Tab 2: Grimstad -->
+    <div id="panel-grimstad" class="letter-panel" role="tabpanel">
+      <div class="letter-meta">
+        <strong>Mottaker:</strong> Grimstad kommune barneverntjeneste, Arendalsveien 23, 4878 Grimstad (v/ virksomhetsleder Asle Johnsen og saksbehandler Kristian Moheim) &middot; <strong>E-post:</strong> postmottak@grimstad.kommune.no
+      </div>
+      <div class="letter-actions">
+        <a id="mail-grimstad" class="btn-action mail" href="#">Åpne ferdig e-post</a>
+        <a id="gmail-grimstad" class="btn-action gmail" href="#" target="_blank" rel="noopener noreferrer">Åpne i Gmail (nettleser)</a>
+        <button type="button" class="btn-action copy-btn" data-target="txt-grimstad">Kopier full tekst</button>
+        <button type="button" class="btn-action print-btn">Skriv ut / Lagre PDF</button>
+        <span id="fb-txt-grimstad" class="copy-feedback" aria-live="polite"></span>
+      </div>
+      <pre id="txt-grimstad" class="letter-preview"></pre>
+    </div>
+
+    <!-- Tab 3: Statsforvalteren -->
+    <div id="panel-statsforvalter" class="letter-panel" role="tabpanel">
+      <div class="letter-meta">
+        <strong>Mottaker:</strong> Statsforvalteren i Agder, Postboks 504, 4804 Arendal &middot; <strong>Tlf:</strong> 37 01 75 00 &middot; <strong>E-post:</strong> sfagpost@statsforvalteren.no
+      </div>
+      <div class="letter-actions">
+        <a id="mail-statsforvalter" class="btn-action mail" href="#">Åpne ferdig e-post</a>
+        <a id="gmail-statsforvalter" class="btn-action gmail" href="#" target="_blank" rel="noopener noreferrer">Åpne i Gmail (nettleser)</a>
+        <button type="button" class="btn-action copy-btn" data-target="txt-statsforvalter">Kopier full tekst</button>
+        <button type="button" class="btn-action print-btn">Skriv ut / Lagre PDF</button>
+        <span id="fb-txt-statsforvalter" class="copy-feedback" aria-live="polite"></span>
+      </div>
+      <pre id="txt-statsforvalter" class="letter-preview"></pre>
+    </div>
+
+    <!-- Tab 4: Nemnda -->
+    <div id="panel-nemnd" class="letter-panel" role="tabpanel">
+      <div class="letter-meta">
+        <strong>Mottaker:</strong> Barneverns- og helsenemnda i Agder, Tordenskjolds gate 65, 4614 Kristiansand (org.nr. 973 674 455) &middot; <strong>Tlf:</strong> 38 07 70 00 (hverdager 08–15) &middot; <strong>E-post:</strong> kristiansand@bvhn.no
+      </div>
+      <div class="letter-actions">
+        <a id="mail-nemnd" class="btn-action mail" href="#">Åpne ferdig e-post</a>
+        <a id="gmail-nemnd" class="btn-action gmail" href="#" target="_blank" rel="noopener noreferrer">Åpne i Gmail (nettleser)</a>
+        <button type="button" class="btn-action copy-btn" data-target="txt-nemnd">Kopier full tekst</button>
+        <button type="button" class="btn-action print-btn">Skriv ut / Lagre PDF</button>
+        <span id="fb-txt-nemnd" class="copy-feedback" aria-live="polite"></span>
+      </div>
+      <pre id="txt-nemnd" class="letter-preview"></pre>
+    </div>
+  </section>
+
+  <footer>
+    Fri rettshjelp og lokal søknadsgenerator | <a href="../grimstad-barnevern/">Dokumentasjon &amp; Lovkrav</a> | <a href="../heidi/">Veikart for Heidi</a> | <a href="https://tussienorway.github.io/advokathjelp/">tussienorway.github.io/advokathjelp/</a>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function formatNoDate(d) {
+    var dd = String(d.getDate()).padStart(2, "0");
+    var mm = String(d.getMonth() + 1).padStart(2, "0");
+    var yyyy = d.getFullYear();
+    return dd + "." + mm + "." + yyyy;
+  }
+
+  function parseInputDate(val) {
+    if (!val) return null;
+    var parts = val.split("-");
+    if (parts.length !== 3) return null;
+    var y = parseInt(parts[0], 10);
+    var m = parseInt(parts[1], 10) - 1;
+    var d = parseInt(parts[2], 10);
+    if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+    return new Date(y, m, d);
+  }
+
+  function calcFrist(vedtakDate) {
+    var box = byId("frist-status");
+    if (!vedtakDate) {
+      box.className = "calc-status";
+      box.textContent = "Velg dato for siste endelige vedtak om omsorgsovertakelse over for å sjekke 12-månedersfristen etter barnevernsloven § 5-7 tredje ledd.";
+      return { text: "[DATO FOR SISTE ENDELIGE VEDTAK]", status: "Ikke oppgitt" };
+    }
+
+    var target = new Date(vedtakDate.getFullYear() + 1, vedtakDate.getMonth(), vedtakDate.getDate());
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diffMs = target.getTime() - today.getTime();
+    var diffDays = Math.ceil(diffMs / 86400000);
+
+    if (diffDays <= 0) {
+      box.className = "calc-status ok";
+      box.textContent = "12-månedersfristen er passert (" + formatNoDate(target) + ") — dere kan fremme opphevingskrav etter § 5-7 NÅ.";
+      return { text: formatNoDate(vedtakDate) + " (12-mnd-frist passert " + formatNoDate(target) + ")", status: "Passert" };
+    }
+
+    box.className = "calc-status wait";
+    box.textContent = "12-månedersfristen etter § 5-7 (3) utløper " + formatNoDate(target) + " (" + diffDays + " dager igjen). Innsynskrav (§ 12-6) og partsbegjæring (§ 12-3 annet ledd) kan uansett fremmes nå.";
+    return { text: formatNoDate(vedtakDate) + " (12-mnd-frist utløper " + formatNoDate(target) + ", " + diffDays + " dager igjen)", status: "Venter" };
+  }
+
+  function buildMailto(to, subject, body) {
+    var maxBody = 1250;
+    var trimmed = body.length > maxBody ? body.slice(0, maxBody - 3) + "..." : body;
+    var url = "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(trimmed);
+    if (url.length > 1480) {
+      var shorter = body.slice(0, 750) + "...";
+      url = "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(shorter);
+    }
+    return url;
+  }
+
+  function buildGmailUrl(to, subject, body) {
+    var maxBody = 1250;
+    var trimmed = body.length > maxBody ? body.slice(0, maxBody - 3) + "..." : body;
+    return "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(to) + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(trimmed);
+  }
+
+  function generateAll() {
+    var mor = (byId("in-mor-navn").value || "Heidi").trim();
+    var tlf = (byId("in-mor-tlf").value || "[Telefonnummer]").trim();
+    var epost = (byId("in-mor-epost").value || "[Din e-post]").trim();
+    var saksnr = (byId("in-saksnr").value || "[Saksnummer]").trim();
+    var advEpost = (byId("in-advokat-epost").value || "").trim();
+    var davidAlder = (byId("in-david-alder").value || "14").trim();
+    var maliAlder = (byId("in-mali-alder").value || "12").trim();
+    var tvillingMnd = (byId("in-tvilling-mnd").value || "15").trim();
+
+    var vedtakDate = parseInputDate(byId("in-vedtaksdato").value);
+    var fristInfo = calcFrist(vedtakDate);
+    var signatur = mor + "\nTlf: " + tlf + "\nE-post: " + epost;
+
+    byId("meta-advokat-epost").textContent = advEpost || "fyll inn advokat-e-post over eller kopier teksten";
+
+    // 1. Barnevernsadvokat
+    var txtAdvokat =
+      "Emne: Bistand - oppheving etter bvl. § 5-7 og fri sakførsel (§ 17 (3) nr. 2)\n\n" +
+      "Hei,\n\n" +
+      "Jeg ber om bistand til å kreve oppheving av omsorgsovertakelse etter barnevernsloven § 5-7 første ledd overfor Grimstad barneverntjeneste (ref.: " + saksnr + ").\n\n" +
+      "Faktagrunnlag:\n" +
+      "1. Mine to eldre barn, David (" + davidAlder + " år) og Mali (" + maliAlder + " år), er plassert utenfor hjemmet. Begge ber uttrykkelig om å få flytte hjem til meg og småsøsknene.\n" +
+      "2. Jeg har full, uanmerket daglig omsorg for mine to tvillingjenter på " + tvillingMnd + " måneder hjemme uten inngrep fra barnevernet. Dette dokumenterer min aktuelle omsorgsevne etter § 5-7 (1).\n" +
+      "3. Vi er positive til frivillig ettervern etter § 8-7 ved hjemflytting.\n" +
+      "4. David og Mali bes begjært innvilget partsrettigheter og egen uavhengig advokat etter bvl. § 12-3 annet ledd.\n" +
+      "5. Siste endelige vedtak: " + fristInfo.text + ".\n\n" +
+      "Ettersom saken gjelder sak for Barneverns- og helsenemnda etter bvl. kap. 14, omfattes den av fri sakførsel uten behovsprøving etter rettshjelploven § 17 tredje ledd nr. 2, jf. § 16.\n\n" +
+      "Ber om en kort samtale snarest.\n\nMed vennlig hilsen\n" + signatur;
+
+    var mailAdvokatBody =
+      "Hei,\n\nJeg ber om bistand til oppheving etter bvl. § 5-7 (1) overfor Grimstad barneverntjeneste (ref. " + saksnr + ").\n" +
+      "- David (" + davidAlder + ") og Mali (" + maliAlder + ") er plassert og vil hjem.\n" +
+      "- Jeg har full daglig omsorg for tvillingjenter (" + tvillingMnd + " mnd.) hjemme uten inngrep.\n" +
+      "- David og Mali bes begjært partsrettigheter/egen advokat etter § 12-3 (2), pluss § 8-7 ved retur.\n" +
+      "- Siste vedtak: " + fristInfo.text + ".\n" +
+      "Forutsetter fri sakførsel uten behovsprøving (rettshjelploven § 17 (3) nr. 2).\n\nMvh\n" + signatur;
+
+    byId("txt-advokat").textContent = txtAdvokat;
+    var subjAdvokat = "Bistand barnevernssak - oppheving § 5-7 og fri sakførsel";
+    byId("mail-advokat").href = buildMailto(advEpost, subjAdvokat, mailAdvokatBody);
+    byId("gmail-advokat").href = buildGmailUrl(advEpost, subjAdvokat, mailAdvokatBody);
+
+    // 2. Grimstad barneverntjeneste
+    var txtGrimstad =
+      "Til: Grimstad kommune, Barneverntjenesten (v/ Asle Johnsen og Kristian Moheim)\n" +
+      "E-post: postmottak@grimstad.kommune.no\n" +
+      "Ref./Saksnr.: " + saksnr + "\n\n" +
+      "KRAV OM PARTSRETTIGHETER (§ 12-3 (2)), TILLITSPERSON (§ 1-4 (5)), INNSYN (§ 12-6) OG BEGRUNNELSE (§ 12-5)\n\n" +
+      "Det kreves med dette at Grimstad barneverntjeneste uten opphold:\n" +
+      "1. Tilrettelegger for at David (" + davidAlder + " år) og Mali (" + maliAlder + " år) får fremmet begjæring om partsrettigheter og uavhengig advokat for Barneverns- og helsenemnda etter barnevernsloven § 12-3 annet ledd (fri sakførsel etter rettshjelploven § 17 tredje ledd nr. 2).\n" +
+      "2. Respekterer barnas rett til å ha med tillitsperson i møter etter barnevernsloven § 1-4 femte ledd.\n" +
+      "3. Gir komplett dokument- og journalinnsyn etter barnevernsloven § 12-6 jf. § 12-1 og forvaltningsloven §§ 18–19, inkludert alle referater fra barnesamtaler og gjeldende oppfølgingsplan etter § 8-3.\n" +
+      "4. Gir skriftlig begrunnelse etter barnevernsloven § 12-5 som viser hvilke barnevernsfaglige vurderinger som begrunner fortsatt plassering når mor har full daglig omsorg for tvillingjentene (" + tvillingMnd + " mnd.) hjemme uten inngrep.\n\n" +
+      "Ber om skriftlig svar innen 5 virkedager.\n\nMed hilsen\n" + signatur;
+
+    var mailGrimstadBody =
+      "Ref.: " + saksnr + "\n\n" +
+      "Krever uten opphold:\n" +
+      "1. Tilrettelegging for partsbegjæring og egen advokat for David (" + davidAlder + ") og Mali (" + maliAlder + ") etter bvl. § 12-3 (2).\n" +
+      "2. Tillitsperson i samtaler etter § 1-4 (5).\n" +
+      "3. Komplett dokumentinnsyn (§ 12-6 jf. fvl. § 18) i barnesamtaler og oppfølgingsplan (§ 8-3).\n" +
+      "4. Skriftlig begrunnelse (§ 12-5) sett hen til at mor har full daglig omsorg for tvillingjentene (" + tvillingMnd + " mnd.) hjemme.\n\nSvar innen 5 virkedager.\nMvh\n" + signatur;
+
+    byId("txt-grimstad").textContent = txtGrimstad;
+    var subjGrimstad = "Krav om innsyn § 12-6, begrunnelse § 12-5 og partsrettigheter § 12-3 (2) - " + saksnr;
+    byId("mail-grimstad").href = buildMailto("postmottak@grimstad.kommune.no", subjGrimstad, mailGrimstadBody);
+    byId("gmail-grimstad").href = buildGmailUrl("postmottak@grimstad.kommune.no", subjGrimstad, mailGrimstadBody);
+
+    // 3. Statsforvalteren i Agder
+    var txtStatsforvalter =
+      "Til: Statsforvalteren i Agder (Postboks 504, 4804 Arendal / sfagpost@statsforvalteren.no)\n" +
+      "Gjelder: Grimstad barneverntjeneste (v/ Asle Johnsen og Kristian Moheim) - Saksnr.: " + saksnr + "\n\n" +
+      "FORMELL TILSYNSKLAGE\n\n" +
+      "Det inngis tilsynsklage over Grimstad barneverntjenestes behandling av saken for David (" + davidAlder + " år) og Mali (" + maliAlder + " år).\n\n" +
+      "Faktum: David og Mali er plassert utenfor hjemmet og ber uttrykkelig om å få bo hjemme hos mor (" + mor + "), som samtidig har full, uanmerket daglig omsorg for to tvillingjenter på " + tvillingMnd + " måneder hjemme uten inngrep fra tjenesten.\n\n" +
+      "Klager anfører brudd på:\n" +
+      "- Forvaltningsloven § 17 (manglende oppdatert utredning av mors faktiske omsorgsevne).\n" +
+      "- Barnevernsloven § 1-4 (medvirkning etter alder/modenhet og rett til tillitsperson etter 5. ledd).\n" +
+      "- Barnevernsloven § 1-5 og EMK artikkel 8 (minste inngreps prinsipp og positiv gjenforeningsplikt).\n" +
+      "- Barnevernsloven § 8-3 (manglende aktivt tilbakeføringsarbeid og oppfølgingsplan).\n" +
+      "- Barnevernsloven § 12-5 (manglende barnevernsfaglige vurderinger og vekting av barnets mening).\n\n" +
+      "Statsforvalteren bes åpne tilsynssak, innhente saksdokumenter og pålegge retting.\n\nMed hilsen\n" + signatur;
+
+    var mailStatsBody =
+      "Gjelder Grimstad barneverntjeneste, ref.: " + saksnr + ".\n\n" +
+      "Tilsynsklage for David (" + davidAlder + ") og Mali (" + maliAlder + ") som ønsker å bo hjemme hos mor (" + mor + "), som har full daglig omsorg for tvillingjentene (" + tvillingMnd + " mnd.) hjemme uten inngrep.\n\n" +
+      "Anfører brudd på fvl. § 17, bvl. §§ 1-4, 1-5, 8-3, 12-5 og EMK art. 8. Ber om tilsyn og innhenting av saksdokumenter.\n\nMvh\n" + signatur;
+
+    byId("txt-statsforvalter").textContent = txtStatsforvalter;
+    var subjStats = "Tilsynsklage: Grimstad barneverntjeneste - " + saksnr;
+    byId("mail-statsforvalter").href = buildMailto("sfagpost@statsforvalteren.no", subjStats, mailStatsBody);
+    byId("gmail-statsforvalter").href = buildGmailUrl("sfagpost@statsforvalteren.no", subjStats, mailStatsBody);
+
+    // 4. Barneverns- og helsenemnda i Agder
+    var txtNemnd =
+      "Til: Barneverns- og helsenemnda i Agder (Tordenskjolds gate 65, 4614 Kristiansand / kristiansand@bvhn.no)\n" +
+      "Gjelder: Saksnr.: " + saksnr + " / Siste endelige vedtak: " + fristInfo.text + "\n\n" +
+      "HENVENDELSE OM PARTSRETTIGHETER (§ 12-3 ANNET LEDD) OG OPPHEVING (§ 5-7)\n\n" +
+      "Undertegnede (" + mor + ") vil fremme begjæring om oppheving av omsorgsovertakelse etter barnevernsloven § 5-7 første ledd for David (" + davidAlder + " år) og Mali (" + maliAlder + " år).\n\n" +
+      "Sentralt grunnlag:\n" +
+      "1. Mor har full, daglig omsorg for tvillingjentene (" + tvillingMnd + " måneder) hjemme uten inngrep fra Grimstad barneverntjeneste.\n" +
+      "2. David (" + davidAlder + ") og Mali (" + maliAlder + ") ønsker uttrykkelig å flytte hjem og bes innvilget partsrettigheter etter barnevernsloven § 12-3 annet ledd («dersom hensynet til barnet tilsier det») samt oppnevnt uavhengig advokat (fri sakførsel etter rettshjelploven § 17 tredje ledd nr. 2).\n" +
+      "3. Saksøkte kan kontaktes via oppnevnt prosessfullmektig så snart advokatoppdraget er formalisert.\n\n" +
+      "Med hilsen\n" + signatur;
+
+    var mailNemndBody =
+      "Ref.: " + saksnr + " | Siste vedtak: " + fristInfo.text + "\n\n" +
+      "Varsel om begjæring etter bvl. § 5-7 (1) for David (" + davidAlder + ") og Mali (" + maliAlder + "), som vil flytte hjem til mor (" + mor + ", som har daglig omsorg for tvillingjenter på " + tvillingMnd + " mnd. hjemme).\n" +
+      "Ber om at David og Mali innvilges partsrettigheter og egen advokat etter § 12-3 (2) (fri sakførsel rettshjelploven § 17 (3) nr. 2). Formell prosessfullmektig melder seg.\n\nMvh\n" + signatur;
+
+    byId("txt-nemnd").textContent = txtNemnd;
+    var subjNemnd = "Henvendelse: Partsrettigheter § 12-3 (2) og oppheving § 5-7 - " + saksnr;
+    byId("mail-nemnd").href = buildMailto("kristiansand@bvhn.no", subjNemnd, mailNemndBody);
+    byId("gmail-nemnd").href = buildGmailUrl("kristiansand@bvhn.no", subjNemnd, mailNemndBody);
+  }
+
+  // Quick-select Agder lawyers
+  var pickBtns = document.querySelectorAll(".advokat-pick-btn");
+  var webHint = byId("advokat-web-hint");
+  for (var a = 0; a < pickBtns.length; a++) {
+    pickBtns[a].addEventListener("click", function () {
+      for (var b = 0; b < pickBtns.length; b++) {
+        pickBtns[b].classList.remove("selected");
+      }
+      this.classList.add("selected");
+      var email = this.getAttribute("data-email") || "";
+      var web = this.getAttribute("data-web") || "";
+      var name = this.getAttribute("data-name") || "";
+      byId("in-advokat-epost").value = email;
+      if (web && !email) {
+        webHint.innerHTML = name + ' bruker kontaktskjema på nettsiden: <a href="' + web + '" target="_blank" rel="noopener noreferrer">' + web + '</a> — klikk «Kopier full tekst» under og lim inn.';
+      } else {
+        webHint.textContent = "Valgt advokat: " + name + " (" + email + ") — e-post og Gmail-knapp er oppdatert.";
+      }
+      generateAll();
+    });
+  }
+
+  // Tab switching
+  var tabBtns = document.querySelectorAll(".letter-tab-btn");
+  var panels = document.querySelectorAll(".letter-panel");
+  for (var i = 0; i < tabBtns.length; i++) {
+    tabBtns[i].addEventListener("click", function () {
+      var target = this.getAttribute("data-tab");
+      for (var j = 0; j < tabBtns.length; j++) {
+        tabBtns[j].classList.remove("active");
+        tabBtns[j].setAttribute("aria-selected", "false");
+      }
+      for (var k = 0; k < panels.length; k++) {
+        panels[k].classList.remove("active");
+      }
+      this.classList.add("active");
+      this.setAttribute("aria-selected", "true");
+      var activePanel = byId("panel-" + target);
+      if (activePanel) activePanel.classList.add("active");
+    });
+  }
+
+  // Copy buttons
+  var copyBtns = document.querySelectorAll(".copy-btn");
+  for (var c = 0; c < copyBtns.length; c++) {
+    copyBtns[c].addEventListener("click", function () {
+      var targetId = this.getAttribute("data-target");
+      var el = byId(targetId);
+      var fb = byId("fb-" + targetId);
+      if (!el) return;
+      var text = el.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (fb) {
+            fb.textContent = "Kopiert!";
+            setTimeout(function () { fb.textContent = ""; }, 2500);
+          }
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (fb) {
+          fb.textContent = "Kopiert!";
+          setTimeout(function () { fb.textContent = ""; }, 2500);
+        }
+      }
+    });
+  }
+
+  // Print buttons
+  var printBtns = document.querySelectorAll(".print-btn");
+  for (var p = 0; p < printBtns.length; p++) {
+    printBtns[p].addEventListener("click", function () {
+      window.print();
+    });
+  }
+
+  // Live updates + main generate button
+  var inputs = document.querySelectorAll("#in-mor-navn, #in-mor-tlf, #in-mor-epost, #in-saksnr, #in-vedtaksdato, #in-advokat-epost, #in-david-alder, #in-mali-alder, #in-tvilling-mnd");
+  for (var m = 0; m < inputs.length; m++) {
+    inputs[m].addEventListener("input", generateAll);
+    inputs[m].addEventListener("change", generateAll);
+  }
+  byId("btn-generate").addEventListener("click", generateAll);
+
+  generateAll();
+})();
+</script>
+
+</body>
+</html>
