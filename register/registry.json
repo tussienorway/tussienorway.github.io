@@ -1,6 +1,29 @@
 {
-  "updated_at": "2026-12-18T14:56:53Z",
+  "updated_at": "2026-12-18T15:19:59Z",
   "entries": [
+    {
+      "slug": "agent-security",
+      "date": "2026-12-18",
+      "title": "4-lags AI-agentsikkerhet & Moon Verifier",
+      "category": "agents",
+      "badge": "Sikkerhet · 4 lag",
+      "badge_class": "tag-swarm",
+      "alias": "agent-audit",
+      "start_cmd": "agent-security-audit",
+      "summary": "Firelags lokal sikkerhetsarkitektur for autonome AI-agenter med Bubblewrap/Docker-sandkasse, adskilt Moon-verifiseringsagent, kryptografisk SHA-256-revisjonskjede og godkjenningskø for destruktive handlinger.",
+      "what_built": [
+        "Lag 1 arbeidsområde-sandkasse (agent-sandbox med bwrap) som skjuler SSH-nøkler, hemmeligheter og andre Git-repoer.",
+        "Lag 2 herdede Hermes-profiler (loopback 127.0.0.1, deaktivert lazy-installs og inline-shell, manuell godkjenning for minne og skills på majere).",
+        "Adskilt Moon Verifier (You never build, you verify.) med låst sandkasse uten nettverk, skrivebeskyttet filsystem og fail-closed SHA-256 hash-kjede som stanser tjenesten ved manipulasjon.",
+        "Godkjenningskø (agent-approve) for destruktive operasjoner og ferdige sudo-oppsettsskript for Docker CE, KVM Lab-VM med LAN-blokkering og Tailscale deny-by-default Grants."
+      ],
+      "how_to_use": [
+        "Kjør agent-audit for full 4-lags sikkerhetsstatus og agent-chain for kryptografisk loggverifisering.",
+        "Kjør agent-sandbox --workspace ~/agent-workspaces/<navn> -- <kommando> for isolert kodekjøring og agent-queue for ventende godkjenninger.",
+        "Aktiver Lag 2-4 root-komponenter ved behov via ~/agent-security/scripts/01..03*.sh."
+      ],
+      "link": "agent-security/"
+    },
     {
       "slug": "hermes-kartotek-vision",
       "date": "2026-12-18",
@@ -665,6 +688,51 @@
       "command": "~/.local/bin/hermes-memory",
       "description": "Søk, les, indekser og verifiser Det Nattlige Kartoteket og Moon Relay",
       "project_slug": "hermes-kartotek-vision",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "agent-sandbox",
+      "kind": "cli",
+      "category": "agents",
+      "command": "agent-sandbox --workspace <sti> -- <cmd>",
+      "description": "Låst Bubblewrap-sandkasse (Lag 1) uten nettverk og uten tilgang til hemmeligheter",
+      "project_slug": "agent-security",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "agent-approve",
+      "kind": "cli",
+      "category": "agents",
+      "command": "agent-approve list",
+      "description": "Godkjenningskø og SHA-256-kjede for destruktive agenthandlinger",
+      "project_slug": "agent-security",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "agent-audit",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "agent-security-audit",
+      "description": "Kjør 4-lags sikkerhetsrevisjon for lokale AI-agenter (Hermes, sandkasse, porter, hash-kjeder)",
+      "project_slug": "ai-lab",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "agent-chain",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "hermes-memory audit-verify",
+      "description": "Verifiser SHA-256 hash-kjedene til Moon Verifier og godkjenningskøen",
+      "project_slug": "ai-lab",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "agent-queue",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "agent-approve list",
+      "description": "Vis ventende destruktive agenthandlinger i godkjenningskøen",
+      "project_slug": "ai-lab",
       "date": "2026-12-18"
     }
   ]
