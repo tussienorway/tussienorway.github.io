@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>Persistent AI-hukommelse, OpenClaw og selvhelende agentorkestrering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series, in order of use */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --sky-border: color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --brass-border: color-mix(in srgb, var(--primary) 40%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --mint-border: color-mix(in srgb, var(--data-3) 38%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 40%, transparent);
+
+      /* Semantic shared tokens */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.5rem + 3.8vw, 4.4rem);
+      --headline-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.45rem);
+      --body-size: clamp(1.02rem, 0.98rem + 0.22vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-medium: 320ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-size: var(--display-size);
+      line-height: 1.07;
+    }
+    h1 em, h2 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    h2 {
+      font-size: var(--headline-size);
+      line-height: 1.12;
+    }
+    h3 {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+    p {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    .lede {
+      font-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 64ch;
+      line-height: 1.6;
+    }
+
+    /* Labels & badges */
+    .coord-label, .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .coord-label { color: var(--tertiary); }
+    .deck-brass { color: var(--primary); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sky-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--brass-border);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: var(--mint-border);
+    }
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+
+    /* Hero Masthead */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+    }
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .nav-anchor {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-anchor:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Panels & Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+    .observation-well pre {
+      margin: 0;
+      font-family: inherit;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* KPI / Metric Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-val {
+      font-family: var(--font-headline);
+      font-size: clamp(2rem, 1.5rem + 1.4vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .kpi-val-brass { color: var(--primary); }
+    .kpi-val-sky { color: var(--tertiary); }
+    .kpi-val-mint { color: var(--positive); }
+    .kpi-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Sections */
+    .chapter {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .chapter-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .prose-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .prose-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Lists */
+    .styled-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .styled-list li {
+      padding-left: var(--space-md);
+      border-left: 2px solid var(--outline);
+      color: var(--on-surface);
+    }
+    .styled-list li strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+    .btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+      border-color: var(--primary);
+    }
+
+    /* Interactive Split Workspaces */
+    .explorer-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .layer-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .layer-btn {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-md);
+      min-height: 44px;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .layer-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .layer-btn.is-selected {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .layer-title {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: block;
+    }
+    .layer-sub {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Form controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+    }
+    .input-field, .select-field {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+    }
+    .select-field {
+      padding-right: var(--space-lg);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      border-bottom: var(--hairline);
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+    }
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .row-highlight {
+      background: var(--brass-tint);
+    }
+    .row-highlight td:first-child {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Card Grids */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card-wrapper { container-type: inline-size; }
+
+    /* OpenClaw 10-step pill grid */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .step-chip {
+      min-height: 48px;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .step-chip:hover {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+    .step-chip.is-selected {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--primary);
+    }
+    .step-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* Heartbeat indicators */
+    .hb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .hb-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .hb-status-ok { border-left: 3px solid var(--positive); }
+    .hb-status-warn { border-left: 3px solid var(--primary); }
+    .hb-status-err { border-left: 3px solid var(--error); }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      min-height: 360px;
+      width: 100%;
+    }
+    .charts-split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Tuple pill cards */
+    .tuple-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .tuple-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Progress bar for vulnerability repair */
+    .repair-bar-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr) 68px;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-xs) 0;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-medium) var(--ease-out);
+    }
+
+    /* Collapsible details */
+    details.inline-detail {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.inline-detail summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      letter-spacing: 0.04em;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+    details.inline-detail[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .prose-grid, .explorer-split {
+        grid-template-columns: 1fr;
+      }
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .hero-header {
+        padding: var(--space-xl) var(--space-md) var(--space-lg);
+      }
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .repair-bar-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      .chart-box {
+        min-height: 300px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="coord-label">ARKITEKTURSTUDIE · HUKOMMELSE, KJØRETID &amp; ORKESTRERING</div>
+      <h1>Fra glemsomme økter til <em>selvhelende</em> agentarkitektur</h1>
+      <p class="lede">
+        En enkelt språkmodell mister tråden så snart en økt avsluttes eller kontekstvinduet fylles opp. Ved å kombinere lagdelt Markdown-hukommelse (Memory Palace), lokal kjøretid i OpenClaw, dynamisk 4-tuppel-orkestrering (AOrchestra) og formell verifikasjonsdrevet feilretting (ESBMC-AI) får autonome agenter både langtidshukommelse og målbar driftssikkerhet.
+      </p>
+
+      <nav class="chapter-nav" aria-label="Kapitteloversikt">
+        <a class="nav-anchor" href="#minne">I · Memory Palace</a>
+        <a class="nav-anchor" href="#openclaw">II · OpenClaw-oppsett</a>
+        <a class="nav-anchor" href="#aorchestra">III · AOrchestra 4-tuppel</a>
+        <a class="nav-anchor" href="#esbmc">IV · ESBMC-AI Verifikasjon</a>
+        <a class="nav-anchor" href="#kilder">Syntese &amp; Kilder</a>
+      </nav>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <span class="coord-label">Memory Palace (L1)</span>
+          <span class="kpi-val kpi-val-brass">~200 tokens</span>
+          <span class="kpi-note">Komprimert nåtilstand i <code>critical.md</code> lastes på 2–3 sekunder ved øktstart.</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">Lokal kjøretid</span>
+          <span class="kpi-val kpi-val-sky">&minus;35 % latens</span>
+          <span class="kpi-note">Lokal OpenClaw-kjøring med SQLite-minne reduserer API-forsinkelse mot rene skyløsninger.</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">AOrchestra (GAIA / TB2 / SWE)</span>
+          <span class="kpi-val kpi-val-mint">+16,28 %</span>
+          <span class="kpi-note">Relativ forbedring over sterkeste baseline med Gemini-3-Flash (80,00 % pass@1 på GAIA).</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">ESBMC-AI vs. ren LLM</span>
+          <span class="kpi-val kpi-val-brass">80–90 %</span>
+          <span class="kpi-note">Kode-reparasjon med formelle moteksempler, mot kun 31–37 % uten ekstern verifikasjon.</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- DEL I: MEMORY PALACE -->
+    <section id="minne" class="chapter reveal">
+      <div class="chapter-head">
+        <span class="deck-brass">Del I · Persistent AI Memory</span>
+        <h2>Lagdelte Markdown-filer slår flate logger og unødvendige vektordatabaser</h2>
+      </div>
+
+      <div class="prose-grid">
+        <div class="prose-stack">
+          <p>
+            AI-agenter våkner opp uten kontekst i hver nye samtale. For systemer med 50 til 100 sentrale fakta er tunge vektordatabaser og RAG-rørledninger ofte overdimensjonerte—de skjuler dessuten agentens resonnement i matematiske vektorer. Når hukommelsen lagres som rene Markdown-filer, blir alt menneskelig lesbart, feilsøkbart og sporbart med <code>git diff</code>.
+          </p>
+          <p>
+            Et klart revisjonsspor gjør det også mulig for en overvåkende <em>Governor</em>- eller <em>Monitor</em>-modell å oppdage selvmotsigelser deterministisk (for eksempel ved å flagge nye filer som strider mot etablerte beslutninger i <code>MEMORY.md</code>). En praktisk to-lagsmodell skiller mellom rå daglige logger i <code>episodic/</code> (inkludert en kort «vibe check» for å bevare samtaletone) og ukentlig kuraterte beslutninger i <code>MEMORY.md</code> basert på ett nøkkelspørsmål: <em>«Vil dette være nyttig å vite om tre måneder?»</em>
+          </p>
+        </div>
+
+        <div class="panel">
+          <span class="coord-label">Trelags hurtigstart vs. Memory Palace</span>
+          <ul class="styled-list" style="margin-top: var(--space-sm);">
+            <li><strong>MEMORY.md</strong> — Kuratert langtidsminne: <em>Decisions</em> (fakta), <em>Gotchas</em> (lærte feil) og <em>People</em>.</li>
+            <li><strong>TASKS.md</strong> — Aktive prioriteringer, blokkeringer og pågående fremdrift.</li>
+            <li><strong>episodic/YYYY-MM-DD.md</strong> — Rå dagslogger som komprimeres til <em>Closets</em> når de eldes.</li>
+            <li><strong>MemPalace-prinsippet</strong> — Tilpasset fra MemPalace (rapportert 96,6 % gjenfinningsnøyaktighet og +34 % over flatt søk) uten eksterne Python-pakker eller API-kall: kun Markdown + <code>grep</code>/<code>rg</code>, <code>find</code>, <code>head</code> og <code>wc</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interaktiv Memory Palace Utforsker -->
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+          <div>
+            <span class="coord-label">Interaktiv arkitekturutforsker</span>
+            <h3>Inspeksjon av Memory Palace: Lag L0–L3 og 6 komponenter</h3>
+          </div>
+          <span class="badge">Struktur over oppsummering</span>
+        </div>
+
+        <div class="explorer-split">
+          <div class="layer-stack" role="tablist" aria-label="Memory Palace-lag">
+            <button type="button" class="layer-btn is-selected" data-layer="l0" onclick="selectMemoryLayer('l0')">
+              <span>
+                <span class="layer-title">L0 · Identitet &amp; Regler</span>
+                <span class="layer-sub">AGENTS.md / Systemprompt · Hver økt</span>
+              </span>
+              <span class="badge badge-brass">Alltid lastet</span>
+            </button>
+            <button type="button" class="layer-btn" data-layer="l1" onclick="selectMemoryLayer('l1')">
+              <span>
+                <span class="layer-title">L1 · Oppvåkningslaget (critical.md)</span>
+                <span class="layer-sub">AAAK-kortform · ~200 tokens · Hver økt</span>
+              </span>
+              <span class="badge badge-mint">Kompakt status</span>
+            </button>
+            <button type="button" class="layer-btn" data-layer="l2" onclick="selectMemoryLayer('l2')">
+              <span>
+                <span class="layer-title">L2 · Strukturerte dagsnotater</span>
+                <span class="layer-sub">memory/YYYY-MM-DD.md (i dag + i går)</span>
+              </span>
+              <span class="badge">Wing / Hall / Room</span>
+            </button>
+            <button type="button" class="layer-btn" data-layer="l3" onclick="selectMemoryLayer('l3')">
+              <span>
+                <span class="layer-title">L3 · Arkiv, Graf, Tunneler &amp; Closets</span>
+                <span class="layer-sub">graph.md, Tunnels, *-closet.md · Kun ved behov</span>
+              </span>
+              <span class="badge">On-demand grep</span>
+            </button>
+          </div>
+
+          <div class="panel-low" style="display:flex; flex-direction:column; gap:var(--space-md);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+              <h3 id="mp-layer-heading">L0 · Identitet &amp; Atferdsregler</h3>
+              <span id="mp-layer-meta" class="badge badge-brass">Komponent 0 · Oppstartssekvens</span>
+            </div>
+            <p id="mp-layer-desc" style="font-size:0.95rem; color:var(--on-surface-variant);"></p>
+            <div class="observation-well">
+              <pre id="mp-layer-code"></pre>
+            </div>
+            <div id="mp-layer-rules" class="kpi-note"></div>
+          </div>
+        </div>
+
+        <!-- Interaktiv AAAK-komprimerer -->
+        <div style="margin-top:var(--space-xl); padding-top:var(--space-lg); border-top:var(--hairline);">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <div>
+              <span class="coord-label">Komponent 1 · AAAK-syntaks i praksis</span>
+              <h3>Komprimer prosa til <code>memory/critical.md</code></h3>
+            </div>
+            <span id="aaak-compression-badge" class="badge badge-mint">0 tegn</span>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="aaak-team">TEAM (pipe-delt)</label>
+              <input class="input-field" id="aaak-team" type="text" value="Maja(arkitekt) | Jon(backend)" oninput="updateAAAKPreview()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="aaak-proj">PROJ (status &amp; prosent)</label>
+              <input class="input-field" id="aaak-proj" type="text" value="ATLAS(integrasjon,80%) | MEMORY(fase2)" oninput="updateAAAKPreview()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="aaak-decision">DECISIONS (bruk → eller &gt;)</label>
+              <input class="input-field" id="aaak-decision" type="text" value="Stripe>Gumroad(2026-02-01) | ESBMC→CI(2026-03-12)" oninput="updateAAAKPreview()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="aaak-blocker">BLOCKERS (fjern tomme kategorier)</label>
+              <input class="input-field" id="aaak-blocker" type="text" value="API_X(DNS-feil i sandkasse)" oninput="updateAAAKPreview()">
+            </div>
+          </div>
+
+          <div class="observation-well">
+            <pre id="aaak-output"></pre>
+          </div>
+          <p class="kpi-note" style="margin-top:var(--space-sm);">
+            Regler for <code>critical.md</code>: Ingen prosa, ingen tabeller, kun absolutte datoer (<code>YYYY-MM-DD</code>), utelat tomme kategorier og avslutt med <code>UPDATED:</code>. Søkeordren i Komponent 6 kjøres aldri ved oppstart—kun når historikk eller fakta må verifiseres, og stopper straks svaret er funnet.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEL II: OPENCLAW -->
+    <section id="openclaw" class="chapter reveal">
+      <div class="chapter-head">
+        <span class="deck-brass">Del II · Lokal Agentkjøretid</span>
+        <h2>OpenClaw setter opp en vedvarende lokal agent i ti strukturerte steg</h2>
+      </div>
+
+      <div class="prose-grid">
+        <div class="prose-stack">
+          <p>
+            Prosjektet som startet som <em>Clawdbot</em> tidlig i 2025 og kort het <em>Moltbot</em>, er i dag konsolidert under MIT-lisens som <strong>OpenClaw</strong>. Det er et Node.js 22+-rammeverk som pakker inn språkmodeller (Claude 4.5, Gemini Pro eller GPT-4.5) i en vedvarende, lokal bakgrunnstjeneste som kan nås via Telegram, WhatsApp eller kommandolinje.
+          </p>
+          <p>
+            Ved å kjøre lokalt unngår man skybaserte mellomledd—kildebenchmarken peker på <strong>35 % lavere API-latens</strong> og full kontroll over sensitive data i en lokal SQLite-database med 90 dagers kontekstretensjon. En automatisert agent som sparer 30 minutter daglig, frigjør <strong>182,5 timer i året</strong>. OpenClaw støtter i tillegg filbaserte minnemønstre via sin <em>Antigravity</em>-provider for team som foretrekker ren Markdown.
+          </p>
+        </div>
+
+        <div class="panel">
+          <span class="coord-label">Fire uavhengige arkitekturlag</span>
+          <ul class="styled-list" style="margin-top: var(--space-sm);">
+            <li><strong>Gateway-lag</strong> — Kobler sanntidsmeldinger via Telegram (<code>@BotFather</code>), WhatsApp (Business API / Baileys) eller CLI.</li>
+            <li><strong>Modell-lag</strong> — Styres av <code>agents.defaults.model.primary</code> med automatisk <code>fallback</code> ved HTTP 429 eller 503.</li>
+            <li><strong>Minnelag</strong> — Lagrer dialoghistorikk og preferanser i lokal SQLite (eller migrerer fra Clawdbot med <code>npm run import-history</code>).</li>
+            <li><strong>Verktøy-lag</strong> — Finstyrer filoperasjoner, nettsøk og <code>terminal_access</code> (sistnevnte bør kun aktiveres i sandkasse).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interaktiv 10-stegs OpenClaw Utforsker + Heartbeat Simulator -->
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+          <div>
+            <span class="coord-label">Interaktiv driftsmanual</span>
+            <h3>OpenClaw 10-stegs konfigurasjon &amp; fallgruvekontroll</h3>
+          </div>
+          <span id="oc-step-badge" class="badge badge-brass">Steg 1 av 10</span>
+        </div>
+
+        <div class="steps-grid" role="tablist" aria-label="OpenClaw 10 oppsettsteg">
+          <button type="button" class="step-chip is-selected" data-ocstep="1" onclick="selectOpenClawStep(1)"><span class="step-num">STEG 01</span><span class="step-name">Node 22+ Miljø</span></button>
+          <button type="button" class="step-chip" data-ocstep="2" onclick="selectOpenClawStep(2)"><span class="step-num">STEG 02</span><span class="step-name">Én-linjes install</span></button>
+          <button type="button" class="step-chip" data-ocstep="3" onclick="selectOpenClawStep(3)"><span class="step-num">STEG 03</span><span class="step-name">Modell &amp; Fallback</span></button>
+          <button type="button" class="step-chip" data-ocstep="4" onclick="selectOpenClawStep(4)"><span class="step-num">STEG 04</span><span class="step-name">.env Nøkler</span></button>
+          <button type="button" class="step-chip" data-ocstep="5" onclick="selectOpenClawStep(5)"><span class="step-num">STEG 05</span><span class="step-name">Gateway-paring</span></button>
+          <button type="button" class="step-chip" data-ocstep="6" onclick="selectOpenClawStep(6)"><span class="step-num">STEG 06</span><span class="step-name">SQLite-minne</span></button>
+          <button type="button" class="step-chip" data-ocstep="7" onclick="selectOpenClawStep(7)"><span class="step-num">STEG 07</span><span class="step-name">Verktøytilgang</span></button>
+          <button type="button" class="step-chip" data-ocstep="8" onclick="selectOpenClawStep(8)"><span class="step-num">STEG 08</span><span class="step-name">Onboarding</span></button>
+          <button type="button" class="step-chip" data-ocstep="9" onclick="selectOpenClawStep(9)"><span class="step-num">STEG 09</span><span class="step-name">Systemd / Docker</span></button>
+          <button type="button" class="step-chip" data-ocstep="10" onclick="selectOpenClawStep(10)"><span class="step-num">STEG 10</span><span class="step-name">Heartbeat-sjekk</span></button>
+        </div>
+
+        <div class="panel-low" style="margin-top:var(--space-md); display:flex; flex-direction:column; gap:var(--space-md);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h3 id="oc-detail-title">Steg 1: Klargjør kjøremiljø (Node.js 22+)</h3>
+            <span id="oc-detail-risk" class="badge">Forutsetning</span>
+          </div>
+          <p id="oc-detail-desc" style="font-size:0.95rem; color:var(--on-surface-variant);"></p>
+          <div class="observation-well">
+            <pre id="oc-detail-cmd"></pre>
+          </div>
+          <p id="oc-detail-pitfall" class="kpi-note"></p>
+        </div>
+
+        <!-- Heartbeat Diagnostics Simulator -->
+        <div style="margin-top:var(--space-xl); padding-top:var(--space-lg); border-top:var(--hairline);">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <div>
+              <span class="coord-label">Overvåking i produksjon · /health &amp; Heartbeat</span>
+              <h3>Simuler OpenClaw Heartbeat-diagnostikk</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn is-active" id="hb-btn-ok" onclick="setHeartbeatScenario('ok')">Normal drift (200 OK)</button>
+              <button type="button" class="btn" id="hb-btn-429" onclick="setHeartbeatScenario('429')">Primær API 429-feil</button>
+              <button type="button" class="btn" id="hb-btn-db" onclick="setHeartbeatScenario('db')">SQLite-låsfeil</button>
+              <button type="button" class="btn" id="hb-btn-gw" onclick="setHeartbeatScenario('gw')">Gateway-utfall</button>
+            </div>
+          </div>
+
+          <div class="hb-grid" id="hb-cards-container"></div>
+
+          <div class="observation-well" style="margin-top:var(--space-md);">
+            <pre id="hb-log-output"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEL III: AORCHESTRA -->
+    <section id="aorchestra" class="chapter reveal">
+      <div class="chapter-head">
+        <span class="deck-brass">Del III · Dynamisk Sub-Agent-Orkestrering</span>
+        <h2>AOrchestra støper skreddersydde sub-agenter i sanntid via én 4-tuppel</h2>
+      </div>
+
+      <div class="prose-grid">
+        <div class="prose-stack">
+          <p>
+            Tradisjonelle rammeverk for deloppgaver faller i én av to grøfter: Enten brukes sub-agenter kun som kontekst-isolerte tråder (som i THREAD eller Context-Folding) uten verktøy- og modellspesialisering, eller så låses de til faste, håndkodete roller (som i MetaGPT eller standard Claude Code) som krever tung vedlikeholdsinnsats og sprekker i åpne miljøer.
+          </p>
+          <p>
+            <strong>AOrchestra</strong> erstatter faste roller med <em>on-demand spesialisering</em>. Både hovedagenten og enhver sub-agent modelleres som en instansierbar 4-tuppel: <code>&Phi; = &langle;I, C, T, M&rangle;</code>. Tuppelens første akse er <strong>arbeidsminne</strong> <code>(I, C)</code>—instruksjon og nøye filtrert kontekst—mens den andre aksen er <strong>kapabiliteter</strong> <code>(T, M)</code>—tillatte verktøy og valgt språkmodell.
+          </p>
+          <p>
+            Orkestratoren berører aldri miljøet direkte. Dens handlingsrom er begrenset til kun to systemhandlinger: <code>Delegate(&Phi;)</code> (maks 50 steg per sub-agent, maks 10 forsøk totalt) og <code>Finish(y)</code>. Etter hver delegering oppsummerer en egen <em>Reviewer LLM</em> kjøresporet tilbake til orkestratoren.
+          </p>
+        </div>
+
+        <div class="panel">
+          <span class="coord-label">Hvorfor kuratert kontekst slår både null og full historikk</span>
+          <p style="font-size:0.9rem; color:var(--on-surface-variant); margin-top:var(--space-xs); margin-bottom:var(--space-md);">
+            Ablasjon på 50 GAIA-oppgaver viser at <em>Full-Context</em> faktisk svekker resultatene på middels komplekse oppgaver (Level 2) på grunn av støy og kontekstdegradering.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kontekststrategi</th>
+                  <th class="num">Level 1</th>
+                  <th class="num">Level 2</th>
+                  <th class="num">Level 3</th>
+                  <th class="num">Snitt</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>No-Context (kun instruks)</td>
+                  <td class="num">89,47 %</td>
+                  <td class="num">81,48 %</td>
+                  <td class="num">75,00 %</td>
+                  <td class="num">86,00 %</td>
+                </tr>
+                <tr>
+                  <td>Full-Context (arver alt)</td>
+                  <td class="num">94,74 %</td>
+                  <td class="num">77,78 %</td>
+                  <td class="num">75,00 %</td>
+                  <td class="num">84,00 %</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>AOrchestra (kuratert C)</td>
+                  <td class="num">100,00 %</td>
+                  <td class="num">88,89 %</td>
+                  <td class="num">75,00 %</td>
+                  <td class="num">96,00 %</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktiv 4-tuppel-komponist -->
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+          <div>
+            <span class="coord-label">Interaktiv 4-tuppel-komponist &Phi; = &langle;I, C, T, M&rangle;</span>
+            <h3>Se hvordan orkestratoren skreddersyr neste sub-agent</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="tup-btn-gaia" onclick="selectTupleCase('gaia')">GAIA · Met Museum (Level 2)</button>
+            <button type="button" class="btn" id="tup-btn-tb" onclick="selectTupleCase('tb')">Terminal-Bench · Linux / Nginx</button>
+            <button type="button" class="btn" id="tup-btn-swe" onclick="selectTupleCase('swe')">SWE-Bench · GitHub Patch</button>
+          </div>
+        </div>
+
+        <div class="tuple-grid" id="tuple-cards-container"></div>
+
+        <div class="observation-well" style="margin-top:var(--space-md);">
+          <pre id="tuple-json-preview"></pre>
+        </div>
+      </div>
+
+      <!-- Benchmark Charts: Table 1 & Pareto Frontier -->
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+          <div>
+            <span class="coord-label">Empiriske resultater · Tabell 1 &amp; Figur 4</span>
+            <h3>Ytelse på tvers av miljøer og Pareto-effektiv modellruting</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="bm-model-gemini" onclick="setBenchmarkFilter('gemini', null)">Gemini-3-Flash</button>
+            <button type="button" class="btn" id="bm-model-deepseek" onclick="setBenchmarkFilter('deepseek', null)">DeepSeek-V3.2</button>
+            <button type="button" class="btn" id="bm-model-haiku" onclick="setBenchmarkFilter('haiku', null)">Claude-4.5-Haiku</button>
+            <button type="button" class="btn is-active" id="bm-metric-p1" onclick="setBenchmarkFilter(null, 'p1')">Pass@1</button>
+            <button type="button" class="btn" id="bm-metric-p3" onclick="setBenchmarkFilter(null, 'p3')">Pass@3</button>
+          </div>
+        </div>
+
+        <div class="charts-split">
+          <div class="panel-low">
+            <h3 style="margin-bottom:4px;">Benchmark-sammenligning (%)</h3>
+            <p id="bm-chart-subtitle" class="coord-label" style="margin-bottom:var(--space-md);">Modell: Gemini-3-Flash · Metrikk: Pass@1 (høyere er bedre)</p>
+            <div class="chart-box">
+              <canvas id="benchmarkChart" aria-label="Stolpediagram som sammenligner AOrchestra mot ReAct, OpenHands, Mini-SWE og Claude Code"></canvas>
+            </div>
+            <p class="kpi-note" style="margin-top:var(--space-sm);">
+              Merk: Claude Code ble ikke evaluert på GAIA (designet som ren kodeagent) og ble utelatt for DeepSeek-V3.2 grunnet manglende kompatibilitet.
+            </p>
+          </div>
+
+          <div class="panel-low">
+            <h3 style="margin-bottom:4px;">GAIA Kostnad vs. Nøyaktighet (Pareto-front)</h3>
+            <p class="coord-label" style="margin-bottom:var(--space-md);">Snittkostnad per oppgave (USD) mot treffsikkerhet (%)</p>
+            <div class="chart-box">
+              <canvas id="paretoChart" aria-label="Spredningsplott som viser kostnad per oppgave mot nøyaktighet på GAIA for ReAct og AOrchestra"></canvas>
+            </div>
+            <p class="kpi-note" style="margin-top:var(--space-sm);">
+              <strong>ICL (In-Context Learning)</strong> løfter blandet modellpool fra 72,12 % ($0,70) til 75,15 % ($0,57) — 18,5 % lavere kostnad uten å endre vekter. <strong>SFT</strong> løfter Qwen3-8B fra 56,97 % ($0,36) til 68,48 % ($0,68).
+            </p>
+          </div>
+        </div>
+
+        <details class="inline-detail" style="margin-top:var(--space-lg);">
+          <summary>Plug-and-play sub-agenter på Terminal-Bench (Tabell 4) — vis fulle tall</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>System / Sub-agent-motor</th>
+                  <th class="num">Easy (%)</th>
+                  <th class="num">Medium (%)</th>
+                  <th class="num">Hard (%)</th>
+                  <th class="num">Samlet (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Frittstående ReAct</td>
+                  <td class="num">50,00</td>
+                  <td class="num">34,09</td>
+                  <td class="num">16,67</td>
+                  <td class="num">28,57</td>
+                </tr>
+                <tr>
+                  <td>Frittstående Mini-SWE-Agent</td>
+                  <td class="num">50,00</td>
+                  <td class="num">40,91</td>
+                  <td class="num">20,83</td>
+                  <td class="num">34,29</td>
+                </tr>
+                <tr>
+                  <td>Frittstående Claude Code</td>
+                  <td class="num">50,00</td>
+                  <td class="num">41,86</td>
+                  <td class="num">16,67</td>
+                  <td class="num">32,86</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>AOrchestra + ReAct-stil sub-agent</td>
+                  <td class="num">50,00</td>
+                  <td class="num">63,63</td>
+                  <td class="num">20,83</td>
+                  <td class="num">48,57</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>AOrchestra + Mini-SWE-stil sub-agent</td>
+                  <td class="num">100,00</td>
+                  <td class="num">47,73</td>
+                  <td class="num">33,33</td>
+                  <td class="num">44,29</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- DEL IV: ESBMC-AI -->
+    <section id="esbmc" class="chapter reveal">
+      <div class="chapter-head">
+        <span class="deck-brass">Del IV · Selvhelende Formell Verifikasjon</span>
+        <h2>ESBMC-AI kobler språkmodeller med matematisk bevisføring for sikker kodereparasjon</h2>
+      </div>
+
+      <div class="prose-grid">
+        <div class="prose-stack">
+          <p>
+            Når agenter skal rette sikkerhetskritiske feil i C-kode, kommer ren språkmodell-gjetning til kort. LLM-er er ikke-deterministiske og sliter med bit-presis aritmetikk, ikke-deterministiske variabler, syntakstrær (AST) og streng dataflytanalyse. Uten ekstern veiledning klarer frittstående LLM-er kun å reparere <strong>31–37 %</strong> av sårbarhetene, og kan til og med hallusinere feil i frisk kode.
+          </p>
+          <p>
+            <strong>ESBMC-AI</strong> løser dette med en selvhelende lukket sløyfe mellom den formelle modellkontrolløren <em>ESBMC 7.6.1</em> (valgt for høyest løsningsrate innen 10-sekundersgrensen fra SV-COMP 2024) og en LLM (GPT-4o i hovedeksperimentet). ESBMC oversetter C-koden via Clang, AST og Static Single Assignment (SSA) til SMT-formler. Når en sikkerhetsegenskap brytes, sendes det presise moteksempelet og kallstakken til LLM-en, som genererer en oppdatert patch som umiddelbart må bestå ny ESBMC-verifikasjon.
+          </p>
+        </div>
+
+        <div class="panel">
+          <span class="coord-label">FormAI-evaluering: 50 000 kompilerbare C-programmer</span>
+          <p style="font-size:0.88rem; color:var(--on-surface-variant); margin-top:4px; margin-bottom:var(--space-md);">
+            31 801 programmer (63,60 %) inneholdt verifiserte sårbarheter. Reparasjonsnøyaktighet per sårbarhetsklasse med ESBMC-AI:
+          </p>
+          <div class="repair-bar-row">
+            <span style="font-size:0.88rem;">Buffer overflow (<code>scanf</code>)</span>
+            <div class="bar-track"><div class="bar-fill" style="width:90.40%;"></div></div>
+            <span class="coord-label" style="text-align:right; color:var(--primary);">90,40 %</span>
+          </div>
+          <div class="repair-bar-row">
+            <span style="font-size:0.88rem;">Divisjon med null</span>
+            <div class="bar-track"><div class="bar-fill" style="width:86.47%;"></div></div>
+            <span class="coord-label" style="text-align:right; color:var(--primary);">86,47 %</span>
+          </div>
+          <div class="repair-bar-row">
+            <span style="font-size:0.88rem;">Aritmetisk overløp (add)</span>
+            <div class="bar-track"><div class="bar-fill" style="width:70.27%;"></div></div>
+            <span class="coord-label" style="text-align:right; color:var(--tertiary);">70,27 %</span>
+          </div>
+          <div class="repair-bar-row">
+            <span style="font-size:0.88rem;">Array bounds violation</span>
+            <div class="bar-track"><div class="bar-fill" style="width:69.66%;"></div></div>
+            <span class="coord-label" style="text-align:right; color:var(--tertiary);">69,66 %</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktiv ESBMC-AI Self-Healing Loop Stepper -->
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--space-sm); margin-bottom:var(--space-md);">
+          <div>
+            <span class="coord-label">Interaktiv verifikasjonssløyfe · Motiverende C-eksempel</span>
+            <h3>Følg selvhelingsprosessen steg for steg</h3>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="esbmc-mode-fcm" onclick="setEsbmcMode('fcm')">Fix Code Mode (FCM)</button>
+            <button type="button" class="btn" id="esbmc-mode-ucm" onclick="setEsbmcMode('ucm')">User Chat Mode (UCM)</button>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:var(--space-md);">
+          <button type="button" class="btn is-active" id="esbmc-step-1" onclick="setEsbmcStep(1)">1 · Initiell ESBMC-sjekk</button>
+          <button type="button" class="btn" id="esbmc-step-2" onclick="setEsbmcStep(2)">2 · Moteksempel &amp; Prompt</button>
+          <button type="button" class="btn" id="esbmc-step-3" onclick="setEsbmcStep(3)">3 · LLM-respons / Patch</button>
+          <button type="button" class="btn" id="esbmc-step-4" onclick="setEsbmcStep(4)">4 · Re-verifikasjon</button>
+        </div>
+
+        <div class="explorer-split">
+          <div class="panel-low" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <span id="esbmc-phase-label" class="coord-label">Fase 1 av 4</span>
+              <span id="esbmc-status-badge" class="badge badge-error">VERIFICATION FAILED</span>
+            </div>
+            <h3 id="esbmc-step-title">ESBMC avdekker aritmetisk overløp</h3>
+            <p id="esbmc-step-desc" style="font-size:0.95rem; color:var(--on-surface-variant);"></p>
+            <p class="kpi-note">
+              <strong>Begrensning fra forskningen:</strong> Syntaktisk gyldige patcher kan fortsatt misforstå den opprinnelige intensjonen i programmet dersom formelle spesifikasjoner mangler, og full ubegrenset datasett-klassifisering krevde en AWS <code>r7i.48xlarge</code> (192 vCPU, 1,5 TB DDR5 RAM), selv om enkeltsjekker i IDE/CI begrenses til 10 sekunder.
+            </p>
+          </div>
+
+          <div class="observation-well">
+            <pre id="esbmc-code-view"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYNTESE & KILDER -->
+    <section id="kilder" class="chapter reveal">
+      <div class="chapter-head">
+        <span class="deck-brass">Arkitektursyntese &amp; Kildegrunnlag</span>
+        <h2>Fire lag som sammen skaper robuste, autonome agenter</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Systemlag</th>
+              <th>Kjernearkitektur</th>
+              <th>Hvordan kontekst &amp; feil håndteres</th>
+              <th>Målt nøkkelgevinst</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Memory Palace &amp; Markdown</strong></td>
+              <td>L0–L3 lagdelt lasting, AAAK-kortform, Wing/Hall/Room, <code>graph.md</code>, Tunnels &amp; Closets</td>
+              <td>Kun ~200 tokens lastes automatisk i L1; eldre notater komprimeres til ≤20 linjer og søkes med <code>grep</code>/<code>rg</code></td>
+              <td>Full sporbarhet med <code>git diff</code> og Governor-auditering; ingen ekstern vektordatabase</td>
+            </tr>
+            <tr>
+              <td><strong>OpenClaw (v/ Node 22+)</strong></td>
+              <td>Gateway (Telegram/WhatsApp/CLI), Modell-lag, SQLite-minne (90 dager), Verktøy-lag</td>
+              <td>Automatisk modell-fallback (429/503), planlagt Heartbeat-sjekk og <code>systemd</code>/Docker-persistens</td>
+              <td>35 % lavere API-latens enn rene skyløsninger; ~182,5 sparte timer årlig</td>
+            </tr>
+            <tr class="row-highlight">
+              <td><strong>AOrchestra</strong></td>
+              <td>Enhetlig 4-tuppel <code>&Phi; = &langle;I, C, T, M&rangle;</code> med <code>Delegate</code> og <code>Finish</code></td>
+              <td>Kuraterer kun oppgaverelevant kontekst <code>C</code> per steg; lærer ruting via SFT og prompt-ICL</td>
+              <td>+16,28 % relativ forbedring; +11,51 pp med SFT; 18,5 % lavere kostnad med ICL</td>
+            </tr>
+            <tr>
+              <td><strong>ESBMC-AI</strong></td>
+              <td>Bounded Model Checking (ESBMC 7.6.1 / SMT) i lukket sløyfe med LLM (FCM / UCM)</td>
+              <td>Presise moteksempler og kallstakker leder LLM-en bort fra hallusinasjoner</td>
+              <td>80–90 % reparasjonsnøyaktighet mot 31–37 % uten formell verifikasjon</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-low" style="display:flex; flex-direction:column; gap:var(--space-sm);">
+        <span class="coord-label">Kildegrunnlag fra notatboka</span>
+        <p style="font-size:0.92rem; color:var(--on-surface-variant);">
+          Alt innhold, tallgrunnlag og kodeeksempler på denne siden er hentet direkte fra kildematerialet i notatboka:
+        </p>
+        <ul class="styled-list" style="font-size:0.9rem;">
+          <li><strong>AOrchestra: Automating Sub-Agent Creation for Agentic Orchestration</strong> — Jianhao Ruan et al. (arXiv:2602.03786v1, februar 2026): 4-tuppel-abstraksjon, GAIA / Terminal-Bench 2.0 / SWE-Bench-Verified-eksperimenter, kontekst-ablasjon, SFT på Qwen3-8B og ICL Pareto-ruting.</li>
+          <li><strong>How to Build a Dependency-Free Persistent Memory Palace for AI Agents</strong> — GitHub Gist av jrswab (tilpasset etter MemPalace-prinsipper): L0–L3 lagdelt lasting, AAAK-kortform i <code>critical.md</code>, Wing/Hall/Room, <code>graph.md</code>, Tunnels, Closet-oppsummeringer og søkeorden.</li>
+          <li><strong>I gave an AI agent persistent memory using just markdown files</strong> — r/ChatGPT-tråd av jdrolls: <code>MEMORY.md</code>, <code>TASKS.md</code>, <code>episodic/</code>, 2–3 sekunders oppstartssekvens, git-versjonering, vibe checks og Governor/Monitor-revisjon.</li>
+          <li><strong>OpenClaw: 10 Steps to Set Up Your Personal AI Agent</strong> — Adven Boost-veiledning: Clawdbot/Moltbot-migrering, Node 22+-arkitektur, Gateway/Model/Memory/Tool-lag, YAML/CLI-oppsett og Heartbeat-overvåking.</li>
+          <li><strong>ESBMC-AI (arXiv:2305.14752)</strong> — Integrasjon av Efficient SMT-based Context-Bounded Model Checker (ESBMC 7.6.1) og LLM for automatisk C-kodereparasjon i User Chat Mode og Fix Code Mode, evaluert på 50 000 programmer fra FormAI.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       DATA & HELPER UTILITIES
+       ========================================================================= */
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /* =========================================================================
+       MODULE 1: MEMORY PALACE L0-L3 & AAAK BUILDER
+       ========================================================================= */
+    var memoryLayers = {
+      l0: {
+        heading: `L0 · Identitet & Atferdsregler`,
+        meta: `Lastes alltid · Oppstartstrinn 1`,
+        desc: `Definerer hvem agenten er, hvem den hjelper, hvilke søkeregler som gjelder, og hvordan den skriver tilbake lærdom ved øktslutt.`,
+        code: `# AGENTS.md (Utdrag av L0-instruksjon)\n- Les alltid memory/critical.md og i dag + i går før første svar.\n- Søk aldri i L3-arkivet under oppstart.\n- Når brukeren spør om historiske beslutninger: følg Komponent 6-søkeorden og stopp så snart svaret er funnet.\n- Ukentlig destillering til MEMORY.md: "Vil dette være nyttig om 3 måneder?"`,
+        rules: `Prinsipp: Å lese identitet og brukerfil før minnefiler gir bedre sammenheng—agenten vet hvem den er før den henter tidligere erfaringer.`
+      },
+      l1: {
+        heading: `L1 · Oppvåkningslaget (memory/critical.md)`,
+        meta: `Lastes alltid · ~200 tokens`,
+        desc: `Komprimerer nåværende prosjekter, team, aktive beslutninger og blokkeringer i AAAK-kortform uten prosa, tabeller eller overskrifter.`,
+        code: `TEAM: Maja(arkitekt) | Jon(backend)\nPROJ: ATLAS(integrasjon,80%) | MEMORY(fase2)\nDECISIONS: Stripe>Gumroad(2026-02-01) | ESBMC→CI(2026-03-12)\nSTACK: review→priorities.md\nBLOCKERS: API_X(DNS-feil i sandkasse)\nUPDATED: 2026-11-30`,
+        rules: `Regler: Bruk "|" mellom verdier, "→" for overgang/peker, ">" for valg og absolutte datoer (YYYY-MM-DD). Utelat tomme kategorier.`
+      },
+      l2: {
+        heading: `L2 · Strukturerte dagsnotater (Wing / Hall / Room)`,
+        meta: `Lastes alltid · I dag + i går`,
+        desc: `Rå daglig kontekst i memory/YYYY-MM-DD.md organisert med faste domenenavn (Wings). Seksjoner over ~5 punkter skilles ut til egne tema-filer.`,
+        code: `# 2026-11-30 · Daglig logg (L2)\n## Wing: Infrastruktur\n### Hall: OpenClaw / Room: Gateway\n- Telegram-webhook testet OK; fallback satt til Gemini-Pro.\n- Se detaljert trace -> memory/2026-11-30-gateway.md\n\n## Vibe Check\n- Brukeren ønsket strammere feilhåndtering før produksjonssetting.`,
+        rules: `Regler: Én wing per domene per fil, konsistente wing-navn på tvers av alle dager, og pekere til memory/YYYY-MM-DD-topic.md ved >5 kulepunkter.`
+      },
+      l3: {
+        heading: `L3 · Graf, Tunneler, Closets & Minnesøk`,
+        meta: `Lastes kun ved behov · grep / rg`,
+        desc: `Dyparkivet omfatter temporal kunnskapsgraf (graph.md), toveis prosjekttunneler (## Tunnels) og komprimerte Closet-oppsummeringer for gamle logger.`,
+        code: `# Closet-eksempel (memory/2026-11-10-closet.md, <=20 linjer)\n- Migrerte fra Clawdbot via npm run export-history -> SQLite.\n- Gotcha: Service Y kutter forespørsler over 5000 tegn.\n\n# Toveis krysslenke (## Tunnels i AGENTS.md)\n- Prosjekt A <-> Prosjekt B (delt API-skjema)\n\n# Søkeordre (Komponent 6)\n1. Sjekk L1/L2 -> 2. grep i graph.md/Closets -> 3. grep i eldre dagsfiler -> Stopp straks.`,
+        rules: `Closet-regel: Opprettes kun ved behov når en dato er >7 dager gammel OG har >50 linjer. Alltid additiv—slett aldri originalfiler.`
+      }
+    };
+
+    function selectMemoryLayer(layerId) {
+      var data = memoryLayers[layerId];
+      if (!data) return;
+      var btns = document.querySelectorAll('.layer-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('is-selected', btns[i].getAttribute('data-layer') === layerId);
+      }
+      var h = document.getElementById('mp-layer-heading');
+      var m = document.getElementById('mp-layer-meta');
+      var d = document.getElementById('mp-layer-desc');
+      var c = document.getElementById('mp-layer-code');
+      var r = document.getElementById('mp-layer-rules');
+      if (h) h.textContent = data.heading;
+      if (m) m.textContent = data.meta;
+      if (d) d.textContent = data.desc;
+      if (c) c.textContent = data.code;
+      if (r) r.textContent = data.rules;
+    }
+
+    function updateAAAKPreview() {
+      var teamEl = document.getElementById('aaak-team');
+      var projEl = document.getElementById('aaak-proj');
+      var decEl = document.getElementById('aaak-decision');
+      var blkEl = document.getElementById('aaak-blocker');
+      var outEl = document.getElementById('aaak-output');
+      var badgeEl = document.getElementById('aaak-compression-badge');
+      if (!outEl) return;
+
+      var lines = [];
+      if (teamEl && teamEl.value.trim()) lines.push(`TEAM: ` + teamEl.value.trim());
+      if (projEl && projEl.value.trim()) lines.push(`PROJ: ` + projEl.value.trim());
+      if (decEl && decEl.value.trim()) lines.push(`DECISIONS: ` + decEl.value.trim());
+      if (blkEl && blkEl.value.trim()) lines.push(`BLOCKERS: ` + blkEl.value.trim());
+      lines.push(`UPDATED: 2026-11-30`);
+
+      var text = lines.join('\n');
+      outEl.textContent = text;
+      var approxTokens = Math.max(1, Math.round(text.length / 4));
+      if (badgeEl) {
+        badgeEl.textContent = text.length + ` tegn (~` + approxTokens + ` tokens / 200 maks)`;
+      }
+    }
+
+    /* =========================================================================
+       MODULE 2: OPENCLAW 10-STEP EXPLORER & HEARTBEAT SIMULATOR
+       ========================================================================= */
+    var openClawSteps = {
+      1: {
+        title: `Steg 1: Klargjør kjøremiljø (Node.js 22+)`,
+        risk: `Forutsetning`,
+        desc: `OpenClaw er bygget på moderne Node.js (versjon 22 eller nyere). Den krever ingen Mac Mini, men kjører på Linux-servere, Windows eller Raspberry Pi for 24/7-tilgjengelighet.`,
+        cmd: `node -v   # Må være >= v22.0.0\nmkdir -p ~/openclaw-agent && cd ~/openclaw-agent`,
+        pitfall: `Fallgruve: Eldre Node-versjoner (<22) mangler innebygd støtte som OpenClaw-kjøretiden forventer.`
+      },
+      2: {
+        title: `Steg 2: Én-linjes installasjon`,
+        risk: `Oppsett < 60 sek`,
+        desc: `Installasjonsskriptet henter siste utgivelse fra det offisielle depotet, installerer Node-moduler og genererer en standard config.yaml-fil.`,
+        cmd: `# Automatisk installasjon (eller manuell git clone)\nnpx openclaw-init@latest\n# Oppretter config.yaml, ./logs/ og standard katalogstruktur`,
+        pitfall: `Migrerer du fra Clawdbot eller Moltbot? Kjør "npm run export-history" i gammel installasjon før oppgradering.`
+      },
+      3: {
+        title: `Steg 3: Modellvalg & automatisk fallback`,
+        risk: `Kjernekonfigurasjon`,
+        desc: `Feltet agents.defaults.model.primary styrer hvilken språkmodell som håndterer samtaler, verktøykall og minneoppsummering. Legg alltid til fallback for produksjonsdrift.`,
+        cmd: `openclaw config set agents.defaults.model.primary claude-4.5\n\n# config.yaml\nagents:\n  defaults:\n    model:\n      primary: claude-4.5\n      fallback: gemini-pro   # Tar over ved 429 eller 503`,
+        pitfall: `Fallgruve: Uten fallback-modell vil en midlertidig 429 rate-limit fra primærleverandør avbryte brukerens samtale.`
+      },
+      4: {
+        title: `Steg 4: Sikker injeksjon av API-nøkler`,
+        risk: `Sikkerhetskritisk`,
+        desc: `Sensitive legitimasjoner lagres i en lokal .env-fil som alltid skal ekskluderes fra versjonskontroll.`,
+        cmd: `touch .env && echo ".env" >> .gitignore\n# Innhold i .env:\nANTHROPIC_API_KEY=sk-ant-...\nGEMINI_API_KEY=AIza...`,
+        pitfall: `Fallgruve: Hardkoding av nøkler i config.yaml eller gjenglemte variabler som CLAWDBOT_TOKEN / MOLTBOT_API_KEY etter rebranding.`
+      },
+      5: {
+        title: `Steg 5: Gateway-paring (Telegram / WhatsApp)`,
+        risk: `Grensesnitt`,
+        desc: `Kobler din lokale agent til meldingskanaler slik at du kan styre oppgaver fra telefon eller desktop i sanntid.`,
+        cmd: `# config.yaml\ngateway:\n  telegram:\n    enabled: true\n    bot_token: \${TELEGRAM_BOT_TOKEN}\n  whatsapp:\n    bridge: baileys`,
+        pitfall: `Fallgruve: Utløpte bot-tokens fra @BotFather eller ustabile WhatsApp-broer oppdages best ved å aktivere gateway_connection i Heartbeat.`
+      },
+      6: {
+        title: `Steg 6: Aktiver vedvarende SQLite-minne`,
+        risk: `Kontinuitet`,
+        desc: `Skiller OpenClaw fra tilstandsløse chatter. Samtaler, brukerpreferanser og lærte mønstre lagres i lokal SQLite med definert retensjon.`,
+        cmd: `# config.yaml\nmemory:\n  provider: sqlite\n  path: ./data/openclaw_memory.db\n  retention_days: 90\n\n# Ved migrering fra eldre Clawdbot:\nnpm run import-history -- ./clawdbot-export.json`,
+        pitfall: `Fallgruve: Å ignorere minnegrenser over måneder uten retensjonsregler kan føre til unødvendig stor database eller treg kontekstlasting.`
+      },
+      7: {
+        title: `Steg 7: Verktøyautorisering`,
+        risk: `Høy risiko`,
+        desc: `Styrer hvilke handlinger agenten får utføre lokalt: filoperasjoner, nettsøk og eventuelt shell-kommandoer.`,
+        cmd: `# config.yaml\ntools:\n  web_search: true\n  file_ops: true\n  terminal_access: false   # Sett kun true i isolert sandkasse!`,
+        pitfall: `Advarsel: For vide rettigheter (terminal_access: true uten sandkasse eller input-validering) gir agenten ukontrollert tilgang til vertsmaskinen.`
+      },
+      8: {
+        title: `Steg 8: Interaktiv Onboarding-veiviser`,
+        risk: `Tilpasning`,
+        desc: `Veiviseren stiller inn tidssone, språk og varslingspreferanser, og genererer en tilpasset systemprompt for arbeidsflyten din.`,
+        cmd: `npx openclaw onboard\n# Konfigurerer Europe/Oslo, språk og varslingsregler`,
+        pitfall: `Tips: Feil tidssone i systemprompt gir forvirring rundt relative tidsstempler og planlagte RSS/kalender-jobber.`
+      },
+      9: {
+        title: `Steg 9: 24/7-persistens (systemd / Docker)`,
+        risk: `Driftsstabilitet`,
+        desc: `Sikrer at agenten starter automatisk etter omstart av server eller arbeidsstasjon.`,
+        cmd: `# /etc/systemd/system/openclaw.service\n[Service]\nExecStart=/usr/bin/node /opt/openclaw/index.js\nRestart=always\n\nsystemctl enable --now openclaw`,
+        pitfall: `For produksjon anbefales Docker Compose-isolasjon slik at agentens filsystem og hemmeligheter holdes adskilt fra verten.`
+      },
+      10: {
+        title: `Steg 10: Første /health og Heartbeat-sjekk`,
+        risk: `Verifikasjon`,
+        desc: `Bekrefter at modell-API, SQLite-database, meldingsgateway og hvitelistede verktøy svarer innenfor tidsbudsjettet.`,
+        cmd: `curl http://localhost:3000/health\nopenclaw heartbeat --check\n# Tester: model_api (<5s), memory_db (R/W), gateway_connection, tool_availability`,
+        pitfall: `Fallgruve: Å hoppe over helsesjekk gjør at utløpte API-kvoter eller låste SQLite-filer bryter agenten i det stille.`
+      }
+    };
+
+    function selectOpenClawStep(stepNum) {
+      var data = openClawSteps[stepNum];
+      if (!data) return;
+      var chips = document.querySelectorAll('.step-chip');
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].classList.toggle('is-selected', Number(chips[i].getAttribute('data-ocstep')) === stepNum);
+      }
+      var badge = document.getElementById('oc-step-badge');
+      var title = document.getElementById('oc-detail-title');
+      var risk = document.getElementById('oc-detail-risk');
+      var desc = document.getElementById('oc-detail-desc');
+      var cmd = document.getElementById('oc-detail-cmd');
+      var pit = document.getElementById('oc-detail-pitfall');
+      if (badge) badge.textContent = `Steg ` + stepNum + ` av 10`;
+      if (title) title.textContent = data.title;
+      if (risk) risk.textContent = data.risk;
+      if (desc) desc.textContent = data.desc;
+      if (cmd) cmd.textContent = data.cmd;
+      if (pit) pit.textContent = data.pitfall;
+    }
+
+    var heartbeatScenarios = {
+      ok: {
+        checks: [
+          { name: `model_api`, state: `ok`, detail: `200 OK (1-token ping · 412 ms)` },
+          { name: `memory_db`, state: `ok`, detail: `SQLite R/W OK · 90d retensjon` },
+          { name: `gateway_connection`, state: `ok`, detail: `Telegram-sesjon gyldig` },
+          { name: `tool_availability`, state: `ok`, detail: `web_search & file_ops OK` }
+        ],
+        log: `[2026-11-30T14:00:02Z] INFO  heartbeat: alle 4 kontroller bestått\n[2026-11-30T14:00:02Z] INFO  /health -> 200 OK (model=claude-4.5, db=sqlite)`
+      },
+      429: {
+        checks: [
+          { name: `model_api`, state: `warn`, detail: `429 Rate Limit -> Fallback aktiv` },
+          { name: `memory_db`, state: `ok`, detail: `SQLite R/W OK` },
+          { name: `gateway_connection`, state: `ok`, detail: `Telegram-sesjon gyldig` },
+          { name: `tool_availability`, state: `ok`, detail: `web_search & file_ops OK` }
+        ],
+        log: `[2026-11-30T14:05:11Z] WARN  model_api: primary claude-4.5 returnerte HTTP 429\n[2026-11-30T14:05:11Z] INFO  router: bytter sømløst til fallback (gemini-pro) uten å miste dialog`
+      },
+      db: {
+        checks: [
+          { name: `model_api`, state: `ok`, detail: `200 OK (389 ms)` },
+          { name: `memory_db`, state: `err`, detail: `FEIL: SQLITE_BUSY / skrivefeil` },
+          { name: `gateway_connection`, state: `ok`, detail: `Telegram-sesjon gyldig` },
+          { name: `tool_availability`, state: `ok`, detail: `web_search & file_ops OK` }
+        ],
+        log: `[2026-11-30T14:12:44Z] ERROR memory_db: les/skriv-test feilet i ./data/openclaw_memory.db\n[2026-11-30T14:12:44Z] ALERT webhook utløst og hendelse skrevet til ./logs/openclaw.log`
+      },
+      gw: {
+        checks: [
+          { name: `model_api`, state: `ok`, detail: `200 OK (405 ms)` },
+          { name: `memory_db`, state: `ok`, detail: `SQLite R/W OK` },
+          { name: `gateway_connection`, state: `err`, detail: `FEIL: 401 Unauthorized token` },
+          { name: `tool_availability`, state: `ok`, detail: `web_search & file_ops OK` }
+        ],
+        log: `[2026-11-30T14:20:09Z] ERROR gateway_connection: Telegram bot-token avvist (401)\n[2026-11-30T14:20:09Z] ALERT sjekk .env og bekreft at utdatert CLAWDBOT_TOKEN ikke overstyrer`
+      }
+    };
+
+    function setHeartbeatScenario(key) {
+      var data = heartbeatScenarios[key];
+      if (!data) return;
+      var btnIds = ['ok', '429', 'db', 'gw'];
+      for (var i = 0; i < btnIds.length; i++) {
+        var b = document.getElementById('hb-btn-' + btnIds[i]);
+        if (b) b.classList.toggle('is-active', btnIds[i] === key);
+      }
+      var container = document.getElementById('hb-cards-container');
+      var logEl = document.getElementById('hb-log-output');
+      if (container) {
+        container.innerHTML = '';
+        for (var j = 0; j < data.checks.length; j++) {
+          var item = data.checks[j];
+          var card = document.createElement('div');
+          card.className = `hb-card hb-status-` + item.state;
+          var label = document.createElement('span');
+          label.className = 'coord-label';
+          label.textContent = item.name;
+          var val = document.createElement('span');
+          val.style.fontSize = '0.88rem';
+          val.textContent = item.detail;
+          card.appendChild(label);
+          card.appendChild(val);
+          container.appendChild(card);
+        }
+      }
+      if (logEl) logEl.textContent = data.log;
+    }
+
+    /* =========================================================================
+       MODULE 3: AORCHESTRA 4-TUPLE & BENCHMARK / PARETO CHARTS
+       ========================================================================= */
+    var tupleCases = {
+      gaia: {
+        I: `Finn Metropolitans utstilling fra 2015 oppkalt etter årets kinesiske stjernetegn, og tell figurer med synlig hånd i settet «twelve animals of the Chinese zodiac».`,
+        C: `Tidligere steg fant årstall 2015 = Geit/Sau. Unngå full søkehistorikk; inkluder kun lenken til Met Museum-katalogen og bildekrav.`,
+        T: `GoogleSearchAction, ExtractUrlContentAction, ImageAnalysisAction`,
+        M: `Gemini-3-Flash (valgt for multimodal bildeanalyse og flerhopps-resonnement)`,
+        json: `{\n  "action": "delegate_task",\n  "reasoning": "Årstall avklart; trenger visuell telling av hender på museumsbildet.",\n  "params": {\n    "task_instruction": "Tell figurer med synlig hånd i 2015-utstillingens dyrekretssett.",\n    "context": "2015 = Year of the Goat (Metropolitan Museum of Art). Forventet kort heltallssvar (11).",\n    "model": "Gemini-3-Flash",\n    "tools": ["GoogleSearchAction", "ExtractUrlContentAction", "ImageAnalysisAction"]\n  }\n}`
+      },
+      tb: {
+        I: `Installer og konfigurer nginx i Linux-containeren, verifiser med testkall før endelig submit.`,
+        C: `KRITISK: Hver sub-agent kjører i fersk container. Tidligere forsøk feilet på "nginx -v: command not found"; apt update fungerte.`,
+        T: `execute (Linux Bash), finish`,
+        M: `Mini-SWE-style / Gemini-3-Flash (spesialisert for terminalkommandoer)`,
+        json: `{\n  "action": "delegate_task",\n  "reasoning": "Containeren mangler nginx-binærfil; må installeres og verifiseres før submit.",\n  "params": {\n    "task_instruction": "Kjør apt update && apt install -y nginx, start tjenesten og verifiser port.",\n    "context": "WORKED: apt update | FAILED: nginx -v (ikke installert)",\n    "model": "Gemini-3-Flash",\n    "tools": ["execute", "finish"]\n  }\n}`
+      },
+      swe: {
+        I: `Lokaliser feilen i GitHub-utgaven, implementer kodepatch i Docker-containeren og kjør testsuiten (FAIL_TO_PASS + PASS_TO_PASS).`,
+        C: `ISSUE: Regresjon i parsermodul. DONE: Reprodusert feil i linje 142. TODO: Oppdater grenseverdi og kjør pytest.`,
+        T: `ACI (navigering, visning, redigering, testkjøring)`,
+        M: `Gemini-3-Flash eller DeepSeek-V3.2 (kodeorientert ryggrad)`,
+        json: `{\n  "action": "delegate_task",\n  "reasoning": "Feilen er lokalisert til linje 142; delegerer patch og verifikasjon.",\n  "params": {\n    "task_instruction": "Patch grensebetingelsen i parser.py og bekreft at alle tester passerer.",\n    "context": "DONE: Reproduksjonstest feiler som forventet | TODO: Patch + pytest",\n    "model": "Gemini-3-Flash",\n    "tools": ["ACI_edit", "ACI_test", "finish"]\n  }\n}`
+      }
+    };
+
+    function selectTupleCase(caseKey) {
+      var data = tupleCases[caseKey];
+      if (!data) return;
+      var keys = ['gaia', 'tb', 'swe'];
+      for (var i = 0; i < keys.length; i++) {
+        var b = document.getElementById('tup-btn-' + keys[i]);
+        if (b) b.classList.toggle('is-active', keys[i] === caseKey);
+      }
+      var container = document.getElementById('tuple-cards-container');
+      var jsonEl = document.getElementById('tuple-json-preview');
+      if (container) {
+        var items = [
+          { axis: `Arbeidsminne · I`, title: `Instruction (Mål)`, body: data.I, cls: `badge-brass` },
+          { axis: `Arbeidsminne · C`, title: `Context (Kuratert)`, body: data.C, cls: `badge` },
+          { axis: `Kapabiliteter · T`, title: `Tools (Verktøysett)`, body: data.T, cls: `badge-mint` },
+          { axis: `Kapabiliteter · M`, title: `Model (Utfører)`, body: data.M, cls: `badge-brass` }
+        ];
+        container.innerHTML = '';
+        for (var j = 0; j < items.length; j++) {
+          var card = document.createElement('div');
+          card.className = 'tuple-card';
+          var top = document.createElement('span');
+          top.className = `badge ` + items[j].cls;
+          top.textContent = items[j].axis;
+          var ttl = document.createElement('strong');
+          ttl.style.fontSize = '0.95rem';
+          ttl.textContent = items[j].title;
+          var txt = document.createElement('span');
+          txt.style.fontSize = '0.86rem';
+          txt.style.color = 'var(--on-surface-variant)';
+          txt.textContent = items[j].body;
+          card.appendChild(top);
+          card.appendChild(ttl);
+          card.appendChild(txt);
+          container.appendChild(card);
+        }
+      }
+      if (jsonEl) jsonEl.textContent = data.json;
+    }
+
+    var benchmarkState = { model: 'gemini', metric: 'p1' };
+    var benchmarkData = {
+      gemini: {
+        label: `Gemini-3-Flash`,
+        p1: {
+          ReAct: [49.09, 28.57, 64.00],
+          OpenHands: [66.06, 31.43, 48.00],
+          MiniSWE: [58.18, 34.29, 56.00],
+          ClaudeCode: [null, 32.86, 22.00],
+          AOrchestra: [80.00, 52.86, 82.00]
+        },
+        p3: {
+          ReAct: [66.06, 47.14, 82.00],
+          OpenHands: [72.73, 51.43, 66.00],
+          MiniSWE: [68.48, 50.00, 85.00],
+          ClaudeCode: [null, 48.57, 42.00],
+          AOrchestra: [86.06, 57.14, 86.00]
+        }
+      },
+      deepseek: {
+        label: `DeepSeek-V3.2`,
+        p1: {
+          ReAct: [46.70, 20.00, 48.00],
+          OpenHands: [63.64, 21.43, 60.00],
+          MiniSWE: [50.30, 30.00, 84.00],
+          ClaudeCode: [null, null, null],
+          AOrchestra: [67.87, 31.43, 76.00]
+        },
+        p3: {
+          ReAct: [71.51, 32.86, 87.00],
+          OpenHands: [72.12, 35.71, 75.00],
+          MiniSWE: [63.63, 48.57, 89.00],
+          ClaudeCode: [null, null, null],
+          AOrchestra: [80.00, 42.86, 82.00]
+        }
+      },
+      haiku: {
+        label: `Claude-4.5-Haiku`,
+        p1: {
+          ReAct: [47.88, 20.00, 63.00],
+          OpenHands: [54.55, 12.85, 68.00],
+          MiniSWE: [40.61, 24.29, 44.00],
+          ClaudeCode: [null, 34.29, 25.00],
+          AOrchestra: [60.61, 35.71, 70.00]
+        },
+        p3: {
+          ReAct: [62.42, 37.14, 87.00],
+          OpenHands: [61.21, 25.71, 83.00],
+          MiniSWE: [60.00, 28.57, 83.00],
+          ClaudeCode: [null, 45.71, 41.00],
+          AOrchestra: [73.90, 45.71, 84.00]
+        }
+      }
+    };
+
+    var bmChartInstance = null;
+    var paretoChartInstance = null;
+
+    function setBenchmarkFilter(model, metric) {
+      if (model) benchmarkState.model = model;
+      if (metric) benchmarkState.metric = metric;
+
+      var mKeys = ['gemini', 'deepseek', 'haiku'];
+      for (var i = 0; i < mKeys.length; i++) {
+        var b = document.getElementById('bm-model-' + mKeys[i]);
+        if (b) b.classList.toggle('is-active', mKeys[i] === benchmarkState.model);
+      }
+      var metKeys = ['p1', 'p3'];
+      for (var j = 0; j < metKeys.length; j++) {
+        var mb = document.getElementById('bm-metric-' + metKeys[j]);
+        if (mb) mb.classList.toggle('is-active', metKeys[j] === benchmarkState.metric);
+      }
+
+      var sub = document.getElementById('bm-chart-subtitle');
+      var mObj = benchmarkData[benchmarkState.model];
+      if (sub && mObj) {
+        sub.textContent = `Modell: ` + mObj.label + ` · Metrikk: ` + (benchmarkState.metric === 'p1' ? `Pass@1` : `Pass@3`) + ` (høyere er bedre)`;
+      }
+      renderBenchmarkChart();
+    }
+
+    function renderBenchmarkChart() {
+      var canvas = document.getElementById('benchmarkChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      var mObj = benchmarkData[benchmarkState.model];
+      var set = mObj[benchmarkState.metric];
+
+      var c1 = getToken('--data-1');
+      var c2 = getToken('--data-2');
+      var c3 = getToken('--data-3');
+      var cCtx = getToken('--data-context');
+      var cTxt = getToken('--on-surface-variant');
+      var cGrid = getToken('--outline-variant');
+
+      if (bmChartInstance) bmChartInstance.destroy();
+      bmChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: ['GAIA', 'Terminal-Bench 2.0', 'SWE-Bench-Verified'],
+          datasets: [
+            { label: 'ReAct', data: set.ReAct, backgroundColor: cCtx, borderRadius: 2 },
+            { label: 'OpenHands', data: set.OpenHands, backgroundColor: c2, borderRadius: 2 },
+            { label: 'Mini-SWE', data: set.MiniSWE, backgroundColor: c3, borderRadius: 2 },
+            { label: 'Claude Code', data: set.ClaudeCode, backgroundColor: getToken('--outline'), borderRadius: 2 },
+            { label: 'AOrchestra', data: set.AOrchestra, backgroundColor: c1, borderRadius: 2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: getToken('--on-surface'), font: { family: 'JetBrains Mono', size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: cTxt, font: { family: 'JetBrains Mono', size: 11 } },
+              grid: { color: cGrid }
+            },
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: cTxt, font: { family: 'JetBrains Mono', size: 11 }, callback: function(v) { return v + '%'; } },
+              grid: { color: cGrid }
+            }
+          }
+        }
+      });
+    }
+
+    function renderParetoChart() {
+      var canvas = document.getElementById('paretoChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      var c1 = getToken('--data-1');
+      var c2 = getToken('--data-2');
+      var c3 = getToken('--data-3');
+      var cCtx = getToken('--data-context');
+      var cTxt = getToken('--on-surface-variant');
+      var cGrid = getToken('--outline-variant');
+
+      if (paretoChartInstance) paretoChartInstance.destroy();
+      paretoChartInstance = new Chart(canvas, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'ReAct (enkeltmodell)',
+              data: [
+                { x: 0.027, y: 46.70, name: 'ReAct · DeepSeek-v3.2' },
+                { x: 0.052, y: 54.55, name: 'ReAct · GPT-5-mini' },
+                { x: 0.066, y: 47.88, name: 'ReAct · Claude-4.5-haiku' },
+                { x: 0.070, y: 49.09, name: 'ReAct · Gemini-3-Flash' },
+                { x: 0.190, y: 53.93, name: 'ReAct · Claude-4.5-sonnet' }
+              ],
+              backgroundColor: cCtx,
+              pointRadius: 6
+            },
+            {
+              label: 'AOrchestra (fast LM)',
+              data: [
+                { x: 0.14, y: 67.87, name: 'AOrchestra · DeepSeek-v3.2' },
+                { x: 0.28, y: 67.27, name: 'AOrchestra · GPT-5-mini' },
+                { x: 0.91, y: 71.52, name: 'AOrchestra · Claude-4.5-sonnet' },
+                { x: 0.79, y: 80.00, name: 'AOrchestra · Gemini-3-Flash' }
+              ],
+              backgroundColor: c1,
+              pointRadius: 7
+            },
+            {
+              label: 'AOrchestra (SFT & ICL læring)',
+              data: [
+                { x: 0.36, y: 56.97, name: 'Qwen3-8B base + Gemini-3-Flash' },
+                { x: 0.68, y: 68.48, name: 'Qwen3-8B SFT + Gemini-3-Flash' },
+                { x: 0.70, y: 72.12, name: 'Blandet pool (uten ICL)' },
+                { x: 0.57, y: 75.15, name: 'Blandet pool + ICL (Pareto-gevinst)' }
+              ],
+              backgroundColor: c3,
+              pointRadius: 7,
+              pointStyle: 'rectRot'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: getToken('--on-surface'), font: { family: 'JetBrains Mono', size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  var pt = ctx.raw;
+                  return pt.name + ': ' + pt.y + '% ($' + pt.x + ')';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              type: 'logarithmic',
+              min: 0.02,
+              max: 1.2,
+              title: { display: true, text: 'Snittkostnad per oppgave (USD, log-skala)', color: c2, font: { family: 'JetBrains Mono', size: 11 } },
+              ticks: {
+                color: cTxt,
+                font: { family: 'JetBrains Mono', size: 11 },
+                callback: function(v) { return '$' + v; }
+              },
+              grid: { color: cGrid }
+            },
+            y: {
+              min: 40,
+              max: 86,
+              title: { display: true, text: 'GAIA Nøyaktighet (%)', color: c2, font: { family: 'JetBrains Mono', size: 11 } },
+              ticks: { color: cTxt, font: { family: 'JetBrains Mono', size: 11 }, callback: function(v) { return v + '%'; } },
+              grid: { color: cGrid }
+            }
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       MODULE 4: ESBMC-AI SELF-HEALING VERIFICATION LOOP
+       ========================================================================= */
+    var esbmcState = { mode: 'fcm', step: 1 };
+
+    function setEsbmcMode(mode) {
+      esbmcState.mode = mode;
+      var f = document.getElementById('esbmc-mode-fcm');
+      var u = document.getElementById('esbmc-mode-ucm');
+      if (f) f.classList.toggle('is-active', mode === 'fcm');
+      if (u) u.classList.toggle('is-active', mode === 'ucm');
+      renderEsbmcView();
+    }
+
+    function setEsbmcStep(step) {
+      esbmcState.step = step;
+      for (var i = 1; i <= 4; i++) {
+        var b = document.getElementById('esbmc-step-' + i);
+        if (b) b.classList.toggle('is-active', i === step);
+      }
+      renderEsbmcView();
+    }
+
+    function renderEsbmcView() {
+      var mode = esbmcState.mode;
+      var step = esbmcState.step;
+
+      var phaseEl = document.getElementById('esbmc-phase-label');
+      var badgeEl = document.getElementById('esbmc-status-badge');
+      var titleEl = document.getElementById('esbmc-step-title');
+      var descEl = document.getElementById('esbmc-step-desc');
+      var codeEl = document.getElementById('esbmc-code-view');
+      if (!codeEl) return;
+
+      var contents = {
+        1: {
+          badge: `VERIFICATION FAILED`,
+          badgeCls: `badge badge-error`,
+          title: `1 · ESBMC oversetter C-koden til SMT og avslører aritmetisk overløp`,
+          desc: `ESBMC 7.6.1 konverterer C-koden via Clang, AST og GOTO/SSA til SMT-uttrykk med 10 sekunders tidsgrense. Selv et lite C-program avslører et skjult 32-bits heltallsoverløp i linje 4.`,
+          code: `// Motiverende C-eksempel (Listing 1 fra artikkelen)\n1: int main() {\n2:   int x = 77;\n3:   int y = x * x * x;      // y = 456 533 (ok i 32-bit int)\n4:   int z = y * y;          // OVERLØP: 2,08e11 > INT_MAX!\n5:   unsigned int r = z / 1000;\n6:   return 0;\n}\n\n$ esbmc sample.c --overflow --memory-leak-check --show-stacktrace --timeout 10\n-> VERIFICATION FAILED: arithmetic overflow on mul (linje 4)`
+        },
+        2: {
+          badge: `MOTEKSEMPEL GENERERT`,
+          badgeCls: `badge badge-brass`,
+          title: `2 · Eksakt kallstakk og egenskapssvikt sendes inn i prompt`,
+          desc: mode === 'fcm'
+            ? `I Fix Code Mode (FCM) kombinerer ESBMC-AI original C-kode med ESBMCs matematiske moteksempel i en spesialisert reparasjonsprompt til LLM-en.`
+            : `I User Chat Mode (UCM) brukes den samme moteksempel-sporingen slik at brukeren kan spørre «Hvilken linje feiler?» og få menneskelig forklaring.`,
+          code: mode === 'fcm'
+            ? `[ESBMC-AI FCM Prompt]\nOriginal C-kode: (linje 1-6)\nViolated property: arithmetic overflow on mul at line 4 (z = y * y)\nCounterexample trace:\n  State 1: x = 77\n  State 2: y = 456533\n  State 3: y * y overskrider signert 32-bit int-grense\nInstruks: Returner korrigert, kompilerbar C-kode som tilfredsstiller ESBMC.`
+            : `[ESBMC-AI UCM Brukerforespørsel]\nBruker: "Hvorfor feiler denne koden, og hvordan retter jeg den?"\nVedlagt ESBMC-spor:\n  Violated property: arithmetic overflow on mul at line 4\n  Verdier ved feil: x=77, y=456533`
+        },
+        3: {
+          badge: mode === 'fcm' ? `PATCH FORESLÅTT` : `FORKLARING GENERERT`,
+          badgeCls: `badge`,
+          title: mode === 'fcm' ? `3 · LLM genererer målrettet patch med bredere datatype` : `3 · LLM oversetter ESBMC-moteksempelet til klartekst`,
+          desc: mode === 'fcm'
+            ? `Fordi LLM-en fikk den eksakte linjen og årsaken fra moteksempelet, slipper den å gjette og øker til 64-bits heltall (long long) samt sikkerhetsjekker typestørrelse.`
+            : `I UCM-modus forklarer LLM-en rotårsaken pedagogisk uten å overskrive kildekoden automatisk.`,
+          code: mode === 'fcm'
+            ? `// LLM-foreslått reparert C-kode (FCM)\n#include <stdint.h>\nint main() {\n  int64_t x = 77;\n  int64_t y = x * x * x;\n  int64_t z = y * y;          // 208 422 380 089 passer trygt i int64_t\n  uint64_t r = (uint64_t)(z / 1000);\n  return 0;\n}`
+            : `[ESBMC-AI UCM Svar]\n"Feilen oppstår på linje 4 (int z = y * y). Når x = 77 blir y = 456 533.\nKvadratet av y er over 208 milliarder, som sprenger grensen for vanlig\n32-bits signert int (maks 2 147 483 647). Bytt x, y og z til int64_t."`
+        },
+        4: {
+          badge: `VERIFICATION SUCCESSFUL`,
+          badgeCls: `badge badge-mint`,
+          title: `4 · ESBMC re-verifiserer patchen automatisk`,
+          desc: `Den reparerte koden sendes tilbake gjennom Clang -> GOTO -> ESBMC SMT-løseren. Først når alle sikkerhetsegenskaper er matematisk bevist for avgrensede kjøringer, godkjennes løsningen.`,
+          code: `$ esbmc patched_sample.c --overflow --memory-leak-check --timeout 10\nBuilding error trace... no property violations found.\nRuntime decision procedure: 0.084s\n\n-> VERIFICATION SUCCESSFUL\n(Selvhelende sløyfe fullført på 1 iterasjon)`
+        }
+      };
+
+      var c = contents[step];
+      if (!c) return;
+      if (phaseEl) phaseEl.textContent = `Fase ` + step + ` av 4 · ` + (mode === 'fcm' ? `Fix Code Mode` : `User Chat Mode`);
+      if (badgeEl) {
+        badgeEl.textContent = c.badge;
+        badgeEl.className = c.badgeCls;
+      }
+      if (titleEl) titleEl.textContent = c.title;
+      if (descEl) descEl.textContent = c.desc;
+      codeEl.textContent = c.code;
+    }
+
+    /* =========================================================================
+       SCROLL REVEAL & INITIALIZATION
+       ========================================================================= */
+    function initScrollReveals() {
+      var els = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        for (var i = 0; i < els.length; i++) els[i].classList.add('is-visible');
+        return;
+      }
+      var observer = new IntersectionObserver(function(entries, obs) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            entries[i].target.classList.add('is-visible');
+            obs.unobserve(entries[i].target);
+          }
+        }
+      }, { threshold: 0.08 });
+      for (var j = 0; j < els.length; j++) observer.observe(els[j]);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      selectMemoryLayer('l0');
+      updateAAAKPreview();
+      selectOpenClawStep(1);
+      setHeartbeatScenario('ok');
+      selectTupleCase('gaia');
+      setBenchmarkFilter('gemini', 'p1');
+      renderParetoChart();
+      renderEsbmcView();
+      initScrollReveals();
+    });
+  </script>
+</body>
+</html>
