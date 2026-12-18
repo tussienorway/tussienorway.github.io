@@ -1,6 +1,24 @@
 {
-  "updated_at": "2026-12-18T11:38:05Z",
+  "updated_at": "2026-12-18T11:40:49Z",
   "entries": [
+    {
+      "slug": "agent-memory-palace",
+      "date": "2026-12-18",
+      "title": "Agent Memory Palace (Open Source)",
+      "category": "opensource",
+      "badge": "MIT · v0.1.0",
+      "badge_class": "tag-sec",
+      "alias": "memory-search",
+      "start_cmd": "./install.sh",
+      "summary": "Zero-dependency lagdelt Markdown-minne (L0-L3), deterministisk søk, cross-agent skills og arXiv-forankret arkitekturpapir publisert under MIT-lisens.",
+      "what_built": [
+        "Publisert open source-repo tussienorway/agent-memory-palace (v0.1.0) med docs/PAPER.md, SVG-diagrammer, install.sh, bin/memory-search, skills og GitHub Actions CI."
+      ],
+      "how_to_use": [
+        "Klon repoet og kjør ./install.sh --dry-run for forhåndsvisning eller ./install.sh for lokal installasjon."
+      ],
+      "link": "register/"
+    },
     {
       "slug": "majere-ai-paper",
       "date": "2026-12-18",
