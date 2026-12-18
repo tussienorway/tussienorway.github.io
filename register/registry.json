@@ -1,6 +1,24 @@
 {
-  "updated_at": "2026-12-18T05:49:59Z",
+  "updated_at": "2026-12-18T08:22:36Z",
   "entries": [
+    {
+      "slug": "memory-palace-stack",
+      "date": "2026-12-18",
+      "title": "Memory Palace & Felles Agent-Skills",
+      "category": "agents",
+      "badge": "Memory Stack",
+      "badge_class": "tag-swarm",
+      "alias": "memory-search",
+      "start_cmd": "~/memory/search.sh <søkeord>",
+      "summary": "Lagdelt lokal Memory Palace-arkitektur (L0–L3) i Markdown med AAAK-oppvåkningsfil, relasjonsgraf, Hermes memory-rewind, curator/checkpoints og delte skills på tvers av Antigravity, Gemini CLI og Hermes.",
+      "what_built": [
+        "Opprettet ~/memory/ (critical.md, TASKS.md, graph.md, daglig logg, episodic/, closets/, search.sh), installert og aktivert memory-rewind + curator + checkpoints i Hermes (default og majere), aktivert autoMemory i ~/.gemini/settings.json og opprettet felles ~/.agents/skills/ (overlevering, kodegjennomgang)."
+      ],
+      "how_to_use": [
+        "Bruk ~/memory/search.sh <søkeord> for lynraskt lokalt søk uten vektordatabase, hermes memory-rewind for versjonshistorikk, og aktiver skillene overlevering eller kodegjennomgang direkte i chat."
+      ],
+      "link": "register/"
+    },
     {
       "slug": "majere-hermes",
       "date": "2026-12-18",
@@ -533,6 +551,15 @@
       "command": "hermes -p majere",
       "description": "Start eller styr MajereAI Hermes-profilen",
       "project_slug": "majere-hermes",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "memory-search",
+      "kind": "cli",
+      "category": "agents",
+      "command": "~/memory/search.sh",
+      "description": "Deterministisk søk gjennom hele Memory Palace (L1–L3)",
+      "project_slug": "memory-palace-stack",
       "date": "2026-12-18"
     }
   ]
