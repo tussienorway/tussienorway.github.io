@@ -1,0 +1,55 @@
+[
+  {
+    "id": "task-001",
+    "timestamp": "2026-12-18T08:35:00+01:00",
+    "agent": "Juridisk Fakta- og Lovgransker",
+    "category": "Juss & Aldersverifisering",
+    "status": "completed",
+    "summary": "Faktaoppdatering: David (12) og Mali (10) — Verifisering mot barnevernsloven og barnelova",
+    "details": "Mors korrigering bekrefter at David er 12 år og Mali er 10 år (ikke 14 og 12). Tvillingjentene er 15 måneder og bor hjemme hos mor. Dette utløser bvl. § 12-3 annet ledd for begge barna (partsrettigheter etter særskilt nemndsadgang) og barnelova § 31 tredje ledd («stor vekt» ved 12 år for David; § 31 annet ledd for Mali 10 år). Alle saksdokumenter 01–06 og nettsider er oppdatert.",
+    "deliverables": [
+      "/home/tussie/Moheim/dokumenter/01_krav_partsrettigheter_12-3.md",
+      "/home/tussie/Moheim/dokumenter/03_begjaering_oppheving_5-7.md",
+      "https://tussienorway.github.io/grimstad-barnevern/",
+      "https://tussienorway.github.io/heidi/"
+    ]
+  },
+  {
+    "id": "task-002",
+    "timestamp": "2026-12-18T08:20:00+01:00",
+    "agent": "Presedens- og EMD-Agent",
+    "category": "Rettslig Presedens",
+    "status": "completed",
+    "summary": "Presedensbank etablert: Strand Lobben, HR-2020-661-S og søskensamvær § 7-5",
+    "details": "Bygget full oversikt over gjeldende høyesteretts- og EMD-dommer. Integrert bvl. § 7-5 jf. § 7-6 (barnevernets selvstendige plikt til å tilrettelegge for søskensamvær mellom David, Mali og tvillingene uten nytt nemndsvedtak) samt habilitetsinnsigelse etter fvl. § 6 annet ledd.",
+    "deliverables": [
+      "https://tussienorway.github.io/presedens/",
+      "assets/js/grimstad-sekretaer.js"
+    ]
+  },
+  {
+    "id": "task-003",
+    "timestamp": "2026-12-18T08:11:00+01:00",
+    "agent": "Advokat- og Korrespondanseagent",
+    "category": "Prosessfullmektig",
+    "status": "active",
+    "summary": "Kapasitetsforespørsel sendt til 3 barnevernsadvokater i Kristiansand",
+    "details": "Forespørsel om kapasitet og fri sakførsel etter rettshjelploven § 17 (3) nr. 2 oversendt til Sørensen Advokater AS, Advokatfirmaet Benestad MNA og Advokatfirmaet Sylte AS. Venter på tilbakemelding og Heidis eksakte vedtaksdatoer for å beregne 12-månedersfristen i § 5-7 (3).",
+    "deliverables": [
+      "/home/tussie/Moheim/dokumenter/06_foerste_kontakt_advokat_tussie.md",
+      "/home/tussie/Moheim/dokumenter/aapne_advokat_eposter.sh"
+    ]
+  },
+  {
+    "id": "task-004",
+    "timestamp": "2026-12-18T07:10:00+01:00",
+    "agent": "Helsetilsynet- og Forvaltningsrevisor",
+    "category": "Tilsynshistorikk",
+    "status": "completed",
+    "summary": "Verifisering av Statsforvalteren i Agders tilsyn mot Grimstad (2015, 2020, 2022)",
+    "details": "Verifiserte eksakte konklusjoner fra Helsetilsynets base: 2015 avvik på meldingsbehandling; september 2020 formelt lovbrudd på undersøkelser (§ 4-3) og medvirkning; oktober 2022 internkontrollsvikt der barna ble fulgt opp «på tross av, og ikke på grunn av» internkontrollen (med fireårsforbehold).",
+    "deliverables": [
+      "/home/tussie/Moheim/dokumenter/02_tilsynsklage_statsforvalteren.md"
+    ]
+  }
+]

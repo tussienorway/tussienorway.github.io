@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subagent Research & Intelligence Board | Tussie Norway</title>
+  <meta name="description" content="Oversikt over pågående og fullførte oppdrag fra AI-subagenter for Tussie Norway: Fakta, rettslig presedens, dokumenter og overvåking." />
+  <link rel="canonical" href="https://tussienorway.github.io/agent-board/" />
+
+  <style>
+    :root {
+      --bg: #07090e;
+      --surface: #0f172a;
+      --surface-card: #131d35;
+      --surface-border: rgba(255, 255, 255, 0.08);
+      --surface-border-hover: rgba(99, 102, 241, 0.35);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--surface-border);
+      font-size: 0.88rem;
+    }
+
+    .top-nav a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .top-nav a:hover { text-decoration: underline; }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.12);
+      color: #67e8f9;
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Stats Grid */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+    }
+
+    .stat-box .num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+    }
+
+    .stat-box .label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Filter / Search controls */
+    .controls {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+      align-items: center;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--surface-border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: rgba(59, 130, 246, 0.2);
+      color: #fff;
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: #fff;
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Agent Cards */
+    .agent-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--surface-border-hover);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .agent-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .agent-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-top: 0.25rem;
+    }
+
+    .status-tag {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-completed {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-active {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .card-summary {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #60a5fa;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-details {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      line-height: 1.6;
+    }
+
+    .deliverables-box {
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+    }
+
+    .deliverables-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+      font-weight: 700;
+    }
+
+    .deliverables-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .deliverables-list li {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      word-break: break-all;
+    }
+
+    .deliverables-list a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+
+    .deliverables-list a:hover { text-decoration: underline; }
+
+    footer {
+      border-top: 1px solid var(--surface-border);
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <nav class="top-nav">
+    <a href="../">&larr; Tussie Norway</a>
+    <div>
+      <a href="../grimstad-barnevern/">Dokumentasjon</a> · 
+      <a href="../heidi/">Heidi</a> · 
+      <a href="../advokathjelp/">Advokathjelp</a> · 
+      <a href="../presedens/">Presedens</a>
+    </div>
+  </nav>
+
+  <header>
+    <div class="badge">Autonom Agent-Oversikt</div>
+    <h1>Subagent Intelligence & Research Board</h1>
+    <p class="subtitle">Sanntids oversikt over hva AI-subagenter har undersøkt, verifisert og levert for Tussie</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="num" id="stat-total">4</div>
+      <div class="label">Registrerte oppdrag</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="stat-completed" style="color: var(--accent-emerald);">3</div>
+      <div class="label">Fullført &amp; verifisert</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="stat-active" style="color: var(--accent-amber);">1</div>
+      <div class="label">Aktiv / Avventer svar</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="stat-sync" style="color: var(--accent-cyan);">100%</div>
+      <div class="label">Kildeverifisering</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="filter-btn active" onclick="filterCategory('all', this)">Alle</button>
+    <button class="filter-btn" onclick="filterCategory('Juss & Aldersverifisering', this)">Juss &amp; Alder</button>
+    <button class="filter-btn" onclick="filterCategory('Rettslig Presedens', this)">Presedens</button>
+    <button class="filter-btn" onclick="filterCategory('Prosessfullmektig', this)">Advokat</button>
+    <button class="filter-btn" onclick="filterCategory('Tilsynshistorikk', this)">Helsetilsynet</button>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Søk i funn, lover, kilder eller leveranser..." oninput="handleSearch()" />
+    </div>
+  </div>
+
+  <main id="cardsContainer" class="agent-grid">
+    <!-- Rendered by JavaScript from subagents-data.json -->
+  </main>
+
+  <footer>
+    Tussie Norway Subagent Board | Generert for oversikt over autonome agentløp | Lokale data: <code>agent-board/subagents-data.json</code>
+  </footer>
+
+</div>
+
+<script>
+  let allData = [];
+  let currentFilter = 'all';
+
+  async function loadData() {
+    try {
+      const res = await fetch('subagents-data.json');
+      allData = await res.json();
+      render();
+    } catch (e) {
+      console.error('Feil ved lasting av agentdata:', e);
+    }
+  }
+
+  function render() {
+    const container = document.getElementById('cardsContainer');
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+    const filtered = allData.filter(item => {
+      const matchesCat = currentFilter === 'all' || item.category === currentFilter;
+      const matchesSearch = !query || 
+        item.agent.toLowerCase().includes(query) ||
+        item.summary.toLowerCase().includes(query) ||
+        item.details.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query) ||
+        item.deliverables.some(d => d.toLowerCase().includes(query));
+      return matchesCat && matchesSearch;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div style="text-align:center; padding:3rem; color:#94a3b8;">Ingen oppdrag matcher søket eller filteret.</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => `
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <div class="agent-title">${escapeHtml(item.agent)}</div>
+            <div class="agent-meta">Kategori: ${escapeHtml(item.category)} · ID: ${escapeHtml(item.id)} · ${formatDate(item.timestamp)}</div>
+          </div>
+          <span class="status-tag status-${item.status}">${item.status === 'completed' ? 'Fullført' : 'Aktiv / Venter'}</span>
+        </div>
+
+        <div class="card-summary">${escapeHtml(item.summary)}</div>
+        <div class="card-details">${escapeHtml(item.details)}</div>
+
+        <div class="deliverables-box">
+          <div class="deliverables-title">Leveranser &amp; spor:</div>
+          <ul class="deliverables-list">
+            ${item.deliverables.map(d => {
+              if (d.startsWith('http')) {
+                return `<li>&rarr; <a href="${d}" target="_blank" rel="noopener">${d}</a></li>`;
+              } else {
+                return `<li>&bull; <code>${escapeHtml(d)}</code></li>`;
+              }
+            }).join('')}
+          </ul>
+        </div>
+      </article>
+    `).join('');
+
+    // Update stats
+    document.getElementById('stat-total').innerText = allData.length;
+    document.getElementById('stat-completed').innerText = allData.filter(x => x.status === 'completed').length;
+    document.getElementById('stat-active').innerText = allData.filter(x => x.status === 'active').length;
+  }
+
+  function filterCategory(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function handleSearch() {
+    render();
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function formatDate(iso) {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleDateString('no-NO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch {
+      return iso;
+    }
+  }
+
+  loadData();
+</script>
+
+</body>
+</html>
