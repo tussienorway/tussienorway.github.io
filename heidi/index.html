@@ -4,8 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Veikart for gjenforening: Informasjon og handlingsplan til Heidi | Tussie Norway</title>
-  <meta name="description" content="Konfidensielt og strategisk veikart for Heidi: Hvordan David (14) og Mali (12) skal hjem, hvorfor saken står sterkt juridisk, og nøyaktig hva som må gjøres nå." />
+  <meta name="description" content="Saklig og juridisk presis handlingsplan for Heidi: Oppheving av omsorgsovertakelse etter barnevernsloven § 5-7, partsrettigheter for David (14) og Mali (12) etter § 12-3 annet ledd, og fri rettshjelp." />
   <link rel="canonical" href="https://tussienorway.github.io/heidi/" />
+
+  <!-- OpenGraph & Twitter -->
+  <meta property="og:title" content="Veikart for gjenforening: Informasjon og handlingsplan til Heidi" />
+  <meta property="og:description" content="Juridisk handlingsplan for Heidi: Barnevernsloven § 5-7, partsrettigheter etter § 12-3 annet ledd for David (14) og Mali (12), og fri rettshjelp." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://tussienorway.github.io/heidi/" />
+  <meta property="og:locale" content="nb_NO" />
+  <meta property="og:site_name" content="Tussie Norway" />
+  <meta property="og:image" content="https://tussienorway.github.io/assets/og/og-home.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://tussienorway.github.io/assets/og/og-home.png" />
+  <meta name="twitter:title" content="Veikart for gjenforening: Informasjon og handlingsplan til Heidi" />
+  <meta name="twitter:description" content="Juridisk handlingsplan for Heidi: Barnevernsloven § 5-7, partsrettigheter etter § 12-3 annet ledd for David (14) og Mali (12), og fri rettshjelp." />
 
   <style>
     :root {
@@ -13,7 +28,7 @@
       --surface: #0f172a;
       --surface-card: #131d35;
       --surface-border: rgba(255, 255, 255, 0.08);
-      --surface-border-hover: rgba(99, 102, 241, 0.3);
+      --surface-border-hover: rgba(99, 102, 241, 0.35);
       --text: #f1f5f9;
       --text-muted: #94a3b8;
       --accent: #3b82f6;
@@ -36,7 +51,7 @@
       color: var(--text);
       font-family: var(--font-sans);
       line-height: 1.7;
-      padding: 2.5rem 1rem;
+      padding: 2rem 1rem 3rem;
     }
 
     .container {
@@ -44,10 +59,28 @@
       margin: 0 auto;
     }
 
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--surface-border);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .top-nav a {
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
     header {
       border-bottom: 1px solid var(--surface-border);
       padding-bottom: 2rem;
-      margin-bottom: 2.5rem;
+      margin-bottom: 2.25rem;
     }
 
     .badge-bar {
@@ -78,48 +111,58 @@
     }
 
     h1 {
-      font-size: 2.2rem;
+      font-size: clamp(1.7rem, 3.5vw, 2.25rem);
       line-height: 1.25;
       font-weight: 800;
       color: #ffffff;
+      letter-spacing: -0.02em;
       margin-bottom: 0.75rem;
     }
 
     .subtitle {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: var(--accent-cyan);
-      margin-bottom: 1.5rem;
       font-weight: 500;
     }
 
     .lead-box {
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.85);
       border-left: 4px solid var(--accent-emerald);
       border-radius: 0 8px 8px 0;
       padding: 1.5rem;
       margin-bottom: 2.5rem;
       color: #e2e8f0;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
     section {
-      margin-bottom: 3.5rem;
+      margin-bottom: 3rem;
     }
 
     h2 {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       color: #ffffff;
       margin-bottom: 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
       border-bottom: 1px solid var(--surface-border);
       padding-bottom: 0.5rem;
     }
 
     p {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
       color: #cbd5e1;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul.clean-list {
+      margin: 0.75rem 0 1rem 1.25rem;
+      color: #cbd5e1;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 0.65rem;
     }
 
     .pillar-card {
@@ -127,16 +170,18 @@
       border: 1px solid var(--surface-border);
       border-radius: 8px;
       padding: 1.5rem;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.25rem;
     }
 
     .pillar-card h3 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       color: #38bdf8;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.85rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
 
     .pillar-card .tag {
@@ -144,23 +189,23 @@
       font-family: var(--font-mono);
       background: rgba(16, 185, 129, 0.15);
       color: #6ee7b7;
-      padding: 0.2rem 0.5rem;
+      padding: 0.2rem 0.55rem;
       border-radius: 4px;
     }
 
     .action-step {
       display: flex;
       gap: 1.25rem;
-      margin-bottom: 1.5rem;
-      background: rgba(15, 23, 42, 0.5);
+      margin-bottom: 1.25rem;
+      background: rgba(15, 23, 42, 0.55);
       border: 1px solid var(--surface-border);
       padding: 1.25rem;
       border-radius: 8px;
     }
 
     .step-number {
-      width: 2.5rem;
-      height: 2.5rem;
+      width: 2.35rem;
+      height: 2.35rem;
       border-radius: 50%;
       background: rgba(59, 130, 246, 0.2);
       border: 1px solid rgba(59, 130, 246, 0.4);
@@ -173,8 +218,8 @@
       flex-shrink: 0;
     }
 
-    .step-content h4 {
-      font-size: 1.1rem;
+    .step-content h3 {
+      font-size: 1.08rem;
       color: #f8fafc;
       margin-bottom: 0.4rem;
     }
@@ -184,12 +229,13 @@
       border: 1px solid rgba(59, 130, 246, 0.3);
       border-radius: 8px;
       padding: 1.5rem;
-      margin: 1.5rem 0;
+      margin: 1.25rem 0;
       font-family: var(--font-mono);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #e2e8f0;
       white-space: pre-wrap;
       line-height: 1.6;
+      overflow-x: auto;
     }
 
     .warning-box {
@@ -200,27 +246,129 @@
       margin: 2rem 0;
     }
 
+    .warning-box h2,
     .warning-box h3 {
       color: #fbbf24;
       font-size: 1.15rem;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.85rem;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 0.8rem 1rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--surface-border);
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--surface-border);
+      color: #cbd5e1;
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .note-muted {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .cross-link-box {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-top: 2rem;
     }
 
     footer {
       border-top: 1px solid var(--surface-border);
-      padding-top: 2rem;
+      padding-top: 1.75rem;
+      margin-top: 2.5rem;
       font-size: 0.85rem;
       color: var(--text-muted);
       text-align: center;
     }
 
     a {
-      color: var(--accent);
+      color: #60a5fa;
       text-decoration: none;
     }
 
     a:hover {
       text-decoration: underline;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 1.25rem 0.85rem 2.5rem;
+      }
+      .action-step {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .pillar-card,
+      .lead-box,
+      .warning-box {
+        padding: 1.15rem;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #111827;
+        padding: 0;
+      }
+      .top-nav {
+        display: none;
+      }
+      .pillar-card,
+      .action-step,
+      .lead-box,
+      .warning-box,
+      .template-box,
+      .cross-link-box {
+        background: #ffffff;
+        color: #111827;
+        border: 1px solid #cbd5e1;
+      }
+      h1, h2, h3, p, li, td, th, .subtitle {
+        color: #111827 !important;
+      }
+      a {
+        color: #1d4ed8;
+        text-decoration: underline;
+      }
     }
   </style>
 </head>
@@ -228,160 +376,209 @@
 
 <div class="container">
 
+  <nav class="top-nav" aria-label="Sidenavigasjon">
+    <a href="../">&larr; Tussie Norway</a>
+    <a href="../grimstad-barnevern/">Offentlig dokumentasjon: Grimstad barneverntjeneste &rarr;</a>
+  </nav>
+
   <header>
     <div class="badge-bar">
-      <span class="badge">Strategisk plan til Heidi</span>
-      <span class="badge blue">Fri rettshjelp &amp; lovfestet rett</span>
+      <span class="badge">Handlingsplan til Heidi</span>
+      <span class="badge blue">Fri rettshjelp &amp; lovfestede rettigheter</span>
     </div>
-    <h1>Veikartet hjem: Slik får vi David (14) og Mali (12) tilbake til familien</h1>
-    <div class="subtitle">En direkte og saklig gjennomgang av jussen, strategien og stegene du må ta nå</div>
+    <h1>Veikartet hjem: Slik fremmes kravet om tilbakeføring av David (14) og Mali (12)</h1>
+    <p class="subtitle">Saklig gjennomgang av gjeldende barnevernsrett, dokumentasjonsgrunnlaget og konkrete steg videre</p>
   </header>
 
   <div class="lead-box">
-    <strong>Kjære Heidi,</strong><br><br>
-    Denne planen er laget for å gi deg oversikt, ro og full kontroll. Du står ikke maktesløs overfor Grimstad barneverntjeneste. Tvert imot har du og barna dine et rettslig utgangspunkt som er usedvanlig sterkt. Her får du vite nøyaktig hvorfor barnevernets sak faller sammen, hva loven sier, og hva du skal gjøre trinn for trinn.
+    <p><strong>Kjære Heidi,</strong></p>
+    <p>
+      Denne oversikten er laget for å gi deg struktur, rettslig klarhet og et konkret handlingsgrunnlag overfor Grimstad barneverntjeneste (v/ virksomhetsleder Asle Johnsen og saksbehandler Kristian Moheim). Saken reiser tungtveiende rettslige spørsmål der både barnas uttrykte vilje og din dokumenterte omsorgssituasjon står sentralt.
+    </p>
   </div>
 
-  <section>
-    <h2>1. Hvorfor denne saken vil lykkes (Dine 3 store fordeler)</h2>
+  <section aria-labelledby="sec-grunnlag">
+    <h2 id="sec-grunnlag">1. Sakens rettslige og faktiske kjernepunkter</h2>
 
     <div class="pillar-card">
       <h3>
-        <span>1. Det ubestridelige tvillingbeviset</span>
-        <span class="tag">Mors omsorgsevne</span>
+        <span>1. Faktisk omsorgsevne: Du har full daglig omsorg for tvillingene (15 mnd.)</span>
+        <span class="tag">Barnevernsloven § 5-7 (1)</span>
       </h3>
       <p>
-        Du har full, daglig omsorg for to 15 måneder gamle tvillingjenter i ditt eget hjem. Å ha eneansvaret for to småbarn krever kontinuerlig tilstedeværelse, rutiner, trygghet og omsorgskapasitet på toppnivå.
+        I ditt eget hjem har du full, daglig omsorg for dine to 15 måneder gamle tvillingjenter. Å ivareta eneomsorgen for to småbarn i denne alderen stiller høye krav til kontinuerlig tilstedeværelse, struktur, trygghet og omsorgskapasitet.
       </p>
       <p>
-        <strong>Hvorfor dette avgjør saken:</strong> Grimstad barnevern har selv latt tvillingene bo hos deg. De har dermed i praksis anerkjent at hjemmet ditt er trygt og at du har fullgod omsorgsevne. Når saken kommer for en dommer eller Barneverns- og helsenemnda, finnes det ingen logikk eller juss som tilsier at hjemmet ditt er trygt for to 15 måneder gamle babyer, men «uforsvarlig» for en 14-åring og en 12-åring. Barnevernets argumentasjon sprekker på sin egen selvmotsigelse.
+        <strong>Rettslig betydning:</strong> Etter barnevernsloven § 5-7 første ledd <em>skal</em> Barneverns- og helsenemnda oppheve et vedtak om omsorgsovertakelse når det er overveiende sannsynlig at foreldrene kan gi barnet forsvarlig omsorg. At Grimstad barneverntjeneste anser hjemmet ditt som trygt og forsvarlig for to 15 måneder gamle småbarn, skaper en klar indre selvmotsigelse når tjenesten samtidig opprettholder adskillelsen fra en 14-åring og en 12-åring.
       </p>
     </div>
 
     <div class="pillar-card">
       <h3>
-        <span>2. David og Mali har nådd lovens aldersgrenser</span>
-        <span class="tag">Bvl. § 1-4 &amp; § 12-3</span>
+        <span>2. David (14) og Mali (12): Medvirkning og egne partsrettigheter</span>
+        <span class="tag">Bvl. § 1-4, bl. § 31 (3) &amp; bvl. § 12-3 (2)</span>
       </h3>
       <p>
-        David (14) og Mali (12) er ikke lenger små barn uten stemme. Norsk lov gir barn i denne alderen en helt spesiell beskyttelse:
+        David (14) og Mali (12) gir uttrykk for et klart ønske om å bo hjemme hos deg. Norsk rett stiller strenge krav til hvordan barnas stemme skal behandles og vektlegges:
       </p>
-      <p>
-        • Etter <strong>barnevernsloven § 1-4</strong> og barnelova § 31 skal det legges <em>stor vekt</em> på hva barna mener når de er over 12 år. Å tvinge ungdommer til å bo borte mot sin vilje er rettslig uhyre vanskelig.<br>
-        • Etter <strong>barnevernsloven § 12-3 annet ledd</strong> kan barna få oppnevnt sin egen, uavhengige advokat. Dette betyr at saksbehandler Kristian Moheim ikke lenger kan påstå hva barna angivelig «trenger». Barnas advokat taler direkte til nemnda og dommeren på vegne av David og Mali.
-      </p>
+      <ul class="clean-list">
+        <li>
+          <strong>Medvirkning og vektlegging:</strong> Etter <strong>barnevernsloven § 1-4</strong> har barn rett til å medvirke i alle forhold som vedrører dem, og barnets mening skal tillegges vekt <em>«i samsvar med barnets alder og modenhet»</em>. Den konkrete terskelen om at det skal legges <strong>«stor vekt»</strong> på barnets mening ved fylte 12 år, følger av <strong>barnelova § 31 tredje ledd</strong>, som anvendes som normativ terskel sammen med <strong>Grunnloven § 104 første ledd</strong> og <strong>FNs barnekonvensjon artikkel 12</strong>.
+        </li>
+        <li>
+          <strong>Partsrettigheter via nemnda:</strong> Hovedregelen i <strong>barnevernsloven § 12-3 første ledd</strong> er at barn får automatiske partsrettigheter ved fylte 15 år. Fordi David (14) og Mali (12) er under 15 år, er de ikke automatisk parter etter første ledd — men etter <strong>barnevernsloven § 12-3 annet ledd</strong> kan Barneverns- og helsenemnda innvilge barn under 15 år partsrettigheter <em>«dersom hensynet til barnet tilsier det»</em>. Med partsrettigheter følger rett til egen, uavhengig advokat som taler barnas sak direkte for nemnda, uavhengig av saksbehandler Kristian Moheim.
+        </li>
+      </ul>
     </div>
 
     <div class="pillar-card">
       <h3>
-        <span>3. Forbudet mot ulovlig søskensplittelse</span>
-        <span class="tag">EMK artikkel 8 &amp; Bvl. § 1-5</span>
+        <span>3. Vern mot unødig søskensplittelse og tidskravet i § 5-7</span>
+        <span class="tag">Bvl. § 1-5, § 5-7 (2)–(3) &amp; EMK art. 8</span>
       </h3>
       <p>
-        Den europeiske menneskerettsdomstol (EMD) i Strasbourg har felt Norge i over 20 saker fordi barnevernet har splittet familier og kuttet kontakt uten reelle gjenforeningsmål. Å nekte David og Mali å bo hjemme betyr også at de frarøves oppveksten sammen med sine to små tvillingsøstre. Dette er et direkte brudd på retten til familieliv og minste inngreps prinsipp.
+        Etter <strong>barnevernsloven § 1-5</strong> skal barn som hovedregel vokse opp i egen familie, og tiltak skal ikke være mer inngripende enn nødvendig. Etter <strong>EMK artikkel 8</strong> (retten til respekt for familieliv) har staten en positiv plikt til aktivt å arbeide for gjenforening — et prinsipp Den europeiske menneskerettsdomstol (EMD) har slått fast i over 20 fellelser mot Norge. Å holde David og Mali atskilt fra deg og deres to 15 måneder gamle tvillingsøstre griper direkte inn i søskenbåndene og familielivet.
+      </p>
+      <p>
+        <strong>Tilknytningssperren og 12-månedersfristen:</strong> Etter <strong>§ 5-7 annet ledd</strong> kan et vedtak ikke oppheves dersom barnet har fått slik tilknytning til mennesker og miljø der det er, at flytting kan føre til alvorlige problemer. Dette gjør rask oppfølging viktig. Etter <strong>§ 5-7 tredje ledd</strong> gjelder det dessuten en 12-månedersfrist fra siste endelige vedtak eller dom i nemnd/rett før partene kan kreve ny behandling. Datoen for siste endelige avgjørelse må derfor avklares umiddelbart med advokaten.
       </p>
     </div>
   </section>
 
-  <section>
-    <h2>2. Hvem betaler? Alt dekkes av staten (Fri rettshjelp)</h2>
+  <section aria-labelledby="sec-rettshjelp">
+    <h2 id="sec-rettshjelp">2. Kostnader: Dekkes av det offentlige (Fri rettshjelp)</h2>
     <p>
-      Du trenger ikke bekymre deg for penger til advokat. Saker om oppheving av omsorgsovertakelse og prøving i Barneverns- og helsenemnda og domstolen er <strong>100 % dekket av staten uten behovsprøving</strong> (rettshjelploven § 17 annet ledd nr. 2 og § 16).
+      Saker om oppheving av omsorgsovertakelse og behandling i Barneverns- og helsenemnda omfattes av reglene om <strong>fri sakførsel uten behovsprøving</strong> etter <strong>rettshjelploven § 17 tredje ledd nr. 2, jf. § 16 første ledd nr. 2</strong>.
     </p>
     <p>
-      Det koster deg <strong>null kroner</strong>. Det koster heller ingenting for advokaten som skal oppnevnes for David og Mali.
+      Det innebærer at staten dekker utgiftene til din advokat uten inntekts- eller formuesgrense. Det samme gjelder for egen uavhengig advokat dersom David (14) og Mali (12) innvilges partsrettigheter av nemnda etter barnevernsloven § 12-3 annet ledd.
     </p>
   </section>
 
-  <section>
-    <h2>3. Handlingsplan: Nøyaktig hva du må gjøre nå</h2>
+  <section aria-labelledby="sec-tilsyn">
+    <h2 id="sec-tilsyn">3. Bakgrunn: Helsetilsynets dokumenterte funn i Grimstad</h2>
+    <p>
+      Når du krever skriftlighet og etterprøvbare vurderinger fra Grimstad barneverntjeneste, er det relevant å kjenne til kontorets verifiserte tilsynshistorikk fra Helsetilsynet og Statsforvalteren i Agder:
+    </p>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Tilsyn</th>
+            <th>Tema</th>
+            <th>Verifisert konklusjon</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>2015</strong></td>
+            <td>Meldingsbehandling</td>
+            <td><strong>Avvik:</strong> Mangelfull dokumentasjon ved henleggelser og manglende tilbakemelding til meldere. Lukket.</td>
+          </tr>
+          <tr>
+            <td><strong>2020</strong><br><span class="note-muted">22.–25.09.2020</span></td>
+            <td>Undersøkelser og medvirkning</td>
+            <td><strong>Lovbrudd konstatert</strong> på barnevernloven § 4-3 (undersøkelser) og medvirkning. Manglet system for å sikre og dokumentere barnevernfaglige vurderinger.</td>
+          </tr>
+          <tr>
+            <td><strong>2022</strong><br><span class="note-muted">17.–18.10.2022</span></td>
+            <td>Oppfølging i fosterhjem</td>
+            <td><strong>Ingen lovbrudd, avsluttet.</strong> Skarp kritikk av internkontrollen: oppfølging skjedde <em>«på tross av, og ikke på grunn av»</em> internkontrollen, og saksdokumenter inneholdt tidvis <em>«mer faktagjentakelse enn barnevernfaglige vurderinger»</em>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note-muted">
+      <em>Aldersforbehold:</em> Tilsynsrapporten fra oktober 2022 er per desember 2026 fire år gammel og dokumenterer ikke alene dagens drift. Den viser imidlertid et historisk mønster der skriftlige, faglige vurderinger og barns medvirkning har vært sårbare punkter — noe som gjør skriftlighet og egen advokat ekstra viktig i din sak.
+    </p>
+  </section>
+
+  <section aria-labelledby="sec-plan">
+    <h2 id="sec-plan">4. Handlingsplan: Fire konkrete steg nå</h2>
 
     <div class="action-step">
-      <div class="step-number">1</div>
+      <div class="step-number" aria-hidden="true">1</div>
       <div class="step-content">
-        <h4>Få en spesialisert barnevernsadvokat</h4>
+        <h3>Engasjer spesialisert barnevernsadvokat</h3>
         <p>
-          Du skal kontakte en erfaren advokat som jobber med barnevern og tvangssaker (i Agder-området, f.eks. Arendal eller Kristiansand). Du trenger ikke forklare hele saken med en gang — du sier bare:
-          <em>«Jeg vil kreve opphevelse av omsorgsovertakelse etter barnevernsloven § 5-7. Jeg har to tvillinger på 15 måneder boende hjemme hos meg, og mine to eldste barn på 14 og 12 år trygler om å få flytte hjem. Jeg vil også at barna får egen advokat etter § 12-3 annet ledd.»</em>
+          Kontakt en erfaren advokat med praksis innen barnevernsrett (for eksempel i Arendal eller Kristiansand). Oppgi at du vil fremme krav om oppheving etter barnevernsloven § 5-7, at du har full daglig omsorg for tvillingjentene på 15 måneder hjemme, og at David (14) og Mali (12) ønsker egen advokat og partsrettigheter etter § 12-3 annet ledd. Ta med kopi av siste vedtak/dom slik at 12-månedersfristen i § 5-7 tredje ledd kan avklares med én gang.
         </p>
       </div>
     </div>
 
     <div class="action-step">
-      <div class="step-number">2</div>
+      <div class="step-number" aria-hidden="true">2</div>
       <div class="step-content">
-        <h4>Hent bekreftelse fra helsestasjonen / fastlegen</h4>
+        <h3>Innhent dokumentasjon fra helsestasjon og fastlege</h3>
         <p>
-          Gå til helsestasjonen eller fastlegen for tvillingene. Be om en enkel attest eller journalutskrift som bekrefter at tvillingene på 15 måneder følger normal utvikling, at kontroller og vaksiner er fulgt opp, og at barna har det trygt og godt hjemme. Dette papiret er et juridisk gullkort som advokaten legger rett i bordet overfor nemnda.
+          Be helsestasjonen eller fastlegen om en skriftlig journalutskrift eller bekreftelse for de 15 måneder gamle tvillingjentene som dokumenterer normal utvikling, fulgte kontroller og trygg daglig omsorg i hjemmet. Dette er et sentralt og objektivt bevis for din aktuelle omsorgsevne overfor Barneverns- og helsenemnda.
         </p>
       </div>
     </div>
 
     <div class="action-step">
-      <div class="step-number">3</div>
+      <div class="step-number" aria-hidden="true">3</div>
       <div class="step-content">
-        <h4>Krev separat advokat for David og Mali</h4>
+        <h3>Begjær partsrettigheter og separat advokat for David og Mali</h3>
         <p>
-          Advokaten din vil formelt be Barneverns- og helsenemnda oppnevne en egen prosessfullmektig (advokat) for David (14) og Mali (12). Når barna har en egen advokat som besøker dem alene uten barnevernet, får de fortalt sannheten direkte inn i saksmappen.
+          Advokaten din bør straks fremme eller tilrettelegge for begjæring til Barneverns- og helsenemnda om at David (14) og Mali (12) innvilges partsrettigheter etter § 12-3 annet ledd og får oppnevnt uavhengig advokat. Da får ungdommene snakke direkte og fortrolig med sin egen advokat uten saksbehandler til stede.
         </p>
       </div>
     </div>
 
     <div class="action-step">
-      <div class="step-number">4</div>
+      <div class="step-number" aria-hidden="true">4</div>
       <div class="step-content">
-        <h4>Dokumenter hjemmet i fred og ro</h4>
+        <h3>Dokumenter hjemmesituasjonen nøkternt</h3>
         <p>
-          Sørg for at soverom og seng for David og Mali står klare og ryddige. Ta gjerne noen enkle bilder eller korte videoklipp av hjemmet, lekene til tvillingene og rommene. Dette viser en velfungerende familie som venter på at ungdommene skal komme inn døra.
+          Sørg for at rommene til David og Mali står klare, og dokumenter hverdagslige rammer (bolig, skolevei, rutiner med tvillingene) på en ryddig måte som advokaten kan legge frem dersom det blir aktuelt i nemnda.
         </p>
       </div>
     </div>
   </section>
 
   <div class="warning-box">
-    <h3>Viktige forholdsregler overfor Grimstad barnevern</h3>
-    <p>
-      • <strong>All kontakt skriftlig:</strong> Hvis saksbehandler ringer deg, ber du høflig om at beskjeder eller oppsummeringer sendes på e-post.<br>
-      • <strong>Hold roen:</strong> Ikke la deg provosere til sinne i møter eller på telefon. Barnevernet noterer ofte sinne som «manglende samarbeidsevne». Vær kald, saklig og henvis til advokaten din.<br>
-      • <strong>Ikke legg ut video av barna som gråter:</strong> Barnevernet vil forsøke å vri det til at du «eksponerer barna». La barnas advokat ta seg av deres uttalelser på riktig måte inn mot nemnda.
-    </div>
+    <h2>Viktige forholdsregler i kontakten med Grimstad barneverntjeneste</h2>
+    <ul class="clean-list">
+      <li><strong>Hold all kommunikasjon skriftlig:</strong> Hvis saksbehandler ringer, be høflig om at beskjeder og oppsummeringer sendes på e-post slik at alt blir etterprøvbart.</li>
+      <li><strong>Opptre rolig og saklig:</strong> Unngå muntlige konfrontasjoner i møter eller på telefon. La advokaten din håndtere de rettslige kravene og uenighetene formelt.</li>
+      <li><strong>Vern barna mot offentlig eksponering:</strong> Ikke publiser videoer eller sensitivt materiale av barna i sårbare situasjoner. La barnas egne uttalelser gå gjennom deres uavhengige advokat inn til Barneverns- og helsenemnda.</li>
+    </ul>
   </div>
 
-  <section>
-    <h2>4. Mal til advokat (Klar til kopiering)</h2>
-    <p>Du kan kopiere denne teksten og sende direkte på e-post til advokaten du kontakter:</p>
+  <section aria-labelledby="sec-mal">
+    <h2 id="sec-mal">5. Mal for første henvendelse til advokat</h2>
+    <p>Du kan kopiere teksten under og sende den på e-post til advokaten du kontakter:</p>
 
     <div class="template-box">Hei [Advokatens navn],
 
-Jeg henvender meg for bistand til oppheving av omsorgsovertakelse etter barnevernsloven § 5-7 overfor Grimstad barneverntjeneste.
+Jeg henvender meg for bistand til å kreve oppheving av omsorgsovertakelse etter barnevernsloven § 5-7 overfor Grimstad barneverntjeneste.
 
-Faktagrunnlaget i saken:
-1. Jeg har to eldre barn, David (14 år) og Mali (12 år), som er plassert utenfor hjemmet. Begge barna trygler og krever å få flytte hjem til meg og sine søsken.
-2. I mitt eget hjem har jeg full, ubestridt daglig omsorg for to tvillingjenter på 15 måneder. Hjemmesituasjonen er trygg og stabil.
-3. På grunn av barnas alder og situasjon kreves det oppnevnelse av egen advokat for David og Mali etter barnevernsloven § 12-3 annet ledd, slik at deres selvstendige partsrettigheter og uttalte vilje blir ivaretatt overfor Barneverns- og helsenemnda.
+Kort om faktagrunnlaget:
+1. Mine to eldre barn, David (14 år) og Mali (12 år), er plassert utenfor hjemmet. Begge gir klart uttrykk for at de ønsker å flytte hjem til meg og sine søsken.
+2. I mitt eget hjem har jeg full, daglig omsorg for to tvillingjenter på 15 måneder. Hjemmesituasjonen er stabil, og jeg vil innhente bekreftelse fra helsestasjon/fastlege.
+3. På grunn av barnas alder (under 15 år) og klare ønske kreves det at David og Mali begjæres innvilget partsrettigheter og får oppnevnt uavhengig advokat av Barneverns- og helsenemnda etter barnevernsloven § 12-3 annet ledd.
+4. Siste endelige vedtak/dom i saken er datert [DATO], slik at vi må avklare 12-månedersfristen i § 5-7 tredje ledd.
 
-Ettersom saken gjelder overprøving av tvangsvedtak i barnevernet, forutsetter jeg at saken omfattes av fri sakførsel uten behovsprøving etter rettshjelploven § 17 / § 16.
+Ettersom saken gjelder sak for Barneverns- og helsenemnda etter barnevernsloven, forutsetter jeg at den omfattes av fri sakførsel uten behovsprøving etter rettshjelploven § 17 tredje ledd nr. 2, jf. § 16 første ledd nr. 2.
 
-Jeg ber om en kort samtale for å etablere oppdraget og begjære opphevelse snarest.
+Jeg ber om en kort samtale for å etablere oppdraget snarest.
 
-Med vennlig hilsen,
+Med vennlig hilsen
 Heidi
-[Ditt telefonnummer]
-[Din adresse]</div>
+[Telefonnummer]
+[Adresse]</div>
   </section>
 
-  <section>
-    <h2>Oppsummering</h2>
+  <div class="cross-link-box">
     <p>
-      Saken din står sterkere enn barnevernet gir uttrykk for. Det finnes ingen rettskraftig logikk i at du skal være skikket til å ha to spedbarn/småbarn på 15 måneder alene, men uskikket til å ha en 14- og 12-åring boende hos deg.
+      <strong>Relatert dokumentasjon:</strong> Se også den offentlige gjennomgangen av saksbehandlingen, lovgrunnlaget og Helsetilsynets tilsynshistorikk på
+      <a href="../grimstad-barnevern/">Rettslig varsel og dokumentasjon: Grimstad barneverntjeneste</a>.
     </p>
-    <p>
-      Når advokaten din setter i gang, oppnevnes barnas advokat, og saken løftes ut av hendene til Kristian Moheim og opp til Barneverns- og helsenemnda. Dette er veien hjem for David og Mali.
-    </p>
-  </section>
+  </div>
 
   <footer>
-    Konfidensiell orientering tilrettelagt for Heidi | <a href="https://tussienorway.github.io/heidi/">tussienorway.github.io/heidi/</a> | Tussie Norway
+    Veiledning og handlingsplan tilrettelagt for Heidi | <a href="https://tussienorway.github.io/heidi/">tussienorway.github.io/heidi/</a> | <a href="../grimstad-barnevern/">Grimstad barneverntjeneste</a>
   </footer>
 
 </div>
