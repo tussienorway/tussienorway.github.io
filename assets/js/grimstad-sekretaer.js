@@ -12,7 +12,7 @@
       links: [{ label: "Gå til Gratis advokat & Søk", path: "advokathjelp/" }],
       answer:
         "Staten betaler 100 % av advokatutgiftene uten behovsprøving (uavhengig av inntekt og formue):\n" +
-        "• Rettshjelploven § 17 tredje ledd nr. 2: Fri sakførsel uten behovsprøving i saker for Barneverns- og helsenemnda etter bvl. kap. 14 — både for mor (Heidi) og for David (14) og Mali (12) når nemnda innvilger partsrettigheter etter § 12-3 annet ledd.\n" +
+        "• Rettshjelploven § 17 tredje ledd nr. 2: Fri sakførsel uten behovsprøving i saker for Barneverns- og helsenemnda etter bvl. kap. 14 — både for mor (Heidi) og for David (12) og Mali (10) når nemnda innvilger partsrettigheter etter § 12-3 annet ledd.\n" +
         "• Rettshjelploven § 16: Fri sakførsel uten behovsprøving ved overprøving i domstolene.\n" +
         "• Rettshjelploven § 11 første ledd: Fritt rettsråd uten behovsprøving bl.a. ved visse akuttvedtak eller forberedt nemndssak som ikke oversendes.\n" +
         "• Praktisk: Heidi trenger ikke fylle ut tungt statlig skjema — valgt advokat sender kravet direkte til nemnda.\n" +
@@ -20,13 +20,13 @@
     },
     {
       id: "partsrettigheter",
-      title: "Partsrettigheter og egen advokat for David (14) og Mali (12)",
+      title: "Partsrettigheter og egen advokat for David (12) og Mali (10)",
       patterns: ["12-3", "partsrettighet", "egen advokat", "uavhengig advokat"],
-      keywords: ["david", "mali", "14", "12", "15", "part", "partsrett", "partsrettigheter", "egen", "separat", "ungdom", "ungdommene", "nemnda", "annet", "forste", "kontor"],
+      keywords: ["david", "mali", "12", "10", "15", "part", "partsrett", "partsrettigheter", "egen", "separat", "barn", "barna", "nemnda", "annet", "forste", "kontor"],
       links: [{ label: "Se Veikart for Heidi", path: "heidi/" }],
       answer:
-        "Hovedregelen i barnevernsloven § 12-3 første ledd er 15 år for automatisk partsstatus. Fordi David (14) og Mali (12) er under 15 år, er de ikke parter automatisk — men etter bvl. § 12-3 annet ledd kan Barneverns- og helsenemnda innvilge barn under 15 år partsrettigheter «dersom hensynet til barnet tilsier det».\n" +
-        "• Når nemnda innvilger partsrettigheter, får David og Mali egen, uavhengig advokat dekket av staten (rettshjelploven § 17 tredje ledd nr. 2) og fullt dokumentinnsyn.\n" +
+        "Hovedregelen i barnevernsloven § 12-3 første ledd er 15 år for automatisk partsstatus. Fordi David (12) og Mali (10) er under 15 år, er de ikke parter automatisk — men etter bvl. § 12-3 annet ledd kan Barneverns- og helsenemnda innvilge barn under 15 år partsrettigheter «dersom hensynet til barnet tilsier det».\n" +
+        "• Dette begjæres for David (12) og vurderes/begjæres også for Mali (10) ut fra sakens alvor og klare mening. Når nemnda innvilger partsrettigheter, får barna egen, uavhengig advokat dekket av staten (rettshjelploven § 17 tredje ledd nr. 2) og fullt dokumentinnsyn.\n" +
         "• Viktig: David og Mali skal ha et annet advokatkontor enn mors (Heidis) advokat for å sikre full uavhengighet."
     },
     {
@@ -36,10 +36,10 @@
       keywords: ["mening", "medvirkning", "hort", "vekt", "stor", "barnelova", "grunnloven", "barnekonvensjonen", "bk", "alder", "modenhet", "samtale", "mote", "tillit"],
       links: [{ label: "Dokumentasjon & Lovkrav", path: "grimstad-barnevern/" }],
       answer:
-        "Lovgrunnlaget for å lytte til David (14) og Mali (12) er presist todelt:\n" +
-        "• Barnevernsloven § 1-4: Barn har rett til å medvirke i alle forhold som vedrører dem, og barnets mening skal tillegges vekt «i samsvar med barnets alder og modenhet».\n" +
-        "• Barnevernsloven § 1-4 femte ledd: Barnet har rett til å ha med seg en person det har særlig tillit til (tillitsperson) i møter med barnevernet.\n" +
-        "• Barnelova § 31 tredje ledd, Grunnloven § 104 og BK art. 12: Normen om at det skal legges «stor vekt» på barnets mening ved fylte 12 år står i barnelova § 31 (3) og brukes sammen med Grl. § 104 og BK art. 12."
+        "Lovgrunnlaget for å lytte til David (12) og Mali (10) er presist todelt:\n" +
+        "• Barnevernsloven § 1-4: Barn har rett til å medvirke i alle forhold som vedrører dem, og barnets mening skal tillegges vekt «i samsvar med barnets alder og modenhet». Etter § 1-4 femte ledd har barnet rett til tillitsperson i møter med barnevernet.\n" +
+        "• David (12 år): Har fylt 12 år — etter barnelova § 31 tredje ledd (normativ terskel sammen med Grunnloven § 104 og BK art. 12) skal det legges «stor vekt» på hans mening.\n" +
+        "• Mali (10 år): Har ikke fylt 12 år, men har full lovfestet medvirkningsrett etter bvl. § 1-4 (samt barnelova § 31 annet ledd fra fylte 7 år, Grl. § 104 og BK art. 12), og hennes tydelige mening skal høres og tillegges betydelig vekt ut fra alder og modenhet."
     },
     {
       id: "tilbakeforing-5-7",
@@ -51,7 +51,7 @@
         { label: "Veikart for Heidi", path: "heidi/" }
       ],
       answer:
-        "Krav om å få David (14) og Mali (12) hjem fremmes etter barnevernsloven § 5-7:\n" +
+        "Krav om å få David (12) og Mali (10) hjem fremmes etter barnevernsloven § 5-7:\n" +
         "• § 5-7 første ledd: Nemnda skal oppheve omsorgsovertakelsen når det er overveiende sannsynlig at mor kan gi forsvarlig omsorg. Heidis uanmerkede, fulle daglige omsorg for tvillingjentene (15 mnd.) hjemme uten inngrep fra barnevernet er et sterkt, objektivt bevis på aktuell omsorgsevne.\n" +
         "• § 5-7 annet ledd (tilknytningssperren) og § 1-5: David og Mali ønsker selv å flytte hjem til mor og tvillingsøstrene, og familiens bånd vernes av § 1-5 og EMK art. 8.\n" +
         "• § 5-7 tredje ledd: Partene kan ikke kreve ny nemndsbehandling dersom saken er behandlet av nemnd/domstol de siste 12 månedene fra endelig vedtak.\n" +
@@ -66,7 +66,7 @@
       answer:
         "Barnevernsloven skiller klart mellom foreldresamvær og søskensamvær:\n" +
         "• § 7-2 gjelder samvær mellom barn og foreldre (fastsettes av Barneverns- og helsenemnda).\n" +
-        "• § 7-5 («Samvær med søsken og andre nærstående») pålegger barnevernstjenesten en selvstendig plikt til å legge til rette for at David (14) og Mali (12) opprettholder og styrker båndene til sine 15 mnd gamle tvillingsøstre hjemme hos Heidi.\n" +
+        "• § 7-5 («Samvær med søsken og andre nærstående») pålegger barnevernstjenesten en selvstendig plikt til å legge til rette for at David (12) og Mali (10) opprettholder og styrker båndene til sine 15 mnd gamle tvillingsøstre hjemme hos Heidi.\n" +
         "• § 7-6: Søskensamværet skal innlemmes i samværsplanen av barneverntjenesten direkte — uten at det kreves nytt vedtak fra nemnda. Dette støttes av Høyesteretts samværsdommer HR-2021-474-A, HR-2021-475-A og HR-2021-476-A."
     },
     {
@@ -102,7 +102,7 @@
       links: [{ label: "Generer innsynskrav", path: "advokathjelp/" }],
       answer:
         "Rett til fullt innsyn og skriftlig begrunnelse:\n" +
-        "• Barnevernsloven § 12-6 jf. § 12-1 og forvaltningsloven §§ 18–19: Gir partene rett til innsyn i sakens dokumenter, inkludert referater fra barnesamtaler med David (14) og Mali (12), gjeldende oppfølgingsplan (§ 8-3) og samværsvurderinger.\n" +
+        "• Barnevernsloven § 12-6 jf. § 12-1 og forvaltningsloven §§ 18–19: Gir partene rett til innsyn i sakens dokumenter, inkludert referater fra barnesamtaler med David (12) og Mali (10), gjeldende oppfølgingsplan (§ 8-3) og samværsvurderinger.\n" +
         "• Barnevernsloven § 12-5 jf. fvl. § 41: Vedtak skal konkret angi faktiske opplysninger, barnevernsfaglige vurderinger, barnets mening, hvilken vekt den er tillagt, samt vurdering av barnets beste og familiebånd."
     },
     {
@@ -157,7 +157,7 @@
         "1. Gå til «Gratis advokat & Søk», sjekk 12-månedersfristen i § 5-7 (3), velg en verifisert Agder-advokat (fri sakførsel etter rettshjelploven § 17 (3) nr. 2), og last ned komplett .txt-sakspakke.\n" +
         "2. Send krav om fullt dokumentinnsyn (§ 12-6 jf. fvl. § 18), søskensamvær (§ 7-5 / § 7-6) og skriftlig begrunnelse (§ 12-5) til Grimstad barneverntjeneste.\n" +
         "3. Hent bekreftelse fra helsestasjon/fastlege på at tvillingjentene (15 mnd.) har trygg daglig omsorg hjemme hos Heidi.\n" +
-        "4. Be om at David (14) og Mali (12) får egen advokat (§ 12-3 (2)) og bruker tillitsperson (§ 1-4 (5)) i møter.\n" +
+        "4. Be om at David (12) og Mali (10) får egen advokat (§ 12-3 (2)) og bruker tillitsperson (§ 1-4 (5)) i møter.\n" +
         "5. Bruk presedensen på «Presedens & Dommer» og se full dokumentasjon på «Dokumentasjon & Lovkrav»."
     }
   ];
@@ -260,7 +260,7 @@
           "Jeg fant ingen sikker juridisk dekning for det spørsmålet i den verifiserte kunnskapsbasen for Grimstad-saken, og vil ikke gjette.\n\n" +
           "Du kan spørre meg om:\n" +
           "• Gratis advokat og fri sakførsel (rettshjelploven §§ 17, 16, 11)\n" +
-          "• Partsrettigheter og egen advokat for David (14) og Mali (12) (§ 12-3)\n" +
+          "• Partsrettigheter og egen advokat for David (12) og Mali (10) (§ 12-3)\n" +
           "• Tilbakeføring, tvillingbeviset og 12-månedersfristen (§ 5-7, § 8-3, § 8-7)\n" +
           "• Søskensamvær (§ 7-5 / § 7-6) og habilitet/bytte av saksbehandler (fvl. § 6)\n" +
           "• Presedens (Strand Lobben, HR-2020-661-S, HR-2020-1788-A, HR-2021-474-A)\n" +
@@ -359,7 +359,7 @@
 
     var chips = [
       "Hvordan få gratis advokat?",
-      "Kan David (14) og Mali (12) få egen advokat?",
+      "Kan David (12) og Mali (10) få egen advokat?",
       "Tvillinger og Strand Lobben",
       "Søskensamvær § 7-5",
       "Bytte saksbehandler?",

@@ -597,7 +597,7 @@
           <span class="tag">Rettshjelploven § 17 (3) nr. 2</span>
         </h3>
         <p>
-          Det gis <strong>fri sakførsel uten behovsprøving</strong> i saker for Barneverns- og helsenemnda etter barnevernsloven kapittel 14. Staten betaler 100 % uavhengig av inntekt og formue — både for mor (Heidi) og for David (14) og Mali (12) når nemnda innvilger partsrettigheter etter <strong>barnevernsloven § 12-3 annet ledd</strong>.
+          Det gis <strong>fri sakførsel uten behovsprøving</strong> i saker for Barneverns- og helsenemnda etter barnevernsloven kapittel 14. Staten betaler 100 % uavhengig av inntekt og formue — både for mor (Heidi) og for David (12) og Mali (10) når nemnda innvilger partsrettigheter etter <strong>barnevernsloven § 12-3 annet ledd</strong>.
         </p>
       </div>
 
@@ -663,11 +663,11 @@
         </div>
         <div class="field">
           <label for="in-david-alder">Alder David (år)</label>
-          <input id="in-david-alder" type="number" min="1" max="17" value="14" />
+          <input id="in-david-alder" type="number" min="1" max="17" value="12" />
         </div>
         <div class="field">
           <label for="in-mali-alder">Alder Mali (år)</label>
-          <input id="in-mali-alder" type="number" min="1" max="17" value="12" />
+          <input id="in-mali-alder" type="number" min="1" max="17" value="10" />
         </div>
         <div class="field">
           <label for="in-tvilling-mnd">Tvillingenes alder hjemme (mnd.)</label>
@@ -729,7 +729,7 @@
           </button>
         </div>
         <div class="advokat-note">
-          Velg gjerne et kontor i Kristiansand eller Arendal for full uavhengighet fra Grimstad kommune. Dersom David (14) og Mali (12) får egne partsrettigheter etter § 12-3 annet ledd, skal ungdommene ha et annet advokatkontor enn mors advokat.
+          Velg gjerne et kontor i Kristiansand eller Arendal for full uavhengighet fra Grimstad kommune. Dersom David (12) og Mali (10) får egne partsrettigheter etter § 12-3 annet ledd, skal barna ha et annet advokatkontor enn mors advokat.
         </div>
         <div id="advokat-web-hint" class="copy-feedback" style="display:block; margin: 0 0 0.75rem 0;" aria-live="polite"></div>
         <strong>Eller søk via Advokatforeningen:</strong>
@@ -880,8 +880,8 @@
     var epost = (byId("in-mor-epost").value || "[Din e-post]").trim();
     var saksnr = (byId("in-saksnr").value || "[Saksnummer]").trim();
     var advEpost = (byId("in-advokat-epost").value || "").trim();
-    var davidAlder = (byId("in-david-alder").value || "14").trim();
-    var maliAlder = (byId("in-mali-alder").value || "12").trim();
+    var davidAlder = (byId("in-david-alder").value || "12").trim();
+    var maliAlder = (byId("in-mali-alder").value || "10").trim();
     var tvillingMnd = (byId("in-tvilling-mnd").value || "15").trim();
 
     var vedtakDate = parseInputDate(byId("in-vedtaksdato").value);
