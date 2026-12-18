@@ -680,7 +680,10 @@
         Velg dato for siste endelige vedtak om omsorgsovertakelse over for å sjekke 12-månedersfristen etter barnevernsloven § 5-7 tredje ledd.
       </div>
 
-      <button id="btn-generate" type="button" class="btn-primary">Generer ferdige søknader og brev</button>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+        <button id="btn-generate" type="button" class="btn-primary">Generer ferdige søknader og brev</button>
+        <button id="btn-download-txt" type="button" class="btn-emerald" style="margin:0;">Last ned komplett sakspakke (.txt)</button>
+      </div>
     </div>
   </section>
 
@@ -924,7 +927,8 @@
       "1. Tilrettelegger for at David (" + davidAlder + " år) og Mali (" + maliAlder + " år) får fremmet begjæring om partsrettigheter og uavhengig advokat for Barneverns- og helsenemnda etter barnevernsloven § 12-3 annet ledd (fri sakførsel etter rettshjelploven § 17 tredje ledd nr. 2).\n" +
       "2. Respekterer barnas rett til å ha med tillitsperson i møter etter barnevernsloven § 1-4 femte ledd.\n" +
       "3. Gir komplett dokument- og journalinnsyn etter barnevernsloven § 12-6 jf. § 12-1 og forvaltningsloven §§ 18–19, inkludert alle referater fra barnesamtaler og gjeldende oppfølgingsplan etter § 8-3.\n" +
-      "4. Gir skriftlig begrunnelse etter barnevernsloven § 12-5 som viser hvilke barnevernsfaglige vurderinger som begrunner fortsatt plassering når mor har full daglig omsorg for tvillingjentene (" + tvillingMnd + " mnd.) hjemme uten inngrep.\n\n" +
+      "4. Innlemmer regelmessig søskensamvær mellom David, Mali og de to " + tvillingMnd + " måneder gamle tvillingsøstrene i samværsplanen etter barnevernsloven § 7-5 jf. § 7-6 (uten nytt nemndsvedtak).\n" +
+      "5. Gir skriftlig begrunnelse etter barnevernsloven § 12-5 som viser hvilke barnevernsfaglige vurderinger som begrunner fortsatt plassering når mor har full daglig omsorg for tvillingjentene (" + tvillingMnd + " mnd.) hjemme uten inngrep.\n\n" +
       "Ber om skriftlig svar innen 5 virkedager.\n\nMed hilsen\n" + signatur;
 
     var mailGrimstadBody =
@@ -933,7 +937,8 @@
       "1. Tilrettelegging for partsbegjæring og egen advokat for David (" + davidAlder + ") og Mali (" + maliAlder + ") etter bvl. § 12-3 (2).\n" +
       "2. Tillitsperson i samtaler etter § 1-4 (5).\n" +
       "3. Komplett dokumentinnsyn (§ 12-6 jf. fvl. § 18) i barnesamtaler og oppfølgingsplan (§ 8-3).\n" +
-      "4. Skriftlig begrunnelse (§ 12-5) sett hen til at mor har full daglig omsorg for tvillingjentene (" + tvillingMnd + " mnd.) hjemme.\n\nSvar innen 5 virkedager.\nMvh\n" + signatur;
+      "4. Søskensamvær med tvillingjentene (" + tvillingMnd + " mnd.) i samværsplanen (§ 7-5 jf. § 7-6).\n" +
+      "5. Skriftlig begrunnelse (§ 12-5) når mor har full daglig omsorg for tvillingjentene hjemme.\n\nSvar innen 5 virkedager.\nMvh\n" + signatur;
 
     byId("txt-grimstad").textContent = txtGrimstad;
     var subjGrimstad = "Krav om innsyn § 12-6, begrunnelse § 12-5 og partsrettigheter § 12-3 (2) - " + saksnr;
@@ -1076,6 +1081,36 @@
     inputs[m].addEventListener("change", generateAll);
   }
   byId("btn-generate").addEventListener("click", generateAll);
+
+  byId("btn-download-txt").addEventListener("click", function () {
+    generateAll();
+    var mor = (byId("in-mor-navn").value || "Heidi").trim();
+    var saksnr = (byId("in-saksnr").value || "[Saksnummer]").trim();
+    var fristText = byId("frist-status").textContent || "";
+    var sep = "\n======================================================================\n";
+    var content =
+      "KOMPLETT SAKSPAKKE FOR " + mor.toUpperCase() + " (SAKSNR.: " + saksnr + ")\n" +
+      "12-månedersfrist (§ 5-7 (3)): " + fristText + "\n" +
+      "Generert lokalt i nettleseren (ingen serverlagring)\n" +
+      sep + "1. BREV TIL BARNEVERNSADVOKAT\n" + sep + byId("txt-advokat").textContent + "\n" +
+      sep + "2. BREV TIL GRIMSTAD BARNEVERNTJENESTE\n" + sep + byId("txt-grimstad").textContent + "\n" +
+      sep + "3. TILSYNSKLAGE TIL STATSFORVALTEREN I AGDER\n" + sep + byId("txt-statsforvalter").textContent + "\n" +
+      sep + "4. HENVENDELSE TIL BARNEVERNS- OG HELSENEMNDA I AGDER\n" + sep + byId("txt-nemnd").textContent + "\n" +
+      sep + "SJEKKLISTE FØR UTSENDING\n" + sep +
+      "[ ] Kontroller saksnummer og dato for siste endelige vedtak\n" +
+      "[ ] Hent bekreftelse fra helsestasjon/fastlege for tvillingjentene\n" +
+      "[ ] Send aldri fødselsnummer i vanlig e-post\n" +
+      "[ ] Krev eget advokatkontor for David og Mali (§ 12-3 annet ledd)\n";
+    var blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "heidi-sakspakke.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
 
   generateAll();
 })();
