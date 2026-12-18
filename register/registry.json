@@ -1,6 +1,26 @@
 {
-  "updated_at": "2026-12-18T08:22:36Z",
+  "updated_at": "2026-12-18T11:38:05Z",
   "entries": [
+    {
+      "slug": "majere-ai-paper",
+      "date": "2026-12-18",
+      "title": "Majere AI-Paper Samleskill (10-skill forskningspipeline)",
+      "category": "agents",
+      "badge": "Hermes Skill",
+      "badge_class": "tag-swarm",
+      "alias": "/ai-paper",
+      "start_cmd": "majere -s ai-paper",
+      "summary": "Enhetlig 7-fasers samleskill for Majere som orkestrerer 10 verifiserte Hermes-skills fra hypoteseforhør og arXiv-søk til eksperimenter, SVG-figurer, LaTeX-kompilering og språkvask.",
+      "what_built": [
+        "Installerte 5 offisielle optional-skills i majere-profilen (research-paper-writing, concept-diagrams, jupyter-notebook, llm-wiki, grill-me) sammen med 5 builtin-skills (arxiv, grounded-citations, pdf, architecture-diagram, humanizer).",
+        "Bygget samleskillen ~/.hermes/profiles/majere/skills/research/ai-paper/SKILL.md med faseinndelt progressive disclosure via skill_view slik at kontekstvinduet holdes slankt."
+      ],
+      "how_to_use": [
+        "Start Majere og skriv /ai-paper <tema/arkitektur> i chatten, eller kjør majere -s ai-paper direkte i terminalen.",
+        "Skillen henter dyp-maler (NeurIPS, ICML, ICLR, ACL, AAAI, COLM) og hjelpeskript fra de 10 underliggende skillsene fase for fase."
+      ],
+      "link": "majere-ai-paper/"
+    },
     {
       "slug": "memory-palace-stack",
       "date": "2026-12-18",

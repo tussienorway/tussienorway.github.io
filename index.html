@@ -917,6 +917,18 @@
               <button class="copy-btn" onclick="copyCmd('hurin --check .', this)">Kopier</button>
             </div>
           </div>
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">/ai-paper</span>
+              <span class="bento-tag tag-swarm">Hermes Skill</span>
+            </div>
+            <div class="cmd-desc">Enhetlig 7-fasers samleskill for Majere som orkestrerer 10 verifiserte Hermes-skills fra hypoteseforhør og arXiv-søk til eksperimenter, SVG-figurer, LaTeX-kompilering og språkvask.</div>
+            <div class="cmd-exec-row">
+              <code>majere -s ai-paper</code>
+              <button class="copy-btn" onclick="copyCmd('majere -s ai-paper', this)">Kopier</button>
+            </div>
+          </div>
+
 
         </div>
       </div>
@@ -947,7 +959,7 @@
 
       <div class="catalog-cards" id="catalogGrid">
         <!-- Server-rendret fra CATALOG slik at crawlerer og lesere uten JS ser alle prosjektene -->
-                                        <a href="ai-lab/" class="cat-card">
+                                                <a href="ai-lab/" class="cat-card">
           <div>
             <div class="cat-card-top">
               <span class="bento-tag tag-swarm">AI Stack</span>
@@ -1241,6 +1253,20 @@
             <span>&rarr;</span>
           </div>
         </a>
+        <a href="majere-ai-paper/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">Hermes Skill</span>
+              <span class="alias-badge">/ai-paper</span>
+            </div>
+            <h3>Majere AI-Paper Samleskill (10-skill forskningspipeline)</h3>
+            <p>Enhetlig 7-fasers samleskill for Majere som orkestrerer 10 verifiserte Hermes-skills fra hypoteseforhør og arXiv-søk til eksperimenter, SVG-figurer, LaTeX-kompilering og språkvask.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -1470,6 +1496,16 @@
         alias: "memory-search",
         desc: "Lagdelt lokal Memory Palace-arkitektur (L0–L3) i Markdown med AAAK-oppvåkningsfil, relasjonsgraf, Hermes memory-rewind, curator/checkpoints og delte skills på tvers av Antigravity, Gemini CLI og Hermes.",
         link: "register/"
+      },
+      {
+        id: "majere-ai-paper",
+        title: "Majere AI-Paper Samleskill (10-skill forskningspipeline)",
+        category: "agents",
+        badge: "Hermes Skill",
+        badgeClass: "tag-swarm",
+        alias: "/ai-paper",
+        desc: "Enhetlig 7-fasers samleskill for Majere som orkestrerer 10 verifiserte Hermes-skills fra hypoteseforhør og arXiv-søk til eksperimenter, SVG-figurer, LaTeX-kompilering og språkvask.",
+        link: "majere-ai-paper/"
       }
     ];
 
