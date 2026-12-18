@@ -1,6 +1,24 @@
 {
-  "updated_at": "2026-12-17T14:39:20Z",
+  "updated_at": "2026-12-18T05:49:59Z",
   "entries": [
+    {
+      "slug": "majere-hermes",
+      "date": "2026-12-18",
+      "title": "MajereAI (Hermes-profil)",
+      "category": "agents",
+      "badge": "Hermes Profile",
+      "badge_class": "tag-swarm",
+      "alias": "majere",
+      "start_cmd": "majere chat",
+      "summary": "Personlig Hermes-agentprofil (MajereAI) konfigurert med egen SOUL.md og dedikert CLI-wrapper for kode, systemdrift, teknisk analyse og medie-prompter.",
+      "what_built": [
+        "Opprettet Hermes-profilen majere med wrapper-kommandoen majere (~/.local/bin/majere) og installert MajereAI SOUL.md i ~/.hermes/profiles/majere/SOUL.md."
+      ],
+      "how_to_use": [
+        "Start interaktiv chat med majere chat eller koble ekstra modeller og verktøy via majere setup --portal."
+      ],
+      "link": "register/"
+    },
     {
       "slug": "ai-lab",
       "date": "2026-12-17",
@@ -362,7 +380,7 @@
       "command": "ailab status",
       "description": "Felles kontroll-CLI for GPU, Ollama, LiteLLM-dagsbudsjett, GCP VM-er og LLM-trening.",
       "project_slug": "ai-lab",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "loial",
@@ -371,7 +389,7 @@
       "command": "loial status",
       "description": "Publiserer leveransesider og oppdaterer sentralt prosjekt- og aliasregister på tussienorway.github.io.",
       "project_slug": "register",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "codex",
@@ -434,7 +452,7 @@
       "command": "ailab status",
       "description": "Full status på RTX 5060 Ti, Ollama, LiteLLM-dagsbudsjett og GCP",
       "project_slug": "ai-lab",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "ai-login",
@@ -443,7 +461,7 @@
       "command": "ailab login gcp",
       "description": "Logg inn GCP Free Trial-konto i nettleser og synk prosjekter",
       "project_slug": "ai-lab",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "ai-budget",
@@ -452,7 +470,7 @@
       "command": "ailab proxy budget",
       "description": "Vis eller endre daglig skybudsjett i NOK",
       "project_slug": "ai-lab",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "ai-vm",
@@ -461,7 +479,7 @@
       "command": "ailab vm",
       "description": "Opprett, list og stopp trygge CPU-VM-er i europe-north1",
       "project_slug": "ai-lab",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "ai-train",
@@ -470,7 +488,7 @@
       "command": "ailab train",
       "description": "Kjør A-til-Å LLM-treningspipeline til GGUF, Ollama og LiteLLM",
       "project_slug": "ai-lab",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "loial-status",
@@ -479,7 +497,7 @@
       "command": "loial status",
       "description": "Sjekk lokalt leveranseregister og GitHub Pages-synk",
       "project_slug": "register",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "loial-sync",
@@ -488,7 +506,7 @@
       "command": "loial sync",
       "description": "Valider og push ventende registeroppdateringer til tussienorway.github.io",
       "project_slug": "register",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "gcp-vm",
@@ -497,7 +515,7 @@
       "command": "gcp-vm templates",
       "description": "Trygg GCP Free Trial CPU VM-forvalter i europe-north1 med auto-stopp og kostnadsoversikt.",
       "project_slug": "ai-lab",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
     },
     {
       "name": "loial-purge",
@@ -506,7 +524,16 @@
       "command": "github-purge-noise",
       "description": "Permanent sletting av de 32 arkiverte støy-repoene på GitHub (krever delete_repo-scope)",
       "project_slug": "register",
-      "date": "2026-12-17"
+      "date": "2026-12-18"
+    },
+    {
+      "name": "majere",
+      "kind": "cli",
+      "category": "agents",
+      "command": "hermes -p majere",
+      "description": "Start eller styr MajereAI Hermes-profilen",
+      "project_slug": "majere-hermes",
+      "date": "2026-12-18"
     }
   ]
 }
