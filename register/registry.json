@@ -1,6 +1,24 @@
 {
-  "updated_at": "2026-12-18T11:47:37Z",
+  "updated_at": "2026-12-18T14:56:53Z",
   "entries": [
+    {
+      "slug": "hermes-kartotek-vision",
+      "date": "2026-12-18",
+      "title": "Det Nattlige Kartoteket & Proaktiv MajereAI-motor",
+      "category": "agents",
+      "badge": "Autonomous Core",
+      "badge_class": "tag-swarm",
+      "alias": "hermes-memory",
+      "start_cmd": "hermes-memory status",
+      "summary": "Proaktivt lokalt kartotek-, idé-, Council- og verifikasjonssystem for Hermes og MajereAI: SQLite FTS5 + SHA-256-indeksering, 4-timers Majere-puls på Telegram, nattlig GC, ukentlig konsolidering, Zero-Noise heartbeat og isolert Moon Verifier Relay.",
+      "what_built": [
+        "Bygget ~/hermes-memory/ (kartotek_engine.py, moon_verifier.py, memory_gc.py, weekly_consolidator.py, 20 unit-tester), CLI-verktøyet ~/.local/bin/hermes-memory, skills (the-council, proactive-initiative), ~/memory/IDEAS.md + KARTOTEK.md og 5 nye Hermes cron-jobber (majere-puls-4t, nattlig-kartotek-gc, ukentlig-raad-konsolidering, system-heartbeat-vakt, moon-relay-vakt)."
+      ],
+      "how_to_use": [
+        "Kjør hermes-memory status / search <ord> / verify-run i terminalen; motta proaktive ideer og oppdateringer via Telegram kl. 08:00, 09:00, 13:00, 17:00 og 21:00."
+      ],
+      "link": "register/"
+    },
     {
       "slug": "mailvakt",
       "date": "2026-12-18",
@@ -638,6 +656,15 @@
       "command": "~/.local/bin/mailvakt-tool",
       "description": "Skrivebeskyttet CLI for å lese, søke og skanne sendte jobbsøknader",
       "project_slug": "mailvakt",
+      "date": "2026-12-18"
+    },
+    {
+      "name": "hermes-memory",
+      "kind": "cli",
+      "category": "agents",
+      "command": "~/.local/bin/hermes-memory",
+      "description": "Søk, les, indekser og verifiser Det Nattlige Kartoteket og Moon Relay",
+      "project_slug": "hermes-kartotek-vision",
       "date": "2026-12-18"
     }
   ]
