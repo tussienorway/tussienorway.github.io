@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T15:45:00Z",
+  "updated_at": "2026-12-19T00:35:50Z",
   "entries": [
     {
       "slug": "ai-os",
@@ -522,7 +522,7 @@
       "command": "ailab status",
       "description": "Felles kontroll-CLI for GPU, Ollama, LiteLLM-dagsbudsjett, GCP VM-er og LLM-trening.",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "loial",
@@ -531,7 +531,7 @@
       "command": "loial status",
       "description": "Publiserer leveransesider og oppdaterer sentralt prosjekt- og aliasregister på tussienorway.github.io.",
       "project_slug": "register",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "codex",
@@ -594,7 +594,7 @@
       "command": "ailab status",
       "description": "Full status på RTX 5060 Ti, Ollama, LiteLLM-dagsbudsjett og GCP",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "ai-login",
@@ -603,7 +603,7 @@
       "command": "ailab login gcp",
       "description": "Logg inn GCP Free Trial-konto i nettleser og synk prosjekter",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "ai-budget",
@@ -612,7 +612,7 @@
       "command": "ailab proxy budget",
       "description": "Vis eller endre daglig skybudsjett i NOK",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "ai-vm",
@@ -621,7 +621,7 @@
       "command": "ailab vm",
       "description": "Opprett, list og stopp trygge CPU-VM-er i europe-north1",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "ai-train",
@@ -630,7 +630,7 @@
       "command": "ailab train",
       "description": "Kjør A-til-Å LLM-treningspipeline til GGUF, Ollama og LiteLLM",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "loial-status",
@@ -639,7 +639,7 @@
       "command": "loial status",
       "description": "Sjekk lokalt leveranseregister og GitHub Pages-synk",
       "project_slug": "register",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "loial-sync",
@@ -648,7 +648,7 @@
       "command": "loial sync",
       "description": "Valider og push ventende registeroppdateringer til tussienorway.github.io",
       "project_slug": "register",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "gcp-vm",
@@ -657,7 +657,7 @@
       "command": "gcp-vm templates",
       "description": "Trygg GCP Free Trial CPU VM-forvalter i europe-north1 med auto-stopp og kostnadsoversikt.",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "loial-purge",
@@ -666,7 +666,7 @@
       "command": "github-purge-noise",
       "description": "Permanent sletting av de 32 arkiverte støy-repoene på GitHub (krever delete_repo-scope)",
       "project_slug": "register",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "majere",
@@ -738,7 +738,7 @@
       "command": "agent-security-audit",
       "description": "Kjør 4-lags sikkerhetsrevisjon for lokale AI-agenter (Hermes, sandkasse, porter, hash-kjeder)",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "agent-chain",
@@ -747,7 +747,7 @@
       "command": "hermes-memory audit-verify",
       "description": "Verifiser SHA-256 hash-kjedene til Moon Verifier og godkjenningskøen",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "agent-queue",
@@ -756,7 +756,7 @@
       "command": "agent-approve list",
       "description": "Vis ventende destruktive agenthandlinger i godkjenningskøen",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "ai-os",
@@ -774,7 +774,7 @@
       "command": "ai-os ladder",
       "description": "Vis 5-trinns AI Replacement Ladder-status på din lokale stack",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "ai-os-sunday",
@@ -783,7 +783,7 @@
       "command": "ai-os audit",
       "description": "Kjør søndagsrevisjon (AI Buyback Loop: energi, DRIP-matrise og 2x2 Truth Grid)",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
     },
     {
       "name": "ai-os-prompts",
@@ -792,7 +792,16 @@
       "command": "ai-os rccf list",
       "description": "List alle 29 RCCF- og systemprompter fra AI Company OS Playbook",
       "project_slug": "ai-lab",
-      "date": "2026-12-18"
+      "date": "2026-12-19"
+    },
+    {
+      "name": "skjerm-fix",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "DISPLAY=\"${DISPLAY:-:0}\" nvidia-settings --assign CurrentMetaMode=\"DPY-3: 2560x1440_60 @1907x1440 +0+0 {ViewPortIn=1907x1440, ViewPortOut=1907x1440+0+0, Rotation=180}\"",
+      "description": "Tving 180° skjermrotasjon og kutt av ødelagt 653 px kant på DP-2 (DPY-3)",
+      "project_slug": "ai-lab",
+      "date": "2026-12-19"
     }
   ]
 }
