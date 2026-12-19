@@ -1,6 +1,28 @@
 {
-  "updated_at": "2026-12-19T00:35:50Z",
+  "updated_at": "2026-12-19T08:24:20Z",
   "entries": [
+    {
+      "slug": "skill-orchestrator",
+      "date": "2026-12-19",
+      "title": "Skill Orchestrator (Hermes + OpenClaw/ClawHub + Lokal Stack)",
+      "category": "agents",
+      "badge": "Antigravity Plugin",
+      "badge_class": "tag-swarm",
+      "alias": "skill-hub",
+      "start_cmd": "skill-hub search \"<spørring>\" --live",
+      "summary": "Antigravity-plugin og lokal FTS5-indekserer som orkestrerer 351 lokale skills (Hermes aktive/profiler/optional, Claude, Grok, Codex, OpenCode, Antigravity og Memory Palace) pluss live OpenClaw/ClawHub-søk med innebygd sikkerhetsaudit.",
+      "what_built": [
+        "Antigravity-plugin i ~/.gemini/config/plugins/skill-orchestrator/ med 1 progressive-disclosure orkestrerings-skill (null kontekst-bloat).",
+        "SQLite FTS5-indekserer og CLI (~/.local/bin/skill-hub) som indekserer 351 unike lokale skills og genererer kompakt references/catalog.md.",
+        "Direkte <1s live-søk mot OpenClaw/ClawHub (clawhub.ai) + bro til Hermes Skills Hub (skills-sh, GitHub, official) med obligatorisk inspect og sikkerhetsaudit før installasjon."
+      ],
+      "how_to_use": [
+        "Kjør skill-hub search \"<ord>\" --live for å søke lokalt og på ClawHub samtidig.",
+        "Kjør skill-hub show <navn> for å lese og orkestrere en lokal skill, eller skill-hub activate-optional <navn> --promote-agy for å aktivere en av 142 Hermes optional-skills.",
+        "Kjør skill-hub inspect <clawhub/owner/slug> og deretter skill-hub install <id> --yes for sikker, skannet installasjon."
+      ],
+      "link": "skill-orchestrator/"
+    },
     {
       "slug": "ai-os",
       "date": "2026-12-18",
@@ -800,6 +822,42 @@
       "category": "agents",
       "command": "DISPLAY=\"${DISPLAY:-:0}\" nvidia-settings --assign CurrentMetaMode=\"DPY-3: 2560x1440_60 @1907x1440 +0+0 {ViewPortIn=1907x1440, ViewPortOut=1907x1440+0+0, Rotation=180}\"",
       "description": "Tving 180° skjermrotasjon og kutt av ødelagt 653 px kant på DP-2 (DPY-3)",
+      "project_slug": "ai-lab",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "skill-hub",
+      "kind": "cli",
+      "category": "agents",
+      "command": "~/.local/bin/skill-hub",
+      "description": "Unified skill indexer, FTS5 search, and OpenClaw/ClawHub + Hermes orchestration CLI",
+      "project_slug": "skill-orchestrator",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "skills-search",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "skill-hub search --live",
+      "description": "Søk på tvers av 351 lokale skills (Hermes, Grok, Codex, Claude, Antigravity) og live OpenClaw/ClawHub",
+      "project_slug": "ai-lab",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "clawhub-search",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "skill-hub clawhub",
+      "description": "Direkte lynraskt søk mot OpenClaw / ClawHub-registeret (clawhub.ai)",
+      "project_slug": "ai-lab",
+      "date": "2026-12-19"
+    },
+    {
+      "name": "skills-sync",
+      "kind": "bash-alias",
+      "category": "agents",
+      "command": "skill-hub index && skill-hub stats",
+      "description": "Re-indekser lokal FTS5 skill-katalog på tvers av Hermes, OpenCode, Grok, Codex og Antigravity",
       "project_slug": "ai-lab",
       "date": "2026-12-19"
     }

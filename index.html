@@ -961,6 +961,18 @@
               <button class="copy-btn" onclick="copyCmd('ai-os ladder', this)">Kopier</button>
             </div>
           </div>
+          <div class="cmd-pill-card">
+            <div class="cmd-meta">
+              <span class="cmd-name">skill-hub</span>
+              <span class="bento-tag tag-swarm">Antigravity Plugin</span>
+            </div>
+            <div class="cmd-desc">Antigravity-plugin og lokal FTS5-indekserer som orkestrerer 351 lokale skills (Hermes aktive/profiler/optional, Claude, Grok, Codex, OpenCode, Antigravity og Memory Palace) pluss live OpenClaw/ClawHub-søk med innebygd sikkerhetsaudit.</div>
+            <div class="cmd-exec-row">
+              <code>skill-hub search &quot;&lt;spørring&gt;&quot; --live</code>
+              <button class="copy-btn" onclick="copyCmd('skill-hub search &quot;&lt;spørring&gt;&quot; --live', this)">Kopier</button>
+            </div>
+          </div>
+
 
 
 
@@ -995,7 +1007,7 @@
 
       <div class="catalog-cards" id="catalogGrid">
         <!-- Server-rendret fra CATALOG slik at crawlerer og lesere uten JS ser alle prosjektene -->
-                                                                                        <a href="ai-lab/" class="cat-card">
+                                                                                                <a href="ai-lab/" class="cat-card">
           <div>
             <div class="cat-card-top">
               <span class="bento-tag tag-swarm">AI Stack</span>
@@ -1373,6 +1385,20 @@
             <span>&rarr;</span>
           </div>
         </a>
+        <a href="skill-orchestrator/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">Antigravity Plugin</span>
+              <span class="alias-badge">skill-hub</span>
+            </div>
+            <h3>Skill Orchestrator (Hermes + OpenClaw/ClawHub + Lokal Stack)</h3>
+            <p>Antigravity-plugin og lokal FTS5-indekserer som orkestrerer 351 lokale skills (Hermes aktive/profiler/optional, Claude, Grok, Codex, OpenCode, Antigravity og Memory Palace) pluss live OpenClaw/ClawHub-søk med innebygd sikkerhetsaudit.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -1662,6 +1688,16 @@
         alias: "ai-os-status",
         desc: "Lokal Python-CLI (ai-os), delt cross-agent skill (ai-company-os) og norsk driftsmanual som omsetter AI Buyback Loop, 5-trinns AI Replacement Ladder, 4-stegs utrulling, Master Prompt og alle 29 RCCF- og systemprompter direkte til din lokale Linux-stack.",
         link: "ai-os/"
+      },
+      {
+        id: "skill-orchestrator",
+        title: "Skill Orchestrator (Hermes + OpenClaw/ClawHub + Lokal Stack)",
+        category: "agents",
+        badge: "Antigravity Plugin",
+        badgeClass: "tag-swarm",
+        alias: "skill-hub",
+        desc: "Antigravity-plugin og lokal FTS5-indekserer som orkestrerer 351 lokale skills (Hermes aktive/profiler/optional, Claude, Grok, Codex, OpenCode, Antigravity og Memory Palace) pluss live OpenClaw/ClawHub-søk med innebygd sikkerhetsaudit.",
+        link: "skill-orchestrator/"
       }
     ];
 
