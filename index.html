@@ -679,7 +679,7 @@
           <div class="lbl">Wheel of Time Aliaser</div>
         </div>
         <div class="stat-box">
-          <div class="val">19</div>
+          <div class="val">20</div>
           <div class="lbl">Kuraterte Flaggskip</div>
         </div>
         <div class="stat-box">
@@ -997,7 +997,7 @@
           <input type="text" id="searchInput" placeholder="Søk etter verktøy, alias, B2B-kunde..." oninput="filterCatalog()" />
         </div>
         <div class="filter-chips">
-          <button class="chip active" onclick="setCategory('all', this)">Alle (<span id="cat-count">19</span>)</button>
+          <button class="chip active" onclick="setCategory('all', this)">Alle (<span id="cat-count">20</span>)</button>
           <button class="chip" onclick="setCategory('agents', this)">Agenter & Svermer</button>
           <button class="chip" onclick="setCategory('wot', this)">Wheel of Time</button>
           <button class="chip" onclick="setCategory('b2b', this)">B2B & Kunder</button>
@@ -1007,7 +1007,21 @@
 
       <div class="catalog-cards" id="catalogGrid">
         <!-- Server-rendret fra CATALOG slik at crawlerer og lesere uten JS ser alle prosjektene -->
-                                                                                                <a href="ai-lab/" class="cat-card">
+                                                                                                <a href="3dprint/" class="cat-card">
+          <div>
+            <div class="cat-card-top">
+              <span class="bento-tag tag-swarm">Verksted</span>
+              <span class="alias-badge">riss</span>
+            </div>
+            <h3>Riss · Fra tegning til print</h3>
+            <p>Tegn eller spor et målriktig riss for Creality Ender-3 V3 KE. Last ned STL, 3MF, Blender-script, Cura-verdier og konservativ g-kode.</p>
+          </div>
+          <div class="cat-card-action">
+            <span>Utforsk ressurs</span>
+            <span>&rarr;</span>
+          </div>
+        </a>
+        <a href="ai-lab/" class="cat-card">
           <div>
             <div class="cat-card-top">
               <span class="bento-tag tag-swarm">AI Stack</span>
@@ -1419,6 +1433,16 @@
 
   <script>
     const CATALOG = [
+      {
+        id: "3dprint",
+        title: "Riss · Fra tegning til print",
+        category: "opensource",
+        badge: "Verksted",
+        badgeClass: "tag-swarm",
+        alias: "riss",
+        desc: "Tegn eller spor et målriktig riss for Creality Ender-3 V3 KE. Last ned STL, 3MF, Blender-script, Cura-verdier og konservativ g-kode.",
+        link: "3dprint/"
+      },
       {
         id: "ai-lab",
         title: "AI Lab · GCP Free Trial & RTX 5060 Ti Stack",
