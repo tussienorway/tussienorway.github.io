@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stillere Ender-3 V3 KE – faktasjekket guide</title>
+<meta name="description" content="Slik demper du støyen på Creality Ender-3 V3 KE: gratis tiltak, Klipper-innstillinger, viftebytte og sikkerhet, med kilder og faktasjekk.">
+<link rel="canonical" href="https://tussienorway.github.io/3dprinter/">
+<link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:title" content="Stillere Ender-3 V3 KE – faktasjekket guide">
+<meta property="og:description" content="Fire trinn fra gratis justeringer til viftebytte, med kilder, sjekklister og faktasjekk.">
+<meta property="og:url" content="https://tussienorway.github.io/3dprinter/">
+<meta property="og:image" content="https://tussienorway.github.io/assets/og/og-3dprinter.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tussienorway.github.io/assets/og/og-3dprinter.png">
+<style>
+@font-face{font-family:Brico;src:url(assets/fonts/bricolage-grotesque-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Instr;src:url(assets/fonts/instrument-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Instr;src:url(assets/fonts/instrument-sans-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Jet;src:url(assets/fonts/jetbrains-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--paper:#f4efe4;--card:#fffcf5;--ink:#1d1b17;--soft:#57524a;--line:#d8cfbd;--orange:#e4590f;--orange-d:#a23c05;--ok:#1f6b45;--mid:#7d5300;--bad:#a3271d;--dark:#1f1d19}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.65 Instr,system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:Brico,system-ui,sans-serif;line-height:1.1;letter-spacing:-.015em}
+h1{font-size:clamp(2.6rem,7vw,5.2rem)}
+h2{font-size:clamp(1.9rem,4vw,2.8rem);margin-bottom:14px}
+h3{font-size:1.3rem;margin-bottom:8px}
+a{color:var(--orange-d);text-underline-offset:3px}
+strong{font-weight:600}
+code,pre,.mono{font-family:Jet,ui-monospace,monospace}
+code{font-size:.86em;background:#ebe3d2;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+sup{font-size:.68em;line-height:0}sup a{text-decoration:none;padding:0 1px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+nav{position:sticky;top:0;z-index:10;background:rgba(244,239,228,.96);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:22px;overflow-x:auto;white-space:nowrap;padding-top:13px;padding-bottom:13px;font-size:.93rem}
+nav a{color:var(--ink);text-decoration:none}nav a:hover{color:var(--orange-d)}
+nav a.brand{font-family:Brico;margin-right:auto}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+.lead{font-size:1.15rem;color:var(--soft);max-width:66ch}
+.hero{display:grid;grid-template-columns:1.5fr .8fr;gap:48px;align-items:center;padding-top:56px;padding-bottom:56px}
+.hero h1 em{font-style:normal;color:var(--orange-d)}
+.hero .lead{margin:22px 0}
+.btn{display:inline-block;font:600 .98rem Instr,sans-serif;padding:11px 20px;border-radius:999px;border:2px solid var(--ink);text-decoration:none;color:var(--ink);background:transparent;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.warnline{margin-top:24px;font-size:.93rem;border-left:4px solid var(--orange);padding-left:14px;color:var(--soft)}
+video{display:block;width:100%;max-width:300px;margin:0 auto;border-radius:18px;border:1px solid var(--line);background:#000;aspect-ratio:9/16}
+figcaption{font-size:.86rem;color:var(--soft);text-align:center;margin-top:10px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.card ul,.card ol,.steps{padding-left:20px}
+li{margin-bottom:6px}
+.picker{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 16px}
+.picker button{font:600 .95rem Instr,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.picker button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.answer{min-height:170px}
+.tablewrap{overflow-x:auto;margin-top:24px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:.94rem;min-width:560px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;background:#ede6d6}
+.v{display:inline-block;font:500 .75rem Jet,monospace;padding:3px 9px;border-radius:999px;border:1.5px solid;white-space:nowrap}
+.v.ok{color:var(--ok)}.v.mid{color:var(--mid)}.v.bad{color:var(--bad)}
+.step-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.tag{font:500 .8rem Jet,monospace;border:1.5px solid var(--ink);border-radius:6px;padding:2px 8px}
+pre{background:var(--dark);color:#f4efe4;padding:16px;border-radius:10px;overflow-x:auto;font-size:.82rem;line-height:1.6;margin:12px 0}
+.calc{margin-top:26px}
+.calc input[type=range]{width:100%;accent-color:var(--orange)}
+.bar{height:26px;background:#e8dfcc;border-radius:6px;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.bar.hot i{background:var(--orange)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}
+.note{font-size:.9rem;color:var(--soft);margin-top:12px}
+.danger{border:2px solid var(--bad);background:#fff3ee;border-radius:14px;padding:20px 22px;margin-top:24px}
+.danger h3{color:var(--bad)}
+.check{list-style:none;padding:0}
+.check label{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.check input:checked+span{color:var(--soft);text-decoration:line-through}
+.progress{font:500 .85rem Jet,monospace;margin:12px 0}
+.gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-top:20px}
+.gallery a{flex:0 0 min(88%,640px);scroll-snap-align:start}
+img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+audio{width:100%;margin-top:14px}
+.chapters{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chapters button{font:500 .8rem Jet,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+.sources{padding-left:22px;font-size:.9rem;overflow-wrap:anywhere;margin-top:16px}
+footer{padding:36px 0 60px;font-size:.9rem;color:var(--soft)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:32px}section{padding:46px 0}}
+@media(max-width:640px){
+table{min-width:0;display:block}thead{position:absolute;left:-9999px}tbody,tr,td{display:block;width:100%}
+tr{padding:12px 14px;border-bottom:1px solid var(--line)}tr:last-child{border-bottom:0}td{border:0;padding:3px 0}td:first-child{font-weight:600}
+td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav aria-label="Seksjoner"><div class="wrap">
+<a class="brand" href="#topp">Stillere KE</a>
+<a href="#diagnose">Finn støyen</a><a href="#gratis">Gratis</a><a href="#klipper">Klipper</a><a href="#bunn">Bunnvifter</a><a href="#hode">Skrivehode</a><a href="#fakta">Faktasjekk</a><a href="#media">Media</a><a href="#kilder">Kilder</a>
+</div></nav>
+
+<main>
+<div class="wrap">
+<section class="hero" id="topp">
+<div>
+<h1>Stillere<br><em>Ender-3 V3 KE</em></h1>
+<p class="lead">Fra gratis justeringer til viftebytte. Guiden bygger på eget materiale om skriveren, sjekket mot Crealitys konfigurasjon, produsentdata og brukererfaringer 23. desember 2026.</p>
+<div class="btns"><a class="btn primary" href="#diagnose">Finn støykilden</a><a class="btn" href="#fakta">Hva stemmer ikke?</a></div>
+<p class="warnline">Start øverst og stopp når det er stille nok. Trinn 3 og 4 innebærer elektrisk arbeid, kan påvirke garantien og gjøres på eget ansvar.</p>
+</div>
+<figure>
+<video controls preload="metadata" playsinline poster="assets/kortvideo-poster.webp"><source src="assets/kortvideo.mp4" type="video/mp4"></video>
+<figcaption>Kortversjonen på 78 sekunder (KI-generert)</figcaption>
+</figure>
+</section>
+
+<section id="diagnose">
+<h2>Hva er det du hører?</h2>
+<p class="lead">Velg lyden som ligner mest, så ser du hvor du bør begynne.</p>
+<div class="picker" role="group" aria-label="Velg støytype">
+<button type="button" data-k="idle" aria-pressed="true">Dur når den står stille</button>
+<button type="button" data-k="hyl" aria-pressed="false">Hyl under utskrift</button>
+<button type="button" data-k="bord" aria-pressed="false">Skraping fra bordet</button>
+<button type="button" data-k="motor" aria-pressed="false">Summing og synging i motorene</button>
+</div>
+<div class="card answer" id="answer" aria-live="polite">
+<h3>Vifter i bunnen: hovedkort eller strømforsyning</h3>
+<p>Test først om hovedkortviften stopper når du slår av <code>MainBoardFan</code> i Fluidd eller Mainsail. Gjør det kort, med kald og stillestående maskin. Durer det fortsatt, peker det mot strømforsyningen. <a href="#bunn">Se trinn 3</a>.</p>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Vifte i reservedelslisten<sup><a href="#k1">1</a></sup></th><th>Spenning</th><th>Turtall</th><th>Merknad</th></tr></thead>
+<tbody>
+<tr><td>6015 aksial (i bunnen)</td><td data-l="Spenning">24 V</td><td data-l="Turtall">2000 o/min</td><td>Brukere oppgir ca. 60 × 10 mm for hovedkortet og 60 × 15 mm i strømforsyningen<sup><a href="#k11">11</a></sup>. Mål selv før du bestiller.</td></tr>
+<tr><td>4010 delkjøling</td><td data-l="Spenning">24 V</td><td data-l="Turtall">10 000 o/min</td><td>Vifter på begge sider av hodet<sup><a href="#k2">2</a></sup></td></tr>
+<tr><td>2510 hotend</td><td data-l="Spenning">24 V</td><td data-l="Turtall">13 000 o/min</td><td>Går på 100 % når dysen er over 60 °C<sup><a href="#k3">3</a></sup></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="gratis">
+<div class="step-head"><h2>Trinn 1: Gratis tiltak</h2><span class="tag">0 kr · ingen inngrep</span></div>
+<p class="lead">Rolige bevegelser demper bordet og motorene, men gjør ingenting med viftene i tomgang.</p>
+<div class="grid">
+<div class="card"><h3>Lag en nattprofil i sliceren</h3><ul>
+<li>Prøv akselerasjon på 3000–4000 mm/s². Crealitys konfigurasjon tillater 8000<sup><a href="#k3">3</a></sup>.</li>
+<li>Senk også utskrifts- og forflytningshastighet. Utskriften tar lengre tid.</li>
+<li>Sett verdiene i sliceren, siden <code>M204</code> i G-koden overstyrer akselerasjonsgrensen underveis<sup><a href="#k4">4</a></sup>.</li>
+</ul></div>
+<div class="card"><h3>Underlag og vedlikehold</h3><ul>
+<li>Sett maskinen på et stivt, tungt underlag med dempeføtter.</li>
+<li>La det være luft under bunnen, så viftene får inntak.</li>
+<li>Blås støv av viftene, og hold Y-stengene rene og lett smurt. Skraping kan også skyldes løse skruer.</li>
+</ul></div>
+<div class="card"><h3>Kalibrer vibrasjonsdempingen</h3><ul>
+<li>Input shaping reduserer ringing i utskriften. Det er ikke det samme som lyddemping.</li>
+<li>Kjør kalibreringen på nytt etter at du har byttet deler på hodet eller bordet<sup><a href="#k15">15</a></sup>.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="klipper">
+<div class="step-head"><h2>Trinn 2: Klipper</h2><span class="tag">0 kr · krever root</span></div>
+<p class="lead">Her får du tilgang til filene. Ta en kopi av <code>printer.cfg</code> før du endrer noe.</p>
+<div class="grid">
+<div class="card"><h3>Få tilgang til Fluidd eller Mainsail</h3><ol>
+<li>Velg «Settings → Root Account Information» på skjermen, les advarselen og godta<sup><a href="#k7">7</a></sup>.</li>
+<li>Helper Script krever fastvare 1.1.0.12 eller nyere, og utvikleren anbefaler fabrikkinnstilling først<sup><a href="#k8">8</a></sup>.</li>
+<li>Logg inn med SSH og kjør:</li></ol>
+<pre>git clone --depth 1 https://github.com/Guilouz/Creality-Helper-Script.git /usr/data/helper-script
+sh /usr/data/helper-script/helper.sh</pre>
+<p class="note">Tredjepartsskript. Sist oppdatert mai 2025. Bytt standardpassordet, og ikke åpne skriveren mot internett.</p></div>
+<div class="card"><h3>Stillere motorer med stealthChop</h3>
+<p>Fabrikkfilen har <code>stealthchop_threshold: 0</code><sup><a href="#k3">3</a></sup>. Endre kun denne linjen for X og Y, lagre og kjør <code>FIRMWARE_RESTART</code>:</p>
+<pre>[tmc2208 stepper_x]
+stealthchop_threshold: 999999
+
+[tmc2208 stepper_y]
+stealthchop_threshold: 999999</pre>
+<p>Prisen er mindre dreiemoment og lavere presisjon enn standardmodusen spreadCycle. Klipper måler rundt 75 % av et helt steg i ekstra etterslep ved jevn fart<sup><a href="#k6">6</a></sup>. Prøveskriv og se etter lagforskyvning og målfeil. Sett tilbake til <code>0</code> hvis noe blir dårligere.</p></div>
+</div>
+
+<div class="card calc">
+<h3>Viftekalkulator: 50 % er ikke 50 %</h3>
+<p>Fabrikkmakroen løfter alle viftenivåer over null til minst 140 av 255<sup><a href="#k4">4</a></sup>. Dra for å se hva delkjølingen faktisk får.</p>
+<label for="fan" class="row"><span>Vifte i sliceren</span><strong id="sv">50 %</strong></label>
+<input id="fan" type="range" min="0" max="100" value="50">
+<div class="row"><span>Signal til viften (PWM)</span><strong id="pv">77 %</strong></div>
+<div class="bar hot"><i id="pb" style="width:77%"></i></div>
+<p class="note">Gjelder konfigurasjon v1.2.8 i Crealitys GitHub. Sjekk <code>variable_fan0_min</code> i din egen <code>gcode_macro.cfg</code>. Et lavere gulv kan gi mindre støy, men test at begge viftene faktisk starter. PWM er ikke det samme som turtall eller desibel.</p>
+</div>
+</section>
+
+<section id="bunn">
+<div class="step-head"><h2>Trinn 3: Viftene i bunnen</h2><span class="tag">Elektrisk arbeid</span></div>
+<p class="lead">Dette er tiltaket mot tomgangsduren. Velg den enkleste løsningen som virker.</p>
+<div class="grid">
+<div class="card"><h3>A. Stillere 24 V-vifte</h3><p>Ingen spenningsomformer og færre feilkilder. En bruker har byttet viften i strømforsyningen til en Sunon Maglev 6015 på 24 V<sup><a href="#k13">13</a></sup>. Sjekk mål, luftmengde og polaritet.</p></div>
+<div class="card"><h3>B. 12 V-vifte med buck-omformer</h3><p>Noctua NF-A6x25 FLX tåler maks 13,2 V og starter fra 7 V<sup><a href="#k10">10</a></sup>. Den er 25 mm tykk og krever derfor ny bunnplate eller utvendig montering. Kobles den rett på 24 V, kan den ødelegges.</p></div>
+</div>
+<div class="danger">
+<h3>Ikke åpne strømforsyningen hvis du er usikker</h3>
+<p>Viften inne i strømforsyningen sitter i en boks med nettspenning, og ladning kan bli liggende etter at støpselet er trukket. Kan du ikke dette, la den være eller få en fagperson til å gjøre det. Ikke skru på potensiometeret på selve strømforsyningen<sup><a href="#k13">13</a></sup>.</p>
+</div>
+<div class="card" style="margin-top:18px">
+<h3>Sjekkliste for buck-omformer</h3>
+<p class="progress" id="progress"></p>
+<ul class="check" id="check">
+<li><label><input type="checkbox"><span>Slå av, trekk ut støpselet og vent før du åpner bunnen. Bruk antistatisk armbånd.</span></label></li>
+<li><label><input type="checkbox"><span>Ta bilde av alle kontakter. Mål polariteten, ikke stol på ledningsfargene<sup><a href="#k14">14</a></sup>.</span></label></li>
+<li><label><input type="checkbox"><span>Koble omformerens inngang til 24 V riktig vei. Sett en liten sikring på plussledningen, tilpasset viftene.</span></label></li>
+<li><label><input type="checkbox"><span>Juster utgangen til 12,0 V med multimeter før noen vifte kobles til. Berør ikke klemmene for nettspenning, og dekk dem til.</span></label></li>
+<li><label><input type="checkbox"><span>Slå av igjen, koble til viftene og isoler alle skjøter. Fest omformeren så den ikke kan kortslutte mot metall.</span></label></li>
+<li><label><input type="checkbox"><span>Vil du under 12 V: gå ikke lavere enn ca. 8 V, og sjekk at viften starter fra kald maskin.</span></label></li>
+<li><label><input type="checkbox"><span>Overvåk de første lange utskriftene. Følg med på <code>mcu_temp</code>, lukt og uvanlig varme. Den sier lite om temperaturen i strømforsyningen.</span></label></li>
+</ul>
+</div>
+</section>
+
+<section id="hode">
+<div class="step-head"><h2>Trinn 4: Skrivehodet</h2><span class="tag">Printede deler</span></div>
+<p class="lead">Større vifter kan gi nok luft ved lavere turtall. Delene må passe akkurat din utgave av hodet.</p>
+<div class="grid">
+<div class="card"><h3>Dobbel 5015</h3><p><a href="https://www.printables.com/model/887597-fatburner-ender-3-v3-ke-dual-5015-fan-cooling-syst">FatBurner for KE</a> bruker 24 V-vifter. Sjekk at ekstrudermotoren har skruehull på siden, og kontroller polariteten<sup><a href="#k14">14</a></sup>. En enklere variant er <a href="https://www.printables.com/model/751714-ender-3-v3-ke-dual-5015-fan-duct">Sleepykuns viftekanal</a><sup><a href="#k15">15</a></sup>.</p><p class="note">Sammenlign strømtrekket med originalviftene. Jeg fant ingen oppgitt grense for vifteutgangen.</p></div>
+<div class="card"><h3>40 mm hotend-vifte</h3><p>Originalen er 25 mm, så en 40 mm vifte krever adapter<sup><a href="#k16">16</a></sup>. Noctua NF-A4x10 24V oppgir maks 19,6 dB(A), 8,9 m³/h og startspenning 14 V<sup><a href="#k9">9</a></sup>.</p><p class="note">For lite luft kan gi varmekryp og tett dyse. Test med lange PLA-utskrifter.</p></div>
+<div class="card"><h3>Velg riktig plast</h3><p>Varmeformstabilitet er omtrent 55–60 °C for PLA, 68–78 °C for PETG og 86–118 °C for ABS og ASA<sup><a href="#k17">17</a></sup>. Bruk minst PETG til deler nær hotend, helst ABS eller ASA.</p></div>
+</div>
+</section>
+
+<section id="fakta">
+<h2>Faktasjekk av materialet</h2>
+<p class="lead">Video, lydsamtale, tegneserie og infografikk er KI-generert. Her er påstandene som betyr mest.</p>
+<div class="card" style="margin-top:24px">
+<h3>Støynivå: materialet mot én uavhengig test</h3>
+<div class="row"><span>Tomgang, materialet (udokumentert)</span><strong>55 dB</strong></div><div class="bar hot"><i style="width:65%"></i></div>
+<div class="row"><span>Tomgang, Hessburg-testen</span><strong>32 dB</strong></div><div class="bar"><i style="width:38%"></i></div>
+<div class="row"><span>Utskrift, materialet (udokumentert)</span><strong>65 dB</strong></div><div class="bar hot"><i style="width:76%"></i></div>
+<div class="row"><span>Utskrift, Hessburg-testen</span><strong>42 dB</strong></div><div class="bar"><i style="width:49%"></i></div>
+<p class="note">Testen brukte en ukalibrert mobil på 1 m avstand<sup><a href="#k5">5</a></sup>. Materialet oppgir ingen målemetode, så tallene kan ikke sammenlignes direkte. Mål selv, på samme sted før og etter.</p>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Påstand</th><th>Vurdering</th><th>Det vi fant</th></tr></thead>
+<tbody>
+<tr><td>Y-aksen lager 83 dB</td><td><span class="v mid">Ikke bekreftet</span></td><td>Ingen målekilde funnet.</td></tr>
+<tr><td>Viftene er 24 V, så 12 V-vifter trenger omformer</td><td><span class="v ok">Stemmer</span></td><td>Reservedelslisten oppgir 24 V<sup><a href="#k1">1</a></sup>.</td></tr>
+<tr><td>Programvare kan ikke styre viftene i bunnen</td><td><span class="v mid">For bastant</span></td><td>Konfigurasjonen har utgangen <code>MainBoardFan</code><sup><a href="#k3">3</a></sup>, men en bruker opplevde at viften gikk likevel<sup><a href="#k12">12</a></sup>. Test på din maskin.</td></tr>
+<tr><td>Still omformeren ned til 7–8 V</td><td><span class="v mid">Risiko</span></td><td>Brukere har kjørt 8 V<sup><a href="#k11">11</a></sup>. 7 V er selve startgrensen for NF-A6x25 FLX<sup><a href="#k10">10</a></sup>.</td></tr>
+<tr><td>stealthChop gir stillere motorer</td><td><span class="v ok">Stemmer delvis</span></td><td>Kan dempe motorlyden mye på noen skrivere, men koster presisjon<sup><a href="#k6">6</a></sup>. Fjerner ikke lagerstøy.</td></tr>
+<tr><td>Bytte av Y-lagre hjelper nesten aldri</td><td><span class="v mid">Delte erfaringer</span></td><td>Noen melder stor forbedring med lineærskinne, andre får ny motstand eller lyd<sup><a href="#k18">18</a></sup>.</td></tr>
+<tr><td>Dobbel 5015 kan gå stille på 50 %</td><td><span class="v mid">Misvisende</span></td><td>Med fabrikkmakroen blir 50 % til 77 % PWM<sup><a href="#k4">4</a></sup>.</td></tr>
+<tr><td>Dobbel 5015 har tredobbel kraft</td><td><span class="v mid">Ikke bekreftet</span></td><td>Avhenger av viftemodell og kanal.</td></tr>
+<tr><td>PETG tåler 80–90 °C</td><td><span class="v bad">For høyt</span></td><td>Oppgitt varmeformstabilitet er 68–78 °C<sup><a href="#k17">17</a></sup>.</td></tr>
+<tr><td>Høyere føtter senker hovedkortet fra over 70 til 35–40 °C</td><td><span class="v mid">Ikke bekreftet</span></td><td>Fri luft under bunnen er fornuftig, men tallene mangler kilde.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="media">
+<h2>Materialet</h2>
+<p class="lead">Laget med Gemini Notebook. Les det sammen med faktasjekken over.</p>
+<h3 style="margin-top:28px">Oversikten</h3>
+<a href="assets/infografikk.webp"><img loading="lazy" src="assets/infografikk.webp" width="2200" height="1238" alt="Infografikk over Ender-3 V3 KE: viftestøy fra hovedkort og strømforsyning, 12 V-oppgradering med buck-omformer, fare for statisk elektrisitet, Mainsail og Fluidd, større hotend-vifte og doble 5015-vifter"></a>
+<p class="note">Infografikkens «55 dB tomgang» er ikke bekreftet.</p>
+<h3 style="margin-top:36px">Tegneserien om Sindre og Mina</h3>
+<div class="gallery" tabindex="0" aria-label="Tegneserie, fem sider. Bla sidelengs.">
+<a href="assets/tegneserie-1.webp"><img loading="lazy" src="assets/tegneserie-1.webp" width="1500" height="844" alt="Side 1: Sindre plages av duren fra skriveren. Mina forklarer at viftene går på full fart på 24 volt."></a>
+<a href="assets/tegneserie-2.webp"><img loading="lazy" src="assets/tegneserie-2.webp" width="1500" height="844" alt="Side 2: Mina viser at større vifter kan gå saktere, og presenterer doble 5015-radialvifter."></a>
+<a href="assets/tegneserie-3.webp"><img loading="lazy" src="assets/tegneserie-3.webp" width="1500" height="844" alt="Side 3: En buck-omformer justeres til 12 volt med multimeter, og polariteten kontrolleres."></a>
+<a href="assets/tegneserie-4.webp"><img loading="lazy" src="assets/tegneserie-4.webp" width="1500" height="844" alt="Side 4: Skriveren får høyere føtter for bedre lufttilførsel under bunnen."></a>
+<a href="assets/tegneserie-5.webp"><img loading="lazy" src="assets/tegneserie-5.webp" width="1500" height="844" alt="Side 5: Skriveren går stille i stua, og Sindre får nattero."></a>
+</div>
+<p class="note">Bla sidelengs, og trykk på en side for å forstørre.</p>
+<h3 style="margin-top:36px">Lydsamtalen (ca. 25 minutter)</h3>
+<audio id="audio" controls preload="none" src="assets/samtale.m4a"></audio>
+<div class="chapters" id="chapters">
+<button type="button" data-t="120">02:00 Støykildene</button><button type="button" data-t="300">05:00 Klipper</button><button type="button" data-t="480">08:00 Akselerasjon</button><button type="button" data-t="660">11:00 24 V-viftene</button><button type="button" data-t="780">13:00 Buck-omformer</button><button type="button" data-t="1020">17:00 Skrivehodet</button><button type="button" data-t="1320">22:00 Oppsummering</button>
+</div>
+</section>
+
+<section id="hermes">
+<h2>Gi jobben til Hermes</h2>
+<p class="lead">For trinn 2: agenten undersøker og foreslår, du godkjenner.</p>
+<pre id="prompt">Du skal hjelpe meg å dempe støyen på min Ender-3 V3 KE (Klipper).
+1. Les bare først: finn fastvareversjon, printer.cfg, gcode_macro.cfg og om skriveren skriver ut. Ikke endre noe.
+2. Vis verdiene for max_accel, stealthchop_threshold, variable_fan0_min og MainBoardFan.
+3. Foreslå en sikkerhetskopi og en diff. Vent på mitt ja før du skriver til skriveren.
+4. Aldri endre, restarte eller flytte noe mens en utskrift pågår.
+5. Endre én ting av gangen, be meg prøveskrive, og gi kommandoen for å angre.
+6. Ikke rør varmeelementer, temperaturgrenser eller fastvare.
+Guide: https://tussienorway.github.io/3dprinter/</pre>
+<button type="button" class="btn" id="copy">Kopier prompten</button>
+</section>
+
+<section id="kilder" style="border:0">
+<h2>Kilder</h2>
+<p class="lead">Hentet 23. desember 2026. Forum- og delingssider er brukererfaringer, ikke produsentdokumentasjon.</p>
+<ol class="sources">
+<li id="k1">Creality Wiki, reservedeler: <a href="https://wiki.creality.com/en/ender-series/ender-3-v3-ke/parts-list">https://wiki.creality.com/en/ender-series/ender-3-v3-ke/parts-list</a></li>
+<li id="k2">Creality, produktside: <a href="https://www.creality.com/products/creality-ender-3-v3-ke">https://www.creality.com/products/creality-ender-3-v3-ke</a></li>
+<li id="k3">Creality, printer.cfg: <a href="https://github.com/CrealityOfficial/Ender-3_V3_KE_Klipper/blob/main/config/F005/printer.cfg">https://github.com/CrealityOfficial/Ender-3_V3_KE_Klipper/blob/main/config/F005/printer.cfg</a></li>
+<li id="k4">Creality, gcode_macro.cfg: <a href="https://github.com/CrealityOfficial/Ender-3_V3_KE_Klipper/blob/main/config/F005/gcode_macro.cfg">https://github.com/CrealityOfficial/Ender-3_V3_KE_Klipper/blob/main/config/F005/gcode_macro.cfg</a></li>
+<li id="k5">Hessburg.de, test av KE: <a href="https://hessburg.de/test-of-the-creality-ender-3-v3-ke/">https://hessburg.de/test-of-the-creality-ender-3-v3-ke/</a></li>
+<li id="k6">Klipper, TMC-drivere: <a href="https://www.klipper3d.org/TMC_Drivers.html">https://www.klipper3d.org/TMC_Drivers.html</a></li>
+<li id="k7">Creality, fastvare 1.1.0.12 og root: <a href="https://github.com/CrealityOfficial/Ender-3_V3_KE_Klipper/releases/tag/V1.1.0.12">https://github.com/CrealityOfficial/Ender-3_V3_KE_Klipper/releases/tag/V1.1.0.12</a></li>
+<li id="k8">Creality Helper Script: <a href="https://guilouz.github.io/Creality-Helper-Script-Wiki/helper-script/helper-script-installation/">https://guilouz.github.io/Creality-Helper-Script-Wiki/helper-script/helper-script-installation/</a></li>
+<li id="k9">Noctua NF-A4x10 24V: <a href="https://www.noctua.at/en/products/nf-a4x10-24v-pwm/specifications">https://www.noctua.at/en/products/nf-a4x10-24v-pwm/specifications</a></li>
+<li id="k10">Noctua NF-A6x25 FLX: <a href="https://www.noctua.at/en/products/nf-a6x25-flx/specifications">https://www.noctua.at/en/products/nf-a6x25-flx/specifications</a></li>
+<li id="k11">Reddit, vifter i PSU og hovedkort: <a href="https://www.reddit.com/r/Ender3V3KE/comments/18oekev/psu_mainboard_fans/">https://www.reddit.com/r/Ender3V3KE/comments/18oekev/psu_mainboard_fans/</a></li>
+<li id="k12">Reddit, hovedkortvifte som ikke stopper: <a href="https://www.reddit.com/r/Ender3V3KE/comments/1nfu2gh/ender_ke_fan_help/">https://www.reddit.com/r/Ender3V3KE/comments/1nfu2gh/ender_ke_fan_help/</a></li>
+<li id="k13">Printables, stille tomgang: <a href="https://www.printables.com/model/876409-final-updateender-3-v3-ke-silent-idle-fan-mod">https://www.printables.com/model/876409-final-updateender-3-v3-ke-silent-idle-fan-mod</a></li>
+<li id="k14">Printables, FatBurner: <a href="https://www.printables.com/model/887597-fatburner-ender-3-v3-ke-dual-5015-fan-cooling-syst">https://www.printables.com/model/887597-fatburner-ender-3-v3-ke-dual-5015-fan-cooling-syst</a></li>
+<li id="k15">Printables, 5015-kanal: <a href="https://www.printables.com/model/751714-ender-3-v3-ke-dual-5015-fan-duct">https://www.printables.com/model/751714-ender-3-v3-ke-dual-5015-fan-duct</a></li>
+<li id="k16">Printables, 40 mm-adaptere: <a href="https://www.printables.com/model/961862-creality-ender-3-v3-ke-40mm-fans-adapters">https://www.printables.com/model/961862-creality-ender-3-v3-ke-40mm-fans-adapters</a></li>
+<li id="k17">Nanopack, filamenttyper: <a href="https://nanopack.org/materials/3d-printing-filament-types/">https://nanopack.org/materials/3d-printing-filament-types/</a></li>
+<li id="k18">Reddit, lagre på Y-aksen: <a href="https://www.reddit.com/r/Ender3V3KE/comments/1ql0w48/polymer_bearings/">https://www.reddit.com/r/Ender3V3KE/comments/1ql0w48/polymer_bearings/</a></li>
+</ol>
+</section>
+</div>
+</main>
+<footer><div class="wrap">Uavhengig hobbyguide, ikke tilknyttet Creality. <a href="../">Tussie Norway</a></div></footer>
+
+<script>
+const A={
+idle:["Vifter i bunnen: hovedkort eller strømforsyning",'Test først om hovedkortviften stopper når du slår av <code>MainBoardFan</code> i Fluidd eller Mainsail. Gjør det kort, med kald og stillestående maskin. Durer det fortsatt, peker det mot strømforsyningen. <a href="#bunn">Se trinn 3</a>.'],
+hyl:["Viftene på skrivehodet",'Mistenk den lille hotend-viften og delkjølingen. Lytt om lyden endrer seg når du justerer delkjølingen: gjør den ikke det, er hotend-viften trolig synderen. Se <a href="#klipper">viftekalkulatoren</a> og <a href="#hode">trinn 4</a>.'],
+bord:["Y-aksen: lagre, stenger eller løse deler",'Skyv bordet forsiktig for hånd med skriveren av. Kjennes det ujevnt, sjekk skruer, stenger og smøring. Senk deretter akselerasjonen i <a href="#gratis">trinn 1</a>.'],
+motor:["Stepmotorene",'Begynn med lavere hastighet og akselerasjon i <a href="#gratis">trinn 1</a>. Er det fortsatt for mye, prøv stealthChop i <a href="#klipper">trinn 2</a>.']};
+const btns=[...document.querySelectorAll('.picker button')];
+btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed',x===b));const[t,p]=A[b.dataset.k];document.getElementById('answer').innerHTML='<h3>'+t+'</h3><p>'+p+'</p>';}));
+const fan=document.getElementById('fan');
+function calc(){const s=+fan.value,v=s?140+115*s/100:0,p=Math.round(v/255*100);
+document.getElementById('sv').textContent=s+' %';document.getElementById('pv').textContent=p+' %';document.getElementById('pb').style.width=p+'%';}
+fan.addEventListener('input',calc);calc();
+const boxes=[...document.querySelectorAll('#check input')];
+let saved=[];try{saved=JSON.parse(localStorage.getItem('ke-sjekk'))||[]}catch(e){}
+function prog(){document.getElementById('progress').textContent=boxes.filter(b=>b.checked).length+' av '+boxes.length+' utført';
+try{localStorage.setItem('ke-sjekk',JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}}
+boxes.forEach((b,i)=>{b.checked=!!saved[i];b.addEventListener('change',prog)});prog();
+const au=document.getElementById('audio');
+document.querySelectorAll('#chapters button').forEach(b=>b.addEventListener('click',()=>{const t=+b.dataset.t;
+const go=()=>{au.currentTime=t;au.play()};if(au.readyState>0)go();else{au.addEventListener('loadedmetadata',go,{once:true});au.load();}}));
+document.getElementById('copy').addEventListener('click',e=>{const t=document.getElementById('prompt').textContent;
+navigator.clipboard.writeText(t).then(()=>{e.target.textContent='Kopiert'},()=>{e.target.textContent='Marker teksten og kopier manuelt'});});
+</script>
+</body>
+</html>
