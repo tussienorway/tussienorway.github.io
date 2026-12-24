@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261205c">
+<link rel="stylesheet" href="css/design-system.css?v=20261224">
 <style>
   .hm-hero{background:linear-gradient(120deg,#16222E,#243447 65%,#75151E);color:#fff;padding:64px 0 48px}
   .hm-hero h1{color:#fff;max-width:900px;font-size:clamp(1.8rem,3.4vw,2.6rem)}
@@ -78,35 +79,49 @@
   <div class="wrap topbar-inner">
     <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
     <nav class="mainnav" aria-label="Hovedmeny">
-      <a href="ifc-arkitekt.html" style="color:#2E7D57;font-weight:700">AI IFC &amp; BIM-vask ↗</a>
-      <a href="studio.html" style="color:#f2b705;font-weight:700">Studio &amp; Romprogram ↗</a>
-      <a href="jev-arkitekt.html" style="color:#75151E;font-weight:700">Jev Regelmotor ↗</a>
-      <a href="egenskaper.html" style="color:#16222E;font-weight:700">Plattformkart</a>
-      <a href="hjelpemidler.html" aria-current="page" style="color:#16222E;font-weight:700">Hjelpemidler</a>
-      <a href="index.html#planlegger">Tomteplanlegger <span class="pill">AI</span></a>
-      <a href="index.html#kontakt">Kontakt</a>
+      <a href="index.html" class="nav-item">Tomteplanlegger</a>
+      <a href="studio.html" class="nav-item">Studio &amp; Romprogram</a>
+      <button type="button" class="nav-item" id="archToolsBtn" popovertarget="archToolsMenu" aria-expanded="false" aria-controls="archToolsMenu">Arkitektverktøy ▾</button>
     </nav>
-    <a href="index.html#kontakt" class="btn btn-red">Be om tilbud</a>
+    <a href="index.html#prosjektpakke" class="btn btn-red nav-cta">Prosjektpakke</a>
+    <button type="button" class="mobile-menu-btn" id="mobileNavBtn" popovertarget="mobileNavMenu" aria-expanded="false" aria-controls="mobileNavMenu" aria-label="Åpne meny">☰ Meny</button>
   </div>
+  <div id="archToolsMenu" class="nav-popover" popover="auto" role="menu" aria-label="Arkitektverktøy">
+    <a href="ifc-arkitekt.html" role="menuitem"><strong>✨ AI IFC &amp; BIM-vask</strong><span>Oppgrader rå Archicad/Revit-IFC til NS 3451</span></a>
+    <a href="jev-arkitekt.html" role="menuitem"><strong>⚖️ Jev Regelmotor</strong><span>PBL § 29-4, BYA, SAK10 &amp; arkitekt-brief</span></a>
+    <a href="egenskaper.html" role="menuitem"><strong>🗺️ Plattformkart</strong><span>32 egenskaper &amp; live API-status</span></a>
+    <a href="hjelpemidler.html" role="menuitem"><strong>🧰 Hjelpemidler &amp; Kalkulatorer</strong><span>88 verktøy, byggesøknad, dagslys &amp; transport</span></a>
+  </div>
+  <nav id="mobileNavMenu" class="mobile-drawer" popover="auto" aria-label="Mobilmeny">
+    <a href="index.html">📍 Tomteplanlegger</a>
+    <a href="studio.html">🏛️ Studio &amp; Romprogram</a>
+    <span class="drawer-group">Arkitektverktøy</span>
+    <a href="ifc-arkitekt.html">✨ AI IFC &amp; BIM-vask</a>
+    <a href="jev-arkitekt.html">⚖️ Jev Regelmotor</a>
+    <a href="egenskaper.html">🗺️ Plattformkart</a>
+    <a href="hjelpemidler.html">🧰 Hjelpemidler &amp; Kalkulatorer</a>
+    <span class="drawer-group">Deling &amp; Tilbud</span>
+    <a href="index.html#prosjektpakke" style="color:var(--red)">📦 Åpne Prosjektpakke</a>
+  </nav>
 </header>
 
 <section class="hm-hero">
   <div class="hm-wrap">
     <p class="eyebrow">Lindal Modul · Arkitektur</p>
     <h1>Hjelpemidler for programmene dere faktisk bruker</h1>
-    <p>75 verktøy, tillegg og oppslagsverk sortert etter program — fra pyRevit og Grasshopper til TEK17, NS 3940 og IFC-kontroll. Velg program, se hva det brukes til, og gå videre.</p>
+    <p>88 verktøy, tillegg og oppslagsverk sortert etter program — fra pyRevit og Grasshopper til TEK17, NS 3940:2023, NVE/NGU og byggesøknad. Velg fane eller bruk fagkalkulatorene under.</p>
   </div>
 </section>
 
 <main id="hovedinnhold" class="hm-body">
   <div class="hm-wrap">
     <div class="hm-toolbar">
-      <label class="hm-search"><span>⌕</span><input type="search" id="q" placeholder="Søk i alle 75 verktøy — f.eks. «IFC», «sol», «areal»" aria-label="Søk i verktøy"></label>
+      <label class="hm-search"><span>⌕</span><input type="search" id="q" placeholder="Søk i alle 88 verktøy — f.eks. «IFC», «sol», «SAK10», «NVE»" aria-label="Søk i verktøy"></label>
       <span class="hm-hint" id="hint">Søket går på tvers av alle faner</span>
     </div>
 
     <div class="tablist" role="tablist" aria-label="Programmer">
-      <button class="tab" role="tab" id="tab-revit" aria-controls="panel-revit" aria-selected="true" tabindex="0" data-slug="revit"><span class="tab-dot" style="background:#1c4e80"></span>Revit<span class="tab-count">10</span></button><button class="tab" role="tab" id="tab-archicad" aria-controls="panel-archicad" aria-selected="false" tabindex="-1" data-slug="archicad"><span class="tab-dot" style="background:#b45309"></span>Archicad<span class="tab-count">8</span></button><button class="tab" role="tab" id="tab-autocad" aria-controls="panel-autocad" aria-selected="false" tabindex="-1" data-slug="autocad"><span class="tab-dot" style="background:#4d87bd"></span>AutoCAD &amp; Civil 3D<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-sketchup" aria-controls="panel-sketchup" aria-selected="false" tabindex="-1" data-slug="sketchup"><span class="tab-dot" style="background:#b91c1c"></span>SketchUp<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-rhino" aria-controls="panel-rhino" aria-selected="false" tabindex="-1" data-slug="rhino"><span class="tab-dot" style="background:#7c3aed"></span>Rhino &amp; Grasshopper<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-apen-bim" aria-controls="panel-apen-bim" aria-selected="false" tabindex="-1" data-slug="apen-bim"><span class="tab-dot" style="background:#0f766e"></span>Blender &amp; åpen BIM<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-ifc" aria-controls="panel-ifc" aria-selected="false" tabindex="-1" data-slug="ifc"><span class="tab-dot" style="background:#334155"></span>IFC &amp; koordinering<span class="tab-count">8</span></button><button class="tab" role="tab" id="tab-norge" aria-controls="panel-norge" aria-selected="false" tabindex="-1" data-slug="norge"><span class="tab-dot" style="background:#166534"></span>Norsk plan, kart og regelverk<span class="tab-count">10</span></button><button class="tab" role="tab" id="tab-kalkyle" aria-controls="panel-kalkyle" aria-selected="false" tabindex="-1" data-slug="kalkyle"><span class="tab-dot" style="background:#92400e"></span>Kalkyle &amp; økonomi<span class="tab-count">3</span></button><button class="tab" role="tab" id="tab-energi" aria-controls="panel-energi" aria-selected="false" tabindex="-1" data-slug="energi"><span class="tab-dot" style="background:#0e7490"></span>Energi &amp; innemiljø<span class="tab-count">3</span></button><button class="tab" role="tab" id="tab-ai-mcp" aria-controls="panel-ai-mcp" aria-selected="false" tabindex="-1" data-slug="ai-mcp"><span class="tab-dot" style="background:#5b21b6"></span>AI &amp; MCP<span class="tab-count">7</span></button>
+      <button class="tab" role="tab" id="tab-revit" aria-controls="panel-revit" aria-selected="true" tabindex="0" data-slug="revit"><span class="tab-dot" style="background:#1c4e80"></span>Revit<span class="tab-count">10</span></button><button class="tab" role="tab" id="tab-archicad" aria-controls="panel-archicad" aria-selected="false" tabindex="-1" data-slug="archicad"><span class="tab-dot" style="background:#b45309"></span>Archicad<span class="tab-count">8</span></button><button class="tab" role="tab" id="tab-autocad" aria-controls="panel-autocad" aria-selected="false" tabindex="-1" data-slug="autocad"><span class="tab-dot" style="background:#4d87bd"></span>AutoCAD &amp; Civil 3D<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-sketchup" aria-controls="panel-sketchup" aria-selected="false" tabindex="-1" data-slug="sketchup"><span class="tab-dot" style="background:#b91c1c"></span>SketchUp<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-rhino" aria-controls="panel-rhino" aria-selected="false" tabindex="-1" data-slug="rhino"><span class="tab-dot" style="background:#7c3aed"></span>Rhino &amp; Grasshopper<span class="tab-count">7</span></button><button class="tab" role="tab" id="tab-apen-bim" aria-controls="panel-apen-bim" aria-selected="false" tabindex="-1" data-slug="apen-bim"><span class="tab-dot" style="background:#0f766e"></span>Blender &amp; åpen BIM<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-ifc" aria-controls="panel-ifc" aria-selected="false" tabindex="-1" data-slug="ifc"><span class="tab-dot" style="background:#334155"></span>IFC &amp; koordinering<span class="tab-count">8</span></button><button class="tab" role="tab" id="tab-norge" aria-controls="panel-norge" aria-selected="false" tabindex="-1" data-slug="norge"><span class="tab-dot" style="background:#166534"></span>Norsk plan, kart og regelverk<span class="tab-count">14</span></button><button class="tab" role="tab" id="tab-soknad" aria-controls="panel-soknad" aria-selected="false" tabindex="-1" data-slug="soknad"><span class="tab-dot" style="background:#75151E"></span>Byggesøknad &amp; SAK10<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-kalkyle" aria-controls="panel-kalkyle" aria-selected="false" tabindex="-1" data-slug="kalkyle"><span class="tab-dot" style="background:#92400e"></span>Kalkyle &amp; økonomi<span class="tab-count">3</span></button><button class="tab" role="tab" id="tab-energi" aria-controls="panel-energi" aria-selected="false" tabindex="-1" data-slug="energi"><span class="tab-dot" style="background:#0e7490"></span>Energi, LCA &amp; innemiljø<span class="tab-count">6</span></button><button class="tab" role="tab" id="tab-ai-mcp" aria-controls="panel-ai-mcp" aria-selected="false" tabindex="-1" data-slug="ai-mcp"><span class="tab-dot" style="background:#5b21b6"></span>AI &amp; MCP<span class="tab-count">7</span></button>
     </div>
 
     <div id="panels">
@@ -365,22 +380,66 @@
   <div class="tool-head"><h3>Byggforskserien (SINTEF)</h3><span class="lic paid">Abonnement</span></div>
   <p>Anvisninger for utførelse og fuktsikring. Det nærmeste du kommer en fasit på norsk byggeskikk.</p>
   <a class="tool-link" href="https://www.byggforsk.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
-</article><article class="tool" data-search="norsk standard – ns 3940 / ns 3451 betalt arealberegning (bra) og bygningsdelstabell. feil her gir feil i hver eneste mengde etterpå.">
-  <div class="tool-head"><h3>Norsk Standard – NS 3940 / NS 3451</h3><span class="lic paid">Betalt</span></div>
-  <p>Arealberegning (BRA) og bygningsdelstabell. Feil her gir feil i hver eneste mengde etterpå.</p>
+</article><article class="tool" data-search="norsk standard ns 3940:2023 ns 3451 betalt arealberegning bra-i bra-e bra-b tba bya og bygningsdelstabell. oppdatert utgave av ns 3940 skiller internt og eksternt bruksareal.">
+  <div class="tool-head"><h3>Norsk Standard – NS 3940:2023 / NS 3451</h3><span class="lic paid">Betalt</span></div>
+  <p>Arealberegning (BRA-i, BRA-e, BRA-b, TBA og BYA) og bygningsdelstabell. Feil her gir feil i både salgsoppgave og byggesak.</p>
   <a class="tool-link" href="https://www.standard.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
 </article><article class="tool" data-search="ambita infoland betalt grunnbok, eierhistorikk og heftelser samlet. nyttig ved tomtekjøp og nabokonflikter.">
   <div class="tool-head"><h3>Ambita Infoland</h3><span class="lic paid">Betalt</span></div>
   <p>Grunnbok, eierhistorikk og heftelser samlet. Nyttig ved tomtekjøp og nabokonflikter.</p>
   <a class="tool-link" href="https://www.ambita.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
-</article><article class="tool" data-search="miljødirektoratet – naturbase gratis naturtyper, arter og aktsomhetsområder. avgjør om tomta har en blokkering du ikke så på befaringen.">
-  <div class="tool-head"><h3>Miljødirektoratet – Naturbase</h3><span class="lic free">Gratis</span></div>
-  <p>Naturtyper, arter og aktsomhetsområder. Avgjør om tomta har en blokkering du ikke så på befaringen.</p>
+</article><article class="tool" data-search="miljødirektoratet naturbase veistoy støy gratis naturtyper, arter og strategisk støykartlegging. avgjør støy- og naturkrav før befaring.">
+  <div class="tool-head"><h3>Miljødirektoratet – Naturbase &amp; Støy</h3><span class="lic free">Gratis</span></div>
+  <p>Naturtyper, arter og strategiske støykart. Avgjør om tomta utløser støykrav eller naturhensyn etter TEK17 og T-1442.</p>
   <a class="tool-link" href="https://www.miljodirektoratet.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
-</article><article class="tool" data-search="arealplaner.no (norkart) gratis rask sjekk av reguleringsplan, planformål og eiendomsgrenser på kart — det raskeste svaret på «hva er tomta regulert til» før du bestiller planutskrift regulering planformål tomt kommuneplan">
-  <div class="tool-head"><h3>Arealplaner.no (Norkart)</h3><span class="lic free">Gratis</span></div>
-  <p>Rask sjekk av reguleringsplan, planformål og eiendomsgrenser på kart — det raskeste svaret på «hva er tomta regulert til» før du bestiller planutskrift.</p>
+</article><article class="tool" data-search="arealplaner.no norkart dibk nap gratis reguleringsplan, plankart og planbestemmelser samlet i dibk nasjonale arealplaner.">
+  <div class="tool-head"><h3>Arealplaner.no / DiBK NAP</h3><span class="lic free">Gratis</span></div>
+  <p>Rask sjekk av reguleringsplan, planformål og nasjonale arealplaner (WMS/kart) før prosjektering og byggesøknad.</p>
   <a class="tool-link" href="https://arealplaner.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="nve kvikkleire flomsone skredfare gratis temakart og aktsomhetsområder for kvikkleire, flom og skred etter tek17 kapittel 7.">
+  <div class="tool-head"><h3>NVE – Kvikkleire &amp; Flomsoner</h3><span class="lic free">Gratis</span></div>
+  <p>Nasjonale aktsomhetskart og flomsoner for sikkerhetsklasse F1–F3 og S1–S3 etter TEK17 kap. 7.</p>
+  <a class="tool-link" href="https://temakart.nve.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="ngu radonaktsomhet berggrunn løsmasser gratis kart over radonaktsomhet og løsmasser som styrer krav til radonsperre og grunnarbeid.">
+  <div class="tool-head"><h3>NGU – Radon &amp; Løsmasser</h3><span class="lic free">Gratis</span></div>
+  <p>Radonaktsomhet og løsmassekart fra Norges geologiske undersøkelse — avgjørende for fundamentering og TEK17 § 13-5.</p>
+  <a class="tool-link" href="https://geo.ngu.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="riksantikvaren askeladden kulturminnesok sefrak gratis kulturminner, vernestatus og sefrak-registreringer i nabolaget.">
+  <div class="tool-head"><h3>Riksantikvaren – Askeladden / Kulturminnesøk</h3><span class="lic free">Gratis</span></div>
+  <p>Fredede bygg, hensynssoner og SEFRAK-register — viktig for eldre bebyggelse og dispensasjonsrisiko.</p>
+  <a class="tool-link" href="https://www.kulturminnesok.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="statens vegvesen vegkart nvdb modultransport bruksforskriften gratis vegbredde, svingradius, bruklasser og spesialtransport fra fabrikk til tomt.">
+  <div class="tool-head"><h3>Statens vegvesen – Vegkart</h3><span class="lic free">Gratis</span></div>
+  <p>Sjekk vegbredde, bruksklasse og høydebegrensninger langs ruta før modulleveranse over 2,55 m.</p>
+  <a class="tool-link" href="https://vegkart.atlas.vegvesen.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article></div>
+</div>
+<div class="panel" role="tabpanel" id="panel-soknad" aria-labelledby="tab-soknad" hidden>
+  <p class="panel-sub">Digital byggesøknad, nabovarsling og komplett SAK10-prosess mot kommunen</p>
+  <div class="tools"><article class="tool" data-search="byggesøknaden.no fellestjenester bygg nabovarsel igangsettingstillatelse betalt digital byggesøknad for arkitekter og ansvarlige søkere med enkle nabovarsel og sjekk mot dibk.">
+  <div class="tool-head"><h3>Byggesøknaden</h3><span class="lic paid">Betalt</span></div>
+  <p>Komplett byggesøknadsløsning for ansvarlig søker: ett-trinns, ramme, IG, midlertidig brukstillatelse og elektronisk nabovarsel.</p>
+  <a class="tool-link" href="https://byggesoknaden.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="ebyggesøk pbl tiltak uten ansvarsrett privatperson arkitekt betalt/gratis digital søknadsportal koblet mot altinn og dibk.">
+  <div class="tool-head"><h3>eByggesøk</h3><span class="lic mix">Delvis gratis</span></div>
+  <p>Veiviser og digital innsending til kommunens saksbehandlingssystem via Altinn og Fellestjenester BYGG.</p>
+  <a class="tool-link" href="https://www.ebyggesok.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="eg byggsøk holte byggesøknad betalt mye brukt av arkitektkontor for nabovarsel, søknadskontroll og vedleggsliste.">
+  <div class="tool-head"><h3>EG Byggsøk</h3><span class="lic paid">Betalt</span></div>
+  <p>Profesjonelt søknadsverktøy for arkitekter og byggmestre med gjennomføringsplan, erklæring om ansvarsrett og Altinn-innsending.</p>
+  <a class="tool-link" href="https://egsoftware.com/no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="maks-søk byggesøknad holte arkitekt betalt sjekklister og byggesøknadsstøtte for komplette bolig- og næringsprosjekter.">
+  <div class="tool-head"><h3>MAKS-søk</h3><span class="lic paid">Betalt</span></div>
+  <p>Strukturert byggesøknadsverktøy med kvalitetssikrede sjekklister, gjennomføringsplaner og malbrev til kommune og naboer.</p>
+  <a class="tool-link" href="https://www.holte.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="dibk fellestjenester bygg veiviser byggeregler nabovarsel gratis offisiell portal og veivisere for tiltak unntatt søknadsplikt etter sak10 § 4-1.">
+  <div class="tool-head"><h3>DiBK – Fellestjenester &amp; Veivisere</h3><span class="lic free">Gratis</span></div>
+  <p>Offisielle veivisere for garasje/tilbygg etter SAK10 § 4-1 og datakrav til digital byggesøknad.</p>
+  <a class="tool-link" href="https://www.dibk.no/verktoy-og-veivisere/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="lovdata pbl sak10 tek17 gratis gjeldende lovtekst for plan- og bygningsloven, byggesaksforskriften og byggteknisk forskrift.">
+  <div class="tool-head"><h3>Lovdata – PBL, SAK10 &amp; TEK17</h3><span class="lic free">Gratis</span></div>
+  <p>Gjeldende lov- og forskriftstekst (§ 29-4 avstand, § 19-2 dispensasjon, § 6-2 høyde, § 13-7 dagslys).</p>
+  <a class="tool-link" href="https://lovdata.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
 </article></div>
 </div>
 <div class="panel" role="tabpanel" id="panel-kalkyle" aria-labelledby="tab-kalkyle" hidden>
@@ -412,6 +471,18 @@
   <div class="tool-head"><h3>EnergyPlus / OpenStudio</h3><span class="lic oss">Åpen kilde</span></div>
   <p>Åpen simuleringsmotor med skriptgrensesnitt. Gratis grunnlag når du vil automatisere dagslys- og energiberegninger i stedet for å taste i et skjema.</p>
   <a class="tool-link" href="https://openstudio.net/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="reduzer lca klimagassregnskap tek17 § 17-1 trebygg ns 3720 betalt klimagassregnskap direkte fra ifc og mengdeliste for norske bygg.">
+  <div class="tool-head"><h3>Reduzer (Klimagassregnskap)</h3><span class="lic paid">Betalt</span></div>
+  <p>Norsk verktøy for klimagassregnskap etter NS 3720 og TEK17 § 17-1 — spesielt viktig for tre- og modulbygg.</p>
+  <a class="tool-link" href="https://www.reduzer.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="one click lca klimagass epd ifc revit betalt automatisert lca-beregning med støtte for norske epd-er og breem.">
+  <div class="tool-head"><h3>One Click LCA</h3><span class="lic paid">Betalt</span></div>
+  <p>Internasjonal LCA-plattform med norske EPD-databaser og direkte import fra Revit og IFC.</p>
+  <a class="tool-link" href="https://oneclicklca.com/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
+</article><article class="tool" data-search="ns 8175 lydforhold tek17 § 13-6 akustikk leilighetsskiller lydklasse c betalt norsk standard for lydforhold i bygninger og utendørs støy.">
+  <div class="tool-head"><h3>Norsk Standard – NS 8175 (Lydforhold)</h3><span class="lic paid">Betalt</span></div>
+  <p>Lydklasse A–D for trinnlyd, luftlyd og utendørs veistøy — nøkkelstandard ved modulære leiligheter og tomannsboliger.</p>
+  <a class="tool-link" href="https://www.standard.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
 </article></div></div>
             <div class="panel" role="tabpanel" id="panel-ai-mcp" aria-labelledby="tab-ai-mcp" hidden>
   <p class="panel-sub">MCP er broen mellom en AI-klient og Revit: serveren kjører lokalt på maskinen din, Revit må være åpen, og modellen ser bare de verktøyene du har gitt den. <strong>Les-verktøy er trygt; skrive-verktøy kan endre modellen</strong> — start med Read, ta en kopi av prosjektet før du slår på Write, og vær klar over at modellinnhold sendes til skyleverandøren når klienten er ChatGPT eller Claude.</p>
@@ -451,6 +522,31 @@
       <div class="panel" id="panel-search" hidden><p class="panel-sub" id="search-sub"></p><div class="tools" id="search-tools"></div><p class="empty" id="empty" hidden>Ingen treff. Prøv «Revit», «IFC», «sol» eller «areal».</p></div>
     </div>
 
+    <section id="fagkalkulatorer" style="margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 6px 20px rgba(0,0,0,.04)">
+      <h2 style="margin:0 0 6px;font:700 1.25rem 'Roboto Slab',serif;color:#141615">Innebygde norske fagkalkulatorer</h2>
+      <p style="margin:0 0 18px;font-size:.9rem;color:#555e66">Umiddelbar før-kontroll i nettleseren basert på TEK17 § 13-7, Vegvesenets bruksforskrift kap. 5 og SAK10 § 4-1.</p>
+      <div class="tools" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+        <article class="calc-card" style="border:1px solid var(--line);border-radius:12px;padding:16px;background:#faf9f6">
+          <div class="tool-head"><h3>☀ TEK17 § 13-7 Dagslys</h3><span class="lic free">Kalkulator</span></div>
+          <label style="display:block;font-size:.8rem;margin:6px 0">Romareal A (m²)<input id="calcDayArea" type="number" min="4" max="200" value="28" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d4d4d8;border-radius:6px"></label>
+          <label style="display:block;font-size:.8rem;margin:6px 0">Lystransmisjon glass (LT)<input id="calcDayLt" type="number" min="0.3" max="0.9" step="0.05" value="0.7" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d4d4d8;border-radius:6px"></label>
+          <div id="calcDayOut" style="margin-top:8px;font-size:.84rem;font-weight:700;color:#1B3024"></div>
+        </article>
+        <article class="calc-card" style="border:1px solid var(--line);border-radius:12px;padding:16px;background:#faf9f6">
+          <div class="tool-head"><h3>🚛 Modultransport &amp; Kran</h3><span class="lic free">Kalkulator</span></div>
+          <label style="display:block;font-size:.8rem;margin:6px 0">Modulbredde (m)<input id="calcTrWidth" type="number" min="2.2" max="4.5" step="0.05" value="3.9" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d4d4d8;border-radius:6px"></label>
+          <label style="display:block;font-size:.8rem;margin:6px 0">Avstand fra kjørbar vei (m)<input id="calcTrRoad" type="number" min="2" max="80" step="1" value="14" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d4d4d8;border-radius:6px"></label>
+          <div id="calcTrOut" style="margin-top:8px;font-size:.84rem;font-weight:700;color:#1B3024"></div>
+        </article>
+        <article class="calc-card" style="border:1px solid var(--line);border-radius:12px;padding:16px;background:#faf9f6">
+          <div class="tool-head"><h3>📋 SAK10 Søknadsplikt</h3><span class="lic free">Veiviser</span></div>
+          <label style="display:block;font-size:.8rem;margin:6px 0">Tilbygg / frittliggende areal (m²)<input id="calcSakArea" type="number" min="5" max="150" value="35" style="width:100%;padding:7px;margin-top:3px;border:1px solid #d4d4d8;border-radius:6px"></label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:.8rem;margin:8px 0"><input id="calcSakHab" type="checkbox" checked> Varig opphold / beboelse</label>
+          <div id="calcSakOut" style="margin-top:8px;font-size:.84rem;font-weight:700;color:#1B3024"></div>
+        </article>
+      </div>
+    </section>
+
     <div class="hm-note">
       <strong>Om listen.</strong> Utvalget er verktøy norske arkitektkontor faktisk bruker i dag, med vekt på det som er gratis eller har en gratis inngang.
       Lenkene ble sjekket automatisk 5. desember 2026; enkelte nettsteder (Autodesk, BIMobject, Graphisoft) blokkerer automatiske forespørsler og kan svare 403 uten at lenken er død.
@@ -466,6 +562,8 @@
   </div>
 </footer>
 
+<script src="js/nav.js?v=20261224"></script>
+<script src="js/regulation.js?v=20261224"></script>
 <script>
 (function () {
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
@@ -594,6 +692,35 @@
   if (start && document.getElementById('panel-' + start)) selectTab(start);
   else selectTab(tabs[0].dataset.slug);
   updateStripHint();
+
+  function updateCalcs() {
+    if (typeof Regulation === 'undefined') return;
+    var dayArea = Number(document.getElementById('calcDayArea')?.value || 28);
+    var dayLt = Number(document.getElementById('calcDayLt')?.value || 0.7);
+    var dRes = Regulation.evaluateDaylight({ rooms: [{ name: 'Rom', area: dayArea }], lt: dayLt });
+    var dayOut = document.getElementById('calcDayOut');
+    if (dayOut && dRes.rooms[0]) dayOut.textContent = 'Minste glassareal: ' + dRes.rooms[0].requiredGlassM2 + ' m²';
+
+    var trW = Number(document.getElementById('calcTrWidth')?.value || 3.9);
+    var trR = Number(document.getElementById('calcTrRoad')?.value || 14);
+    var trRes = Regulation.evaluateTransportAndCrane({ moduleWidthM: trW, roadDistM: trR, slopeM: 1.5 });
+    var trOut = document.getElementById('calcTrOut');
+    if (trOut) trOut.textContent = trRes.transportLabel + ' · ' + trRes.recommendedDelivery;
+
+    var sakA = Number(document.getElementById('calcSakArea')?.value || 35);
+    var sakH = Boolean(document.getElementById('calcSakHab')?.checked);
+    var sakRes = Regulation.evaluateFeasibility({
+      scenario: 'tilbygg', plotAreaSqm: 850, existingByaSqm: 110, maxByaPct: 30,
+      maxGesims: 6.5, maxMone: 8.5, habitable: sakH, proposedByaSqm: sakA
+    });
+    var sakOut = document.getElementById('calcSakOut');
+    if (sakOut) sakOut.textContent = sakRes.permitSummary || 'Søknadspliktig etter PBL § 20-1';
+  }
+  ['calcDayArea', 'calcDayLt', 'calcTrWidth', 'calcTrRoad', 'calcSakArea', 'calcSakHab'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener('input', updateCalcs); el.addEventListener('change', updateCalcs); }
+  });
+  updateCalcs();
 })();
 </script>
 </body>

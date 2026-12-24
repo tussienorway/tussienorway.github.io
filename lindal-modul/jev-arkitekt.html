@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261205c">
+<link rel="stylesheet" href="css/design-system.css?v=20261224">
 <style>
   :root {
     --red: #75151E;
@@ -385,15 +386,30 @@
   <div class="wrap topbar-inner">
     <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
     <nav class="mainnav" aria-label="Hovedmeny">
-      <a href="index.html">← Tilbake til forsiden</a>
-      <a href="ifc-arkitekt.html" style="color: #2E7D57; font-weight: 700;">AI IFC &amp; BIM-vask ↗</a>
-      <a href="studio.html" style="color: #f2b705; font-weight: 700;">Studio &amp; Romprogram ↗</a>
-      <a href="jev-arkitekt.html" aria-current="page" style="color: #75151E; font-weight: 700;">Jev Regelmotor</a>
-      <a href="egenskaper.html" style="color:#16222E;font-weight:700;">Plattformkart</a>
-      <a href="hjelpemidler.html">Hjelpemidler</a>
+      <a href="index.html" class="nav-item">Tomteplanlegger</a>
+      <a href="studio.html" class="nav-item">Studio &amp; Romprogram</a>
+      <button type="button" class="nav-item" id="archToolsBtn" popovertarget="archToolsMenu" aria-expanded="false" aria-controls="archToolsMenu">Arkitektverktøy ▾</button>
     </nav>
-    <a href="index.html#kontakt" class="btn btn-red">Be om tilbud</a>
+    <a href="index.html#prosjektpakke" class="btn btn-red nav-cta">Prosjektpakke</a>
+    <button type="button" class="mobile-menu-btn" id="mobileNavBtn" popovertarget="mobileNavMenu" aria-expanded="false" aria-controls="mobileNavMenu" aria-label="Åpne meny">☰ Meny</button>
   </div>
+  <div id="archToolsMenu" class="nav-popover" popover="auto" role="menu" aria-label="Arkitektverktøy">
+    <a href="ifc-arkitekt.html" role="menuitem"><strong>✨ AI IFC &amp; BIM-vask</strong><span>Oppgrader rå Archicad/Revit-IFC til NS 3451</span></a>
+    <a href="jev-arkitekt.html" role="menuitem"><strong>⚖️ Jev Regelmotor</strong><span>PBL § 29-4, BYA, SAK10 &amp; arkitekt-brief</span></a>
+    <a href="egenskaper.html" role="menuitem"><strong>🗺️ Plattformkart</strong><span>32 egenskaper &amp; live API-status</span></a>
+    <a href="hjelpemidler.html" role="menuitem"><strong>🧰 Hjelpemidler &amp; Kalkulatorer</strong><span>88 verktøy, byggesøknad, dagslys &amp; transport</span></a>
+  </div>
+  <nav id="mobileNavMenu" class="mobile-drawer" popover="auto" aria-label="Mobilmeny">
+    <a href="index.html">📍 Tomteplanlegger</a>
+    <a href="studio.html">🏛️ Studio &amp; Romprogram</a>
+    <span class="drawer-group">Arkitektverktøy</span>
+    <a href="ifc-arkitekt.html">✨ AI IFC &amp; BIM-vask</a>
+    <a href="jev-arkitekt.html">⚖️ Jev Regelmotor</a>
+    <a href="egenskaper.html">🗺️ Plattformkart</a>
+    <a href="hjelpemidler.html">🧰 Hjelpemidler &amp; Kalkulatorer</a>
+    <span class="drawer-group">Deling &amp; Tilbud</span>
+    <a href="index.html#prosjektpakke" style="color:var(--red)">📦 Åpne Prosjektpakke</a>
+  </nav>
 </header>
 
 <section class="jev-hero">
@@ -527,6 +543,33 @@
       </article>
     </section>
 
+    <!-- STEG 3B: NS 3940:2023, TRANSPORT/KRAN & NABODOKUMENTER -->
+    <section class="jev-card" id="jevProTools" style="margin-top: 20px;">
+      <h2>3b. Arkitektverktøy · NS 3940:2023, Transport &amp; Nabodokumenter</h2>
+      <div class="panels-grid" style="margin-top:12px">
+        <div>
+          <span class="panel-badge badge-det">NS 3940:2023 Areal</span>
+          <table class="kv-table" id="ns3940Summary"></table>
+        </div>
+        <div>
+          <span class="panel-badge badge-jev">Vegvesenet kap. 5 &amp; Kran</span>
+          <div class="ctrl-item" style="margin-bottom:10px">
+            <label for="inpModW">Modulbredde <span class="val" id="valModW">3.9 m</span></label>
+            <input type="range" id="inpModW" min="2.4" max="4.5" step="0.05" value="3.9">
+          </div>
+          <div id="transportSummary" style="font-size:13.5px;line-height:1.5"></div>
+        </div>
+        <div>
+          <span class="panel-badge badge-api">PBL § 29-4 / § 21-3</span>
+          <textarea class="brief-box" id="neighborDocPreview" readonly style="min-height:140px;font-size:12px"></textarea>
+          <div class="brief-actions">
+            <button type="button" class="btn btn-ghost small" id="copyNeighborDocBtn">Kopier nabovarsel / samtykke</button>
+            <span id="copyNeighborStatus" aria-live="polite" style="font-size:12.5px;color:#16a34a;font-weight:600"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- STEG 4: FERDIG ARKITEKT-BRIEF -->
     <section class="jev-card" style="margin-top: 20px;">
       <h2>4. Ferdig arkitekt-brief til Lindal Modul</h2>
@@ -548,7 +591,10 @@
   </div>
 </footer>
 
+<script src="js/nav.js?v=20261224"></script>
+<script src="js/project-store.js?v=20261224"></script>
+<script src="js/regulation.js?v=20261224"></script>
 <script src="js/data.js"></script>
-<script src="js/jev-demo.js"></script>
+<script src="js/jev-demo.js?v=20261224"></script>
 </body>
 </html>

@@ -8,3 +8,4 @@ __pycache__/
 .pytest_cache/
 .ai_state_log.md
 tests/
+.scratch/

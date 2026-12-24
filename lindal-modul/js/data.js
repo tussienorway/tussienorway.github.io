@@ -196,5 +196,103 @@ const Data = (() => {
     return max ? out.slice(0, max) : out;
   }
 
-  return { searchAddress, reverse, parcel, neighbours, buildings, heights, surroundings };
+  /* ---------- Norske faresoner, radon, støy og regulerings-WMS ---------- */
+  const WMS_LAYERS = {
+    dibkPlan: {
+      url: 'https://nap.ft.dibk.no/services/wms/reguleringsplaner/',
+      layers: 'reguleringsplaner'
+    },
+    raKultur: {
+      url: 'https://kart.ra.no/wms/kulturmiljoer',
+      layers: 'Kulturmiljoer'
+    }
+  };
+
+  async function fetchJsonTimed(url, timeoutMs = 4500) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const r = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (!r.ok) throw new Error(`${r.status}`);
+      return await r.json();
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  async function hazards(lat, lon) {
+    const d = 0.0015;
+    const bbox = `${(lon - d).toFixed(6)},${(lat - d).toFixed(6)},${(lon + d).toFixed(6)},${(lat + d).toFixed(6)}`;
+    const idParams = `geometry=${lon},${lat}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=5&mapExtent=${bbox}&imageDisplay=400,400,96&returnGeometry=false&f=json`;
+
+    const [kvikkRes, flomRes, skredRes, radonRes, stoyRes] = await Promise.allSettled([
+      fetchJsonTimed(`https://kart.nve.no/enterprise/rest/services/KvikkleireskredAktsomhet/MapServer/identify?${idParams}`),
+      fetchJsonTimed(`https://kart.nve.no/enterprise/rest/services/Flomsoner2/MapServer/identify?${idParams}`),
+      fetchJsonTimed(`https://kart.nve.no/enterprise/rest/services/Skredfaresoner/MapServer/identify?${idParams}`),
+      fetchJsonTimed(`https://geo.ngu.no/api/features/radonaktsomhet/collections/radonaktsomhet/items?bbox=${bbox}&limit=3&f=json`),
+      fetchJsonTimed(`https://kart3.miljodirektoratet.no/arcgis/rest/services/stoy/stoykart_strategisk_veg/MapServer/identify?geometry=${lon},${lat}&geometryType=esriGeometryPoint&sr=4326&layers=all:7&tolerance=5&mapExtent=${bbox}&imageDisplay=400,400,96&returnGeometry=false&f=json`)
+    ]);
+
+    let quickClay = { status: 'unavailable', hit: false, detail: 'NVE svarte ikke', label: 'NVE svarte ikke' };
+    if (kvikkRes.status === 'fulfilled') {
+      const results = kvikkRes.value?.results || [];
+      const zoneHits = results.filter(r => !/dekning/i.test(r.layerName || '') || /funn/i.test(r.attributes?.dekning || ''));
+      const hit = results.some(r => !/dekning/i.test(r.layerName || ''));
+      const hasCoverage = results.some(r => /dekning/i.test(r.layerName || ''));
+      const detail = hit
+        ? `Treff i NVE kvikkleire-/aktsomhetssone (${zoneHits.map(z => z.attributes?.faregrad || z.layerName).filter(Boolean).join(', ')})`
+        : (hasCoverage ? 'Kartlagt område — ingen kvikkleiresone på punktet' : 'Ingen registrert kvikkleirefare');
+      quickClay = { status: 'ok', hit, detail, label: detail };
+    }
+
+    let flood = { status: 'unavailable', hit: false, detail: 'NVE Flom svarte ikke', label: 'NVE Flom svarte ikke' };
+    if (flomRes.status === 'fulfilled') {
+      const results = flomRes.value?.results || [];
+      const hit = results.length > 0;
+      const detail = hit
+        ? `Treff i NVE flomsone (${results[0].layerName || 'flom'})`
+        : 'Utenfor kartlagt flomsone (NVE)';
+      flood = { status: 'ok', hit, detail, label: detail };
+    }
+
+    let landslide = { status: 'unavailable', hit: false, detail: 'NVE Skred svarte ikke', label: 'NVE Skred svarte ikke' };
+    if (skredRes.status === 'fulfilled') {
+      const results = skredRes.value?.results || [];
+      const hit = results.length > 0;
+      const detail = hit
+        ? `Treff i NVE skredfaresone (${results[0].layerName || 'skred'})`
+        : 'Utenfor kartlagt skredfaresone (NVE)';
+      landslide = { status: 'ok', hit, detail, label: detail };
+    }
+
+    let radon = { status: 'unavailable', level: 'ukjent', isHigh: false, detail: 'NGU svarte ikke', label: 'NGU svarte ikke' };
+    if (radonRes.status === 'fulfilled') {
+      const feats = radonRes.value?.features || [];
+      const grad = feats[0]?.properties?.radonAktsomhetGrad || 'ukjent';
+      const level = String(grad).toLowerCase();
+      const detail = feats.length ? `NGU Radonaktsomhet: ${grad}` : 'Ingen registrert radon-klasse i punktet';
+      radon = { status: 'ok', level, isHigh: /hoy|høy|saerlig|særlig/.test(level), detail, label: detail };
+    }
+
+    let noise = { status: 'unavailable', hit: false, zone: 'ukjent', dbRange: '', detail: 'Miljødirektoratet svarte ikke', label: 'Miljødirektoratet svarte ikke' };
+    if (stoyRes.status === 'fulfilled') {
+      const results = stoyRes.value?.results || [];
+      const cat = results[0]?.attributes?.category || '';
+      const m = String(cat).match(/Lden(\d{2})(\d{2})?/i);
+      if (m) {
+        const low = Number(m[1]);
+        const hi = m[2] ? Number(m[2]) : low + 5;
+        const zone = low >= 65 ? 'rød' : 'gul';
+        const detail = `T-1442 ${zone} veitrafikk-støysone (${low}–${hi} dB Lden)`;
+        noise = { status: 'ok', hit: true, zone, dbRange: `${low}–${hi} dB Lden`, detail, label: detail };
+      } else {
+        const detail = 'Utenfor kartlagt vegstøysone (> 55 dB)';
+        noise = { status: 'ok', hit: false, zone: 'grønn', dbRange: '< 55 dB', detail, label: detail };
+      }
+    }
+
+    return { quickClay, flood, landslide, radon, noise };
+  }
+
+  return { searchAddress, reverse, parcel, neighbours, buildings, heights, surroundings, hazards, WMS_LAYERS };
 })();

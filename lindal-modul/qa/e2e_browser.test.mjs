@@ -177,7 +177,7 @@ class CDP {
   errors() {
     return this.events.filter(e =>
       e.method === 'Runtime.exceptionThrown' ||
-      (e.method === 'Log.entryAdded' && e.params?.entry?.level === 'error' && !/overpass|504|429/i.test(e.params.entry.text || ''))
+      (e.method === 'Log.entryAdded' && e.params?.entry?.level === 'error' && !/overpass/i.test((e.params.entry.url || '') + ' ' + (e.params.entry.text || '')))
     );
   }
 }
@@ -334,6 +334,55 @@ test('Real Browser E2E Suite (Headless Chromium/Edge via CDP)', { skip: !BROWSER
       const sunTxt = await cdp.js(`document.getElementById('sunInfo').innerText`);
       assert.ok(sunTxt.includes('Soltimer terrasse'), 'Solinfo skal oppdateres');
 
+      // DXF & GeoJSON eksport fra Steg 4
+      await cdp.js(`(() => {
+        document.getElementById('btnExportDXF').click();
+        document.getElementById('btnExportGeoJSON').click();
+      })()`);
+      await cdp.waitFor(`window.__e2eDownloads.some(d => d.filename.endsWith('.dxf')) && window.__e2eDownloads.some(d => d.filename.endsWith('.geojson'))`, 5000);
+      const dxfDl = await cdp.js(`window.__e2eDownloads.find(d => d.filename.endsWith('.dxf'))`);
+      const geoDl = await cdp.js(`window.__e2eDownloads.find(d => d.filename.endsWith('.geojson'))`);
+      assert.ok(dxfDl.text.includes('TEIG_GRENSE') && dxfDl.text.includes('TERRENG_DTM1') && dxfDl.text.includes('EOF'), 'DXF skal inneholde TEIG_GRENSE, TERRENG_DTM1 og EOF');
+      assert.equal(JSON.parse(geoDl.text).type, 'FeatureCollection', 'GeoJSON skal være FeatureCollection');
+
+      // Reguleringsplan WMS-toggle
+      await cdp.js(`document.getElementById('layerPlan').click()`);
+      assert.equal(await cdp.js(`document.getElementById('layerPlan').classList.contains('active')`), true);
+      await cdp.js(`document.getElementById('layerPlan').click()`);
+
+      // 3D-tomteviser: prøv veksling til 3D og tilbake til 2D uten JS-feil
+      await cdp.js(`document.getElementById('view3D').click()`);
+      await new Promise(r => setTimeout(r, 250));
+      const modeState = await cdp.js(`({
+        threeLoaded: typeof window.THREE !== 'undefined',
+        view3dActive: document.getElementById('view3D').classList.contains('active'),
+        wrapHidden: document.getElementById('terrain3dWrap').classList.contains('hidden')
+      })`);
+      assert.equal(modeState.threeLoaded, true, 'Lokal three.min.js skal være lastet');
+      if (modeState.view3dActive) {
+        assert.equal(modeState.wrapHidden, false, '3D-beholder skal vises når WebGL er aktivt');
+        await cdp.js(`document.getElementById('view2D').click()`);
+        assert.equal(await cdp.js(`document.getElementById('terrain3dWrap').classList.contains('hidden')`), true);
+      }
+
+      // Prosjektpakke native <dialog> + Delbar tomtelenke
+      await cdp.js(`document.getElementById('btnOpenPackage').click()`);
+      const pkgState = await cdp.js(`(() => {
+        const dlg = document.getElementById('prosjektpakkeDialog');
+        const url = document.getElementById('pkgShareUrl').value;
+        const brief = document.getElementById('pkgBriefText').value;
+        return { open: dlg.open, url, hasBrief: brief.length > 40 };
+      })()`);
+      assert.equal(pkgState.open, true, 'Prosjektpakke <dialog> skal åpne med showModal()');
+      assert.ok(pkgState.url.includes('#p='), 'Prosjektpakke skal generere Delbar tomtelenke');
+      assert.equal(pkgState.hasBrief, true);
+      await cdp.js(`document.getElementById('pkgCloseBtn').click()`);
+      assert.equal(await cdp.js(`document.getElementById('prosjektpakkeDialog').open`), false);
+
+      // Delbar tomtelenke: last siden på nytt med #p= hash og bekreft gjenoppretting
+      await cdp.goto(pkgState.url, 600);
+      await cdp.waitFor(`document.getElementById('liveFacts').innerText.includes('Gnr/bnr')`, 12000);
+
       await cdp.js(`document.getElementById('btnReport').click()`);
       const reportHtml = await cdp.js(`document.getElementById('report').innerHTML`);
       assert.ok(reportHtml.includes('Tomterapport') && reportHtml.includes('<svg'), 'Tomterapport skal generere SVG-skisse');
@@ -482,14 +531,22 @@ test('Real Browser E2E Suite (Headless Chromium/Edge via CDP)', { skip: !BROWSER
       assert.ok(savedTxt.includes('Grenstøl'));
       const ifcDl = await cdp.js(`window.__e2eDownloads[0]`);
       assert.ok(ifcDl.text.includes('IFCSPACE(') && ifcDl.text.includes('Vinterhage'));
+      const studioDaylight = await cdp.js(`({
+        badges: document.querySelectorAll('.room-daylight-badge').length,
+        summary: document.getElementById('studioDaylightSummary').innerText
+      })`);
+      assert.ok(studioDaylight.badges >= 1 && studioDaylight.summary.includes('TEK17 § 13-7') && !studioDaylight.summary.includes('undefined'), 'Studio skal vise TEK17 § 13-7 dagslyskrav');
     });
 
-    await t.test('7. hjelpemidler.html & egenskaper.html: Tastaturfaner, søk, Escape og live API-sjekk', async () => {
+    await t.test('7. hjelpemidler.html & egenskaper.html: Tastaturfaner, søk, fagkalkulatorer & live faredata', async () => {
       await cdp.goto(`${base}/hjelpemidler.html`, 500);
       const tabCount = await cdp.js(`document.querySelectorAll('[role="tab"]').length`);
       const toolCount = await cdp.js(`document.querySelectorAll('.tool').length`);
-      assert.equal(tabCount, 11);
-      assert.equal(toolCount, 75);
+      assert.equal(tabCount, 12);
+      assert.equal(toolCount, 88);
+
+      const calcDayTxt = await cdp.js(`document.getElementById('calcDayOut').innerText`);
+      assert.ok(calcDayTxt.includes('2.8 m²'), `Forventet 2.8 m² dagslysflate for 28 m² / 0.7 LT, fikk: ${calcDayTxt}`);
 
       // Tastaturnavigasjon ArrowRight fra Revit til Archicad
       await cdp.js(`(() => {
@@ -518,10 +575,12 @@ test('Real Browser E2E Suite (Headless Chromium/Edge via CDP)', { skip: !BROWSER
       const liveSummary = await cdp.js(`({
         sum: document.getElementById('liveSum').innerText,
         fails: document.querySelectorAll('#liveGrid .lv.fail').length,
-        oks: document.querySelectorAll('#liveGrid .lv.ok').length
+        oks: document.querySelectorAll('#liveGrid .lv.ok').length,
+        hazTxt: document.getElementById('lv-hazards')?.innerText || ''
       })`);
       assert.equal(liveSummary.fails, 0, `Ingen påkrevde Kartverket-kilder skal feile: ${liveSummary.sum}`);
       assert.ok(liveSummary.oks >= 5, `Forventet >=5 OK kilder, fikk ${liveSummary.oks} (${liveSummary.sum})`);
+      assert.ok(!liveSummary.hazTxt.includes('undefined'), `Faredata skal ikke vise undefined: ${liveSummary.hazTxt}`);
     });
   } finally {
     try { ws.close(); } catch {}

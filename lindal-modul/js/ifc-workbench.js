@@ -238,7 +238,13 @@
 
   function runAiClean() {
     const targetSchema = $('selTargetSchema')?.value || 'IFC2X3';
-    const res = IfcEngine.enhanceIFC(currentIfcText, { targetSchema });
+    const saved = typeof ProjectStore !== 'undefined' ? ProjectStore.load() : null;
+    const res = IfcEngine.enhanceIFC(currentIfcText, {
+      targetSchema,
+      lat: saved?.address?.lat,
+      lon: saved?.address?.lon,
+      projectName: saved?.address?.text || undefined
+    });
     if (!res.valid) {
       showStatus('Kunne ikke vaske filen: ' + (res.error || 'Ugyldig STEP-format'));
       return;

@@ -287,12 +287,28 @@
 .warn .ic{box-shadow:0 0 0 3px rgba(192,138,30,.15)}
 .bad .ic{box-shadow:0 0 0 3px rgba(179,38,47,.15)}
 
-/* ---------- Kart ---------- */
+/* ---------- Kart & 3D-tomt ---------- */
 .map-wrap{
   position:relative;
   background:#DCE3E9;
+  overflow:hidden;
 }
-#map{position:absolute;inset:0;background:#DCE3E9}
+#map{position:absolute;inset:0;background:#DCE3E9;z-index:1}
+.terrain-3d-wrap{
+  position:absolute;inset:0;z-index:2;
+  background:#dce8f2;
+}
+.terrain-3d-wrap.hidden{display:none!important}
+.terrain-3d-hud{
+  position:absolute;left:16px;top:16px;z-index:5;
+  background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--glass-border);border-radius:12px;padding:8px 12px;
+  font-size:.74rem;color:var(--ink);box-shadow:var(--shadow-sm);
+  pointer-events:none;
+}
+.map-tools{z-index:10;display:flex;align-items:center;gap:2px}
+.map-tools-sep{width:1px;height:18px;background:rgba(27,48,36,.18);margin:0 4px}
+.compass,.legend,.kart-badge,.toast{z-index:10}
 /* Premium kartfølelse: kjølig, lett desaturert tone */
 #map .leaflet-tile-pane{
   filter:saturate(.82) brightness(1.04) contrast(.96);

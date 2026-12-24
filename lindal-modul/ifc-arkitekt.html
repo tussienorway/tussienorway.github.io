@@ -26,6 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261205c">
+<link rel="stylesheet" href="css/design-system.css?v=20261224">
 <style>
   .ifc-hero {
     background: linear-gradient(135deg, #18222d 0%, #2b1418 60%, #75151E 100%);
@@ -391,15 +392,30 @@
   <div class="wrap topbar-inner">
     <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
     <nav class="mainnav" aria-label="Hovedmeny">
-      <a href="index.html">← Tomteplanlegger</a>
-      <a href="ifc-arkitekt.html" aria-current="page" style="color: #75151E; font-weight: 700;">AI IFC &amp; BIM-vask</a>
-      <a href="studio.html" style="color: #b86b43; font-weight: 700;">Studio &amp; Romprogram ↗</a>
-      <a href="jev-arkitekt.html">Jev Regelmotor ↗</a>
-      <a href="egenskaper.html" style="color:#16222E;font-weight:700;">Plattformkart</a>
-      <a href="hjelpemidler.html">Hjelpemidler</a>
+      <a href="index.html" class="nav-item">Tomteplanlegger</a>
+      <a href="studio.html" class="nav-item">Studio &amp; Romprogram</a>
+      <button type="button" class="nav-item" id="archToolsBtn" popovertarget="archToolsMenu" aria-expanded="false" aria-controls="archToolsMenu">Arkitektverktøy ▾</button>
     </nav>
-    <a href="index.html#kontakt" class="btn btn-red">Kontakt arkitekt</a>
+    <a href="index.html#prosjektpakke" class="btn btn-red nav-cta">Prosjektpakke</a>
+    <button type="button" class="mobile-menu-btn" id="mobileNavBtn" popovertarget="mobileNavMenu" aria-expanded="false" aria-controls="mobileNavMenu" aria-label="Åpne meny">☰ Meny</button>
   </div>
+  <div id="archToolsMenu" class="nav-popover" popover="auto" role="menu" aria-label="Arkitektverktøy">
+    <a href="ifc-arkitekt.html" role="menuitem"><strong>✨ AI IFC &amp; BIM-vask</strong><span>Oppgrader rå Archicad/Revit-IFC til NS 3451</span></a>
+    <a href="jev-arkitekt.html" role="menuitem"><strong>⚖️ Jev Regelmotor</strong><span>PBL § 29-4, BYA, SAK10 &amp; arkitekt-brief</span></a>
+    <a href="egenskaper.html" role="menuitem"><strong>🗺️ Plattformkart</strong><span>32 egenskaper &amp; live API-status</span></a>
+    <a href="hjelpemidler.html" role="menuitem"><strong>🧰 Hjelpemidler &amp; Kalkulatorer</strong><span>88 verktøy, byggesøknad, dagslys &amp; transport</span></a>
+  </div>
+  <nav id="mobileNavMenu" class="mobile-drawer" popover="auto" aria-label="Mobilmeny">
+    <a href="index.html">📍 Tomteplanlegger</a>
+    <a href="studio.html">🏛️ Studio &amp; Romprogram</a>
+    <span class="drawer-group">Arkitektverktøy</span>
+    <a href="ifc-arkitekt.html">✨ AI IFC &amp; BIM-vask</a>
+    <a href="jev-arkitekt.html">⚖️ Jev Regelmotor</a>
+    <a href="egenskaper.html">🗺️ Plattformkart</a>
+    <a href="hjelpemidler.html">🧰 Hjelpemidler &amp; Kalkulatorer</a>
+    <span class="drawer-group">Deling &amp; Tilbud</span>
+    <a href="index.html#prosjektpakke" style="color:var(--red)">📦 Åpne Prosjektpakke</a>
+  </nav>
 </header>
 
 <section class="ifc-hero">
@@ -577,6 +593,8 @@
   </div>
 </footer>
 
+<script src="js/nav.js?v=20261224"></script>
+<script src="js/project-store.js?v=20261224"></script>
 <script src="js/ifc-engine.js"></script>
 <script src="js/ifc-workbench.js"></script>
 </body>

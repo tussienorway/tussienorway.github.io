@@ -1,0 +1,404 @@
+/* ============================================================================
+   Lindal Modul — Felles skandinavisk designsystem & navigasjon (css/design-system.css)
+   Nordisk arkitekturpalett: kalkhvit, varmt tre/kobber, skoggrønn og Lindal-rød.
+   ============================================================================ */
+:root {
+  --bg-chalk: #F4F1EA;
+  --bg-chalk-alt: #EAE6DC;
+  --bg-panel: #FAF8F3;
+  --ink-black: #141615;
+  --ink-muted: #4A4F4C;
+  --forest-deep: #1B3024;
+  --forest-mid: #233E2E;
+  --copper: #B86B43;
+  --copper-dark: #944F2B;
+  --red: #75151E;
+  --red2: #8f1d28;
+  --dark: #1C2B3A;
+  --grey: #F4F1EA;
+  --line: #D6D1C4;
+  --text: #3E4440;
+  --blue: #4D87BD;
+  --sage: #6E8275;
+  --white: #FFFFFF;
+  --radius: 14px;
+  --shadow: 0 18px 44px -16px rgba(20, 22, 21, 0.14), 0 2px 10px rgba(20, 22, 21, 0.05);
+  --shadow-hover: 0 24px 54px -18px rgba(20, 22, 21, 0.2), 0 4px 14px rgba(20, 22, 21, 0.06);
+}
+
+html {
+  background-color: var(--bg-chalk);
+}
+
+body {
+  background-color: var(--bg-chalk);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2500;
+  background: var(--forest-deep);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 0 0 8px 0;
+  font: 700 0.88rem "Open Sans", system-ui, sans-serif;
+  text-decoration: none;
+}
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+  outline: 3px solid var(--copper);
+  outline-offset: 2px;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 3px solid var(--copper-dark);
+  outline-offset: 2px;
+}
+
+/* ---------- Strømlinjeformet 4-punkts toppbar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  background: rgba(244, 241, 234, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  height: 70px;
+}
+
+.topbar .wrap {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.btn-red {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+}
+.btn-red:hover {
+  background: var(--red2);
+  border-color: var(--red2);
+  color: #fff;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logo img {
+  height: 40px;
+  width: auto;
+  display: block;
+}
+
+.mainnav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-black);
+  text-decoration: none;
+  font: 600 0.9rem "Open Sans", system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 40px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.nav-item:hover {
+  background: rgba(20, 22, 21, 0.05);
+  border-color: var(--line);
+}
+
+.nav-item[aria-current="page"] {
+  background: var(--white);
+  border-color: var(--line);
+  color: var(--red);
+  box-shadow: 0 2px 8px rgba(20, 22, 21, 0.06);
+}
+
+.nav-cta {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: 0.88rem;
+  border-radius: 9px;
+}
+
+/* ---------- Arkitektverktøy popover ---------- */
+.nav-popover {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: var(--shadow-hover);
+  min-width: 270px;
+  max-width: min(92vw, 340px);
+  z-index: 2000;
+}
+
+.nav-popover:not(:is(:popover-open, .\:popover-open)) {
+  display: none;
+}
+
+.nav-popover:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-popover a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--ink-black);
+  transition: background 0.14s;
+}
+
+.nav-popover a:hover,
+.nav-popover a[aria-current="page"] {
+  background: var(--bg-chalk);
+  color: var(--red);
+}
+
+.nav-popover a strong {
+  font-size: 0.9rem;
+}
+
+.nav-popover a span {
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink-black);
+  font: 700 0.88rem "Open Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.mobile-drawer {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: var(--shadow-hover);
+  width: min(92vw, 340px);
+  z-index: 2000;
+}
+
+.mobile-drawer:not(:is(:popover-open, .\:popover-open)) {
+  display: none;
+}
+
+.mobile-drawer:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-drawer a,
+.mobile-drawer button {
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 9px;
+  text-decoration: none;
+  color: var(--ink-black);
+  font: 600 0.94rem "Open Sans", system-ui, sans-serif;
+  border: 1px solid transparent;
+  background: transparent;
+}
+
+.mobile-drawer a[aria-current="page"] {
+  background: var(--bg-chalk);
+  color: var(--red);
+  border-color: var(--line);
+}
+
+.mobile-drawer .drawer-group {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  padding-left: 14px;
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    position: sticky;
+  }
+  .topbar-inner {
+    height: 64px;
+    padding: 0 16px;
+  }
+  .mainnav,
+  .nav-cta {
+    display: none;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+}
+
+/* ---------- Native <dialog> Prosjektpakke ---------- */
+dialog.lindal-dialog {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 0;
+  max-width: min(94vw, 760px);
+  width: 100%;
+  background: var(--white);
+  color: var(--ink-black);
+  box-shadow: 0 28px 70px rgba(20, 22, 21, 0.3);
+}
+
+dialog.lindal-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.lindal-dialog::backdrop {
+  background: rgba(20, 22, 21, 0.56);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  background: var(--bg-chalk);
+  border-bottom: 1px solid var(--line);
+}
+
+.dlg-head h1,
+.dlg-head h2 {
+  margin: 0;
+  font: 700 1.25rem "Roboto Slab", serif;
+  color: var(--ink-black);
+}
+
+.dlg-close {
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink-black);
+  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.dlg-body {
+  padding: 22px 24px 26px;
+  display: grid;
+  gap: 16px;
+}
+
+.dlg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dlg-brief {
+  width: 100%;
+  min-height: 200px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-panel);
+  font: 500 0.8rem/1.48 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--ink-black);
+  resize: vertical;
+}
+
+.dlg-share-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dlg-share-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 500 0.8rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--bg-panel);
+}
+
+.arch-disclosure {
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  padding: 14px 18px;
+}
+
+.arch-disclosure > summary {
+  cursor: pointer;
+  font: 700 0.96rem "Open Sans", system-ui, sans-serif;
+  color: var(--ink-black);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.arch-disclosure[open] > summary {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}

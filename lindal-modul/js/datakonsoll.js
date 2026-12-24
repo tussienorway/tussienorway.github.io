@@ -17,6 +17,9 @@
     { key: 'hoyde',   ikon: '⛰', navn: 'DTM1 terreng',        chip: 'DTM1',      re: /ws\.geonorge\.no\/hoydedata\// },
     { key: 'bygg',    ikon: '🏘', navn: 'Matrikkelbygg (WFS)', chip: 'Bygg WFS',  re: /wfs\.geonorge\.no/ },
     { key: 'osm',     ikon: '🗺', navn: 'Overpass (OSM)',       chip: 'OSM',       re: /overpass(-api\.de|\.kumi\.systems)/ },
+    { key: 'nve',     ikon: '🌊', navn: 'NVE Kvikkleire/Flom', chip: 'NVE',       re: /(kart|gis3)\.nve\.no/ },
+    { key: 'ngu',     ikon: '☢', navn: 'NGU Radon',           chip: 'NGU',       re: /geo\.ngu\.no/ },
+    { key: 'miljo',   ikon: '🔊', navn: 'Miljødir. Veistøy',   chip: 'Støy',      re: /kart\d*\.miljodirektoratet\.no/ },
     { key: 'ki',      ikon: '🤖', navn: 'AI-modell',           chip: 'AI',        re: /generativelanguage\.googleapis\.com/ }
   ];
   var FLIS_RE = /(cache\.kartverket\.no|arcgisonline\.com)/;

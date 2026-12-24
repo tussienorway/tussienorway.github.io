@@ -98,7 +98,14 @@
     apiResPre: document.getElementById('apiResPre'),
     arkitektBrief: document.getElementById('arkitektBrief'),
     copyBriefBtn: document.getElementById('copyBriefBtn'),
-    copyStatus: document.getElementById('copyStatus')
+    copyStatus: document.getElementById('copyStatus'),
+    inpModW: document.getElementById('inpModW'),
+    valModW: document.getElementById('valModW'),
+    ns3940Summary: document.getElementById('ns3940Summary'),
+    transportSummary: document.getElementById('transportSummary'),
+    neighborDocPreview: document.getElementById('neighborDocPreview'),
+    copyNeighborDocBtn: document.getElementById('copyNeighborDocBtn'),
+    copyNeighborStatus: document.getElementById('copyNeighborStatus')
   };
 
   function clamp(v, min, max) {
@@ -363,6 +370,53 @@
     ].join('\n');
   }
 
+  function renderProTools(lot, u, det) {
+    if (typeof Regulation === 'undefined') return;
+    if (els.ns3940Summary && Regulation.evaluateNs3940) {
+      const ns = Regulation.evaluateNs3940({ footprintSqm: u.bya, floors: u.floors });
+      els.ns3940Summary.innerHTML = [
+        ['BRA-i (internt bruksareal)', `${ns.braI} m²`],
+        ['BRA-e (eksternt / bod)', `${ns.braE} m²`],
+        ['BRA-b (innglasset balkong)', `${ns.braB} m²`],
+        ['Totalt BRA (NS 3940:2023)', `${ns.sumBra} m²`],
+        ['TBA (terrasse-/balkongareal)', `${ns.tba} m²`]
+      ].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+    }
+    if (els.transportSummary && Regulation.evaluateTransportAndCrane) {
+      const modW = els.inpModW ? Number(els.inpModW.value) : 3.9;
+      if (els.valModW) els.valModW.textContent = `${modW.toFixed(2)} m`;
+      const tr = Regulation.evaluateTransportAndCrane({
+        moduleWidthM: modW,
+        roadDistM: lot.roadDist,
+        slopeM: lot.terrainDrop,
+        floors: u.floors
+      });
+      els.transportSummary.innerHTML = `
+        <p style="margin:0 0 6px"><strong>${tr.transportLabel}</strong></p>
+        <p style="margin:0 0 6px">${tr.craneNote}</p>
+        <p style="margin:0;color:#52525b"><strong>Anbefaling:</strong> ${tr.recommendedDelivery}</p>
+      `;
+    }
+    if (els.neighborDocPreview && Regulation.generateNeighborDocs) {
+      const docs = Regulation.generateNeighborDocs({
+        address: lot.label,
+        gnrBnr: lot.gnrBnr,
+        proposal: {
+          footprintSqm: u.bya,
+          floors: u.floors,
+          gesimsM: u.gesims,
+          moneM: u.mone,
+          roof: u.roof,
+          minDistM: u.dist,
+          reqDistM: det.pblMinDist
+        }
+      });
+      els.neighborDocPreview.value = u.dist < det.pblMinDist
+        ? `${docs.samtykke}\n\n---\n\n${docs.dispensasjon}`
+        : docs.nabovarsel;
+    }
+  }
+
   function updateAll() {
     const u = getUserInput();
     syncLabels(u);
@@ -370,6 +424,7 @@
     const jev = simulateJev(activeLot, u, det);
     renderPanelA(activeLot, u, det);
     renderPanelB(det, jev);
+    renderProTools(activeLot, u, det);
     els.apiReqPre.textContent = JSON.stringify(jev.requestJson, null, 2);
     els.apiResPre.textContent = JSON.stringify(jev.responseJson, null, 2);
     renderBrief(activeLot, u, det, jev);
@@ -579,5 +634,59 @@
     }
   });
 
-  applyLot(CASES.grimstad);
+  if (els.inpModW) {
+    els.inpModW.addEventListener('input', updateAll);
+  }
+  if (els.copyNeighborDocBtn && els.neighborDocPreview) {
+    els.copyNeighborDocBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(els.neighborDocPreview.value);
+        if (els.copyNeighborStatus) {
+          els.copyNeighborStatus.textContent = 'Kopiert ✓';
+          setTimeout(() => { els.copyNeighborStatus.textContent = ''; }, 2500);
+        }
+      } catch {
+        els.neighborDocPreview.select();
+        document.execCommand('copy');
+      }
+    });
+  }
+
+  const sharedFromHash = (typeof ProjectStore !== 'undefined' && location.hash.includes('#p='))
+    ? ProjectStore.decodeShareHash(location.hash)
+    : null;
+  if (sharedFromHash && sharedFromHash.address) {
+    applyLot({
+      id: 'shared-link',
+      label: `${sharedFromHash.address.text}${sharedFromHash.address.kommune ? ', ' + sharedFromHash.address.kommune : ''}`,
+      source: 'Delt prosjektlenke (ProjectStore)',
+      gnrBnr: sharedFromHash.address.gnrBnr || '–',
+      planYear: 2020,
+      planNote: 'Hentet fra delt tomtelenke.',
+      lotArea: sharedFromHash.plotAreaSqm || 820,
+      maxByaPct: sharedFromHash.maxByaPct || 25,
+      existingHouseBya: sharedFromHash.scenario === 'tilbygg' ? (sharedFromHash.existingByaSqm || 115) : 0,
+      parkingBya: (sharedFromHash.parkingSpaces ?? 2) * 18,
+      maxGesims: sharedFromHash.maxGesims || 6.5,
+      maxMone: sharedFromHash.maxMone || 8.5,
+      maxFloors: 2,
+      allowedRoofs: ['saltak', 'pulttak', 'flatt'],
+      roadDist: 12.0,
+      terrainDrop: 1.5,
+      coastalZone: sharedFromHash.profileId === 'kyst',
+      outdatedUGrad: false,
+      defaultMode: sharedFromHash.scenario || 'tilbygg',
+      defaults: {
+        bya: Math.round((sharedFromHash.building?.modCount || 3) * (sharedFromHash.building?.modWidth || 3.9) * (sharedFromHash.building?.modLen || 10.2)),
+        floors: sharedFromHash.building?.floors || 2,
+        gesims: (sharedFromHash.building?.floors || 2) * 2.9 + 0.6,
+        mone: (sharedFromHash.building?.floors || 2) * 2.9 + 2.5,
+        dist: 4.5,
+        roof: sharedFromHash.building?.roof === 'pult' ? 'pulttak' : (sharedFromHash.building?.roof || 'saltak'),
+        habitable: true
+      }
+    });
+  } else {
+    applyLot(CASES.grimstad);
+  }
 })();

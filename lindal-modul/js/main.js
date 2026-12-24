@@ -216,6 +216,8 @@
           btn.classList.add('active');
           btn.setAttribute('aria-pressed', 'true');
           Viewer3D.setMaterial(btn.dataset.mat);
+          if (Planner.refresh) Planner.refresh();
+          if (typeof ProjectStore !== 'undefined') ProjectStore.save({ cladding: btn.dataset.mat });
         };
       });
     }
@@ -241,6 +243,30 @@
       if (c && c.adresse && $('cfWhere')) $('cfWhere').value = `${c.adresse} (gnr/bnr ${c.gnrbnr || '–'})`;
       fillLive();
       syncRegFromPlot();
+      if (typeof ProjectStore !== 'undefined' && Planner.state?.address) {
+        const S = Planner.state;
+        ProjectStore.save({
+          address: {
+            text: S.address.text || '',
+            sted: S.address.sted || '',
+            kommune: S.address.kommune || '',
+            lat: S.address.lat,
+            lon: S.address.lon,
+            gnrBnr: S.plot?.props?.matrikkelnummertekst || ''
+          },
+          plotAreaSqm: S.plot?.area || 820,
+          building: {
+            modCount: Number($('modCount')?.value || 3),
+            modLen: Number($('modLen')?.value || 10.2),
+            modWidth: Number($('modWidth')?.value || 3.9),
+            floors: Number($('floors')?.value || 2),
+            roof: $('roof')?.value || 'saltak',
+            level: $('level')?.value || 'modul'
+          },
+          cladding: document.querySelector('.mat-btn.active')?.dataset?.mat || 'furu',
+          placement: { ...S.house }
+        });
+      }
     };
     document.addEventListener('plot-basic-loaded', onPlotProgress);
     document.addEventListener('plot-terrain-loaded', onPlotProgress);
@@ -343,6 +369,18 @@
           <b>🏠 Anbefalt Lindal-løsning:</b> ${escHtml(res.lindalFit)}<br>
           <span style="font-size:.82rem;color:#2c593d"><b>Søknadsform:</b> ${escHtml(res.permitSummary)}</span>
         </div>
+        ${typeof Regulation.evaluateNs3940 === 'function' ? (() => {
+          const cfg = res.suggestedConfig;
+          const sugFootprint = cfg ? (cfg.modCount * cfg.modWidth * cfg.modLen) : res.remainingByaSqm;
+          const ns = Regulation.evaluateNs3940({
+            footprintSqm: sugFootprint,
+            floors: cfg?.floors || 2
+          });
+          return `<div class="kv" style="margin:8px 0;padding:8px 10px;background:#f8f7f3;border-radius:8px;font-size:.82rem">
+            <span><b>NS 3940:2023</b></span>
+            <b>BRA-i ${ns.braI} m² · BRA-e ${ns.braE} m² · TBA ${ns.tba} m² (BRA ${ns.sumBra} m²)</b>
+          </div>`;
+        })() : ''}
         <div>
           ${res.requirements.map(r => `
             <div class="check ${r.status === 'ok' ? 'ok' : 'warn'}">
@@ -423,6 +461,83 @@
       });
       renderRegulationCard();
     }
+    const openProsjektpakke = () => {
+      const dlg = $('prosjektpakkeDialog');
+      if (!dlg || typeof dlg.showModal !== 'function') {
+        document.getElementById('kontakt')?.scrollIntoView();
+        return;
+      }
+      const c = Planner.context();
+      const brief = (typeof AI !== 'undefined' && AI.describe) ? AI.describe() : '';
+      const S = Planner.state || {};
+      const snap = (typeof ProjectStore !== 'undefined')
+        ? ProjectStore.save({
+            address: S.address ? {
+              text: S.address.text || '',
+              sted: S.address.sted || '',
+              kommune: S.address.kommune || '',
+              lat: S.address.lat,
+              lon: S.address.lon,
+              gnrBnr: c?.gnrbnr || ''
+            } : undefined,
+            plotAreaSqm: c?.tomteareal_m2 || 820,
+            building: {
+              modCount: Number($('modCount')?.value || 3),
+              modLen: Number($('modLen')?.value || 10.2),
+              modWidth: Number($('modWidth')?.value || 3.9),
+              floors: Number($('floors')?.value || 2),
+              roof: $('roof')?.value || 'saltak',
+              level: $('level')?.value || 'modul'
+            },
+            placement: S.house ? { ...S.house } : undefined
+          })
+        : null;
+      const shareUrl = (typeof ProjectStore !== 'undefined' && snap)
+        ? ProjectStore.encodeShareUrl(snap, location.href.split('#')[0])
+        : location.href;
+      if ($('pkgShareUrl')) $('pkgShareUrl').value = shareUrl;
+      if ($('pkgBriefText')) $('pkgBriefText').value = brief + (c ? `\n\n--- Tekniske nøkkeltall ---\nGnr/bnr: ${c.gnrbnr || '–'}\nTomteareal: ${c.tomteareal_m2} m²\nBYA totalt: ${c.bya_prosent_inkl_parkering}%` : '');
+      if ($('pkgSummary')) {
+        $('pkgSummary').innerHTML = c
+          ? `<b>${escHtml(c.adresse || 'Valgt tomt')}</b> · Gnr/bnr ${escHtml(c.gnrbnr || '–')} · ${c.tomteareal_m2} m²<br>` +
+            `<span>${escHtml(c.hus.type)}: ${c.hus.fotavtrykk}, ${c.hus.etasjer} etg (${c.hus.BRA_m2} m² BRA)</span>`
+          : '<b>Ingen tomt lastet ennå</b> — velg en tomt for å fylle inn matrikkel og modulmål.';
+      }
+      if ($('pkgMailtoLink')) {
+        const subj = 'Prosjektpakke – ' + (c?.adresse || 'Lindal Modul');
+        const body = `${brief}\n\nDelbar tomtelenke:\n${shareUrl}`;
+        $('pkgMailtoLink').href = `mailto:post@lindalgruppen.no?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      }
+      if ($('pkgCopyStatus')) $('pkgCopyStatus').textContent = '';
+      if (!dlg.open) dlg.showModal();
+    };
+
+    $('btnNavPackage')?.addEventListener('click', openProsjektpakke);
+    $('btnMobilePackage')?.addEventListener('click', () => {
+      document.getElementById('mobileNavMenu')?.hidePopover?.();
+      openProsjektpakke();
+    });
+    $('btnOpenPackage')?.addEventListener('click', openProsjektpakke);
+    $('btnOpenPackageContact')?.addEventListener('click', openProsjektpakke);
+    $('pkgCopyShareBtn')?.addEventListener('click', () => {
+      const val = $('pkgShareUrl')?.value || '';
+      navigator.clipboard?.writeText(val).catch(() => {});
+      if ($('pkgCopyStatus')) $('pkgCopyStatus').textContent = 'Delbar tomtelenke kopiert ✓';
+    });
+    $('pkgCopyBriefBtn')?.addEventListener('click', () => {
+      const val = $('pkgBriefText')?.value || '';
+      navigator.clipboard?.writeText(val).catch(() => {});
+      if ($('pkgCopyStatus')) $('pkgCopyStatus').textContent = 'Arkitekt-brief kopiert ✓';
+    });
+    $('pkgPrintBtn')?.addEventListener('click', () => {
+      $('prosjektpakkeDialog')?.close();
+      $('btnReport')?.click();
+    });
+    $('pkgDxfBtn')?.addEventListener('click', () => Planner.exportDXF && Planner.exportDXF());
+    $('pkgGeoBtn')?.addEventListener('click', () => Planner.exportGeoJSON && Planner.exportGeoJSON());
+    $('pkgIfcBtn')?.addEventListener('click', () => $('btnExportIFC')?.click());
+    $('pkgGltfBtn')?.addEventListener('click', () => $('btnExportGLTF')?.click());
+
     $('btnToContact').onclick = () => {
       $('cfDesc').value = AI.describe();
       const c = Planner.context(); if (c && c.adresse) $('cfWhere').value = `${c.adresse} (gnr/bnr ${c.gnrbnr || '–'})`;
@@ -436,11 +551,37 @@
       location.href = `mailto:post@lindalgruppen.no?subject=${encodeURIComponent('Arkitekthjelp – ' + (f.get('hvor') || f.get('type')))}&body=${encodeURIComponent(body)}`;
     });
 
-    // Forhåndslast Lindal Modul sitt eget fabrikkområde (Vennevannsveien 5, Tvedestrand)
-    // slik at tomteplanleggeren, 3D-viseren og AI-assistenten er 100% operative og levende fra første sekund
+    // Forhåndslast delt lenke (#p=...) eller Lindal Modul sitt eget fabrikkområde
     setTimeout(() => {
+      const shared = (typeof ProjectStore !== 'undefined' && location.hash.includes('#p='))
+        ? ProjectStore.decodeShareHash(location.hash)
+        : null;
+      if (shared && shared.building) {
+        if ($('modCount')) $('modCount').value = String(shared.building.modCount);
+        if ($('modLen')) $('modLen').value = String(shared.building.modLen);
+        if ($('modWidth')) $('modWidth').value = String(shared.building.modWidth);
+        if ($('floors')) $('floors').value = String(shared.building.floors);
+        if ($('roof')) $('roof').value = shared.building.roof;
+        if ($('level')) $('level').value = shared.building.level;
+        if (shared.cladding && document.querySelector(`.mat-btn[data-mat="${shared.cladding}"]`)) {
+          document.querySelector(`.mat-btn[data-mat="${shared.cladding}"]`).click();
+        }
+        if ($('regPlotArea')) $('regPlotArea').value = String(shared.plotAreaSqm);
+        if ($('regMaxByaPct')) $('regMaxByaPct').value = String(shared.maxByaPct);
+        if ($('regProfile')) $('regProfile').value = shared.profileId;
+        regScenario = shared.scenario || 'tilbygg';
+        renderRegulationCard();
+        if (shared.address && Number.isFinite(shared.address.lat) && Number.isFinite(shared.address.lon)) {
+          pick(shared.address);
+          return;
+        }
+      }
       if (!Planner.state.plot) {
         pick({ text: 'Vennevannsveien 5', sted: '4900 Tvedestrand', kommune: 'Tvedestrand', lat: 58.6128, lon: 8.901 });
+      }
+      if (location.hash === '#prosjektpakke') {
+        if (Planner.state.plot) openProsjektpakke();
+        else document.addEventListener('plot-basic-loaded', openProsjektpakke, { once: true });
       }
     }, 400);
   });

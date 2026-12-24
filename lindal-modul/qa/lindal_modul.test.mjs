@@ -660,3 +660,184 @@ test('Viewer3D: eksporterer gyldig IFC2X3, glTF 2.0 og OBJ i isolert VM', () => 
   const objBlob = downloads[downloads.length - 1];
   assert.ok(objBlob && objBlob.text.includes('o LindalModulBygg') && objBlob.text.includes('\nf '));
 });
+
+/* ============================================================================
+   SUITE 9: ProjectStore — Delt prosjekttilstand & Delbar tomtelenke (Ticket 01)
+   ============================================================================ */
+test('ProjectStore: round-trip av tilstand via Delbar tomtelenke (#p=...) og localStorage', () => {
+  const ProjectStore = require(path.join(ROOT, 'js/project-store.js'));
+  const storeMem = new Map();
+  const storageStub = {
+    getItem: (k) => storeMem.get(k) ?? null,
+    setItem: (k, v) => storeMem.set(k, String(v))
+  };
+
+  const sample = {
+    address: { text: 'Vennevannsveien 5', sted: '4900 Tvedestrand', kommune: 'Tvedestrand', lat: 58.6128, lon: 8.901, gnrBnr: '42/1' },
+    plotAreaSqm: 1250,
+    scenario: 'tilbygg',
+    profileId: 'kyst',
+    existingByaSqm: 118,
+    building: { modCount: 3, modLen: 10.2, modWidth: 3.9, floors: 2, roof: 'saltak', level: 'modul', cladding: 'Malmfuru' },
+    placement: { cx: 4.5, cy: -2.0, facing: 210 },
+    rooms: [{ id: 'r1', name: 'Stue / Kjøkken', area: 38.5, floor: 1, windowAreaM2: 4.8 }]
+  };
+
+  const saved = ProjectStore.save(sample, { storage: storageStub });
+  assert.equal(saved.address.kommune, 'Tvedestrand');
+  assert.equal(saved.building.modCount, 3);
+  assert.equal(saved.rooms[0].name, 'Stue / Kjøkken');
+
+  const url = ProjectStore.encodeShareUrl(saved, 'https://tussienorway.github.io/lindal-modul/index.html');
+  assert.ok(url.includes('#p='), `Forventet #p= i Delbar tomtelenke: ${url}`);
+
+  const hash = url.slice(url.indexOf('#'));
+  const decoded = ProjectStore.decodeShareHash(hash);
+  assert.ok(decoded && decoded.address.text === 'Vennevannsveien 5');
+  assert.equal(decoded.plotAreaSqm, 1250);
+  assert.equal(decoded.placement.facing, 210);
+  assert.equal(decoded.rooms[0].windowAreaM2, 4.8);
+
+  // Korrupt/ugyldig hash og lagring skal aldri krasje
+  assert.equal(ProjectStore.decodeShareHash('#p=%%%ugyldig%%%'), null);
+  const loadedFromStorage = ProjectStore.load({ storage: storageStub, hash: '' });
+  assert.equal(loadedFromStorage.address.text, 'Vennevannsveien 5');
+});
+
+/* ============================================================================
+   SUITE 10: DxfExport & Data.hazards (Ticket 02)
+   ============================================================================ */
+test('DxfExport: genererer gyldig ASCII DXF med norske faglag og GeoJSON FeatureCollection', () => {
+  const DxfExport = require(path.join(ROOT, 'js/dxf-export.js'));
+  const teig = [[0, 0], [25, 0], [25, 32], [0, 32]];
+  const setback = [[4, 4], [21, 4], [21, 28], [4, 28]];
+  const house = [[6, 10], [18, 10], [18, 18], [6, 18]];
+  const existing = [[[2, 2], [7, 2], [7, 6], [2, 6]]];
+  const roads = [[[-5, -2], [30, -2]]];
+  const terrainPts = [[0, 0, 40.2], [25, 0, 41.5], [25, 32, 43.1]];
+
+  const dxf = DxfExport.generateDXF({
+    address: 'Vennevannsveien 5, Tvedestrand',
+    gnrBnr: '42/1',
+    teig,
+    setback,
+    house,
+    existingBuildings: existing,
+    roads,
+    terrainPoints: terrainPts
+  });
+
+  assert.ok(dxf.startsWith('0\r\nSECTION\r\n') || dxf.startsWith('0\nSECTION\n'));
+  for (const marker of ['TABLES', 'ENTITIES', 'LWPOLYLINE', 'TEIG_GRENSE', 'BYGGEGRENSE_4M', 'NYTT_TILTAK', 'EKSISTERENDE_BYGG', 'VEG', 'TERRENG_DTM1', 'EOF']) {
+    assert.ok(dxf.includes(marker), `DXF mangler ${marker}`);
+  }
+
+  const gj = JSON.parse(DxfExport.generateGeoJSON({
+    address: 'Vennevannsveien 5',
+    gnrBnr: '42/1',
+    teigRing: [[58.6128, 8.901], [58.6128, 8.9015], [58.6131, 8.9015], [58.6131, 8.901]],
+    houseRing: [[58.6129, 8.9011], [58.6129, 8.9013], [58.6130, 8.9013], [58.6130, 8.9011]]
+  }));
+  assert.equal(gj.type, 'FeatureCollection');
+  assert.ok(gj.features.length >= 2);
+});
+
+test('Data.hazards: tolker NVE/NGU/Miljødirektoratet og tåler delvis tjenestefeil uten krasj', async () => {
+  const ctx = {
+    console,
+    Math,
+    encodeURIComponent,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    DOMParser: class {},
+    fetch: async (url) => {
+      if (url.includes('radonaktsomhet')) {
+        return { ok: true, json: async () => ({ features: [{ properties: { radonAktsomhetGrad: 'middels' } }] }) };
+      }
+      if (url.includes('KvikkleireskredAktsomhet')) {
+        return { ok: true, json: async () => ({ results: [{ layerName: 'KvikkleireAktsomhet', attributes: { faregrad: 'Høy' } }] }) };
+      }
+      if (url.includes('Flomsoner2')) {
+        return { ok: false, status: 504, json: async () => ({}) };
+      }
+      if (url.includes('stoykart_strategisk_veg')) {
+        return { ok: true, json: async () => ({ results: [{ layerId: 7, attributes: { category: 'Lden6064' } }] }) };
+      }
+      return { ok: true, json: async () => ({ results: [] }) };
+    }
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/data.js'), 'utf8'), ctx);
+  const Data = vm.runInContext('Data', ctx);
+
+  const hz = await Data.hazards(58.6128, 8.901);
+  assert.equal(hz.radon.status, 'ok');
+  assert.equal(hz.radon.level, 'middels');
+  assert.equal(hz.quickClay.status, 'ok');
+  assert.equal(hz.quickClay.hit, true);
+  assert.equal(hz.flood.status, 'unavailable');
+  assert.equal(hz.noise.status, 'ok');
+  assert.equal(hz.noise.zone, 'gul');
+  assert.equal(hz.noise.dbRange, '60–64 dB Lden');
+});
+
+/* ============================================================================
+   SUITE 11: Arkitekt-kalkulatorer (NS 3940:2023, TEK17 §6-2/13-7, Transport, Nabo) (Ticket 03)
+   ============================================================================ */
+test('Regulation: NS 3940:2023, TEK17 § 6-2 terrenghøyde, TEK17 § 13-7 dagslys, transport & nabodok', () => {
+  // NS 3940:2023
+  const ns = Regulation.evaluateNs3940({ footprintSqm: 110, floors: 2, externalStorageSqm: 8, glazedBalconySqm: 6, terraceSqm: 28 });
+  assert.equal(ns.braI, Math.round(110 * 2 * 0.88));
+  assert.equal(ns.braE, 8);
+  assert.equal(ns.braB, 6);
+  assert.equal(ns.tba, 28);
+  assert.equal(ns.sumBra, ns.braI + ns.braE + ns.braB);
+
+  // TEK17 § 6-2
+  const hCheck = Regulation.evaluateTek17Height({
+    terrainSamples: [40.0, 41.0, 42.0, 43.0],
+    plinthMoh: 41.5,
+    gesimsM: 6.4,
+    moneM: 8.3,
+    maxGesims: 6.5,
+    maxMone: 8.5
+  });
+  assert.equal(hCheck.avgTerrainMoh, 41.5);
+  assert.equal(hCheck.effectiveGesimsM, 6.4);
+  assert.equal(hCheck.compliant, true);
+
+  // TEK17 § 13-7 dagslys: Ag >= 0.07 * A / LT
+  const dl = Regulation.evaluateDaylight({
+    rooms: [
+      { name: 'Stue', area: 40, floor: 1, windowAreaM2: 4.5 }, // krav 0.07*40/0.68 = 4.12 -> OK
+      { name: 'Soverom', area: 16, floor: 2, windowAreaM2: 1.0 } // krav 1.65 -> FAIL
+    ],
+    lt: 0.68,
+    horizonAngleDeg: 30
+  });
+  assert.equal(dl.allCompliant, false);
+  assert.equal(dl.rooms[0].compliant, true);
+  assert.equal(dl.rooms[1].compliant, false);
+  assert.ok(dl.rooms[1].requiredGlassM2 > 1.6);
+
+  // Transport & Kran (Forskrift om bruk av kjøretøy kap. 5)
+  const trNormal = Regulation.evaluateTransportAndCrane({ moduleWidthM: 2.5, roadDistM: 12, slopeM: 0.8 });
+  assert.equal(trNormal.transportClass, 'normal');
+  const trEscort = Regulation.evaluateTransportAndCrane({ moduleWidthM: 3.4, roadDistM: 18, slopeM: 1.0 });
+  assert.equal(trEscort.transportClass, 'escort');
+  const trPolice = Regulation.evaluateTransportAndCrane({ moduleWidthM: 3.9, roadDistM: 45, slopeM: 3.5 });
+  assert.equal(trPolice.transportClass, 'police_review');
+  assert.ok(trPolice.recommendedDelivery.includes('Elementer'));
+
+  // PBL § 29-4 Nabodokumenter
+  const docs = Regulation.generateNeighborDocs({
+    address: 'Vennevannsveien 5, 4900 Tvedestrand',
+    gnrBnr: '42/1',
+    neighbours: [{ tekst: '42/2', meter: 18 }, { tekst: '42/8', meter: 32 }],
+    proposal: { footprintSqm: 118, gesimsM: 6.4, moneM: 8.3, minDistM: 3.2, roof: 'saltak' }
+  });
+  assert.ok(docs.nabovarsel.includes('42/1') && docs.nabovarsel.includes('42/2'));
+  assert.ok(docs.samtykke.includes('3,2 m') && docs.samtykke.includes('PBL § 29-4'));
+  assert.ok(docs.dispensasjon.includes('PBL § 19-2'));
+});
