@@ -123,8 +123,9 @@ const Data = (() => {
           } else if (t.highway) roads.push({ ll, type: t.highway, name: t.name });
         }
         return { buildings, roads, ok: true };
-      } catch (e) { console.warn('Overpass', ep, e); }
+      } catch (e) { /* Prøv neste Overpass-speil stille */ }
     }
+    console.info('OSM Overpass utilgjengelig — bruker Kartverket Matrikkelen-bygg.');
     return { buildings: [], roads: [], ok: false };
   }
 

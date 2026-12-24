@@ -738,13 +738,19 @@ input[type="range"] {
 
 .room-item {
   display: grid;
-  grid-template-columns: 1fr 56px 56px 58px 66px 32px;
-  gap: 0.3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 74px 36px;
+  gap: 0.35rem;
   align-items: center;
-  padding: 0.45rem 0.5rem;
+  padding: 0.5rem 0.55rem;
   border-bottom: 1px solid var(--hairline);
   font-size: 0.8rem;
 }
+.room-item > input:nth-child(1) { grid-column: 1 / 3; grid-row: 1; min-width: 0; font-weight: 600; }
+.room-item > select:nth-child(3) { grid-column: 3 / 4; grid-row: 1; min-width: 0; }
+.room-item > button:nth-child(6) { grid-column: 4 / 5; grid-row: 1; }
+.room-item > input:nth-child(2) { grid-column: 1 / 2; grid-row: 2; min-width: 0; }
+.room-item > input:nth-child(4) { grid-column: 2 / 3; grid-row: 2; min-width: 0; }
+.room-item > .room-daylight-badge { grid-column: 3 / 5; grid-row: 2; }
 .room-daylight-badge {
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -753,7 +759,7 @@ input[type="range"] {
   background: var(--status-ok-bg);
   border: 1px solid #b5d2c0;
   border-radius: 4px;
-  padding: 0.22rem 0.3rem;
+  padding: 0.28rem 0.35rem;
   text-align: center;
   white-space: nowrap;
 }

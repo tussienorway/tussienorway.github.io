@@ -95,6 +95,26 @@ body {
   border-color: var(--red2);
   color: #fff;
 }
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid var(--line);
+  background: var(--white);
+  color: var(--ink-black);
+  border-radius: 9px;
+  padding: 8px 13px;
+  font: 600 0.86rem "Open Sans", system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+.btn-ghost:hover {
+  border-color: var(--wood);
+  background: var(--bg-panel);
+  color: var(--ink-black);
+}
 
 .logo {
   display: inline-flex;

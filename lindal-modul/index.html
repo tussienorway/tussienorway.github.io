@@ -83,179 +83,6 @@
   </div>
 </section>
 
-<section id="egenskaper" class="caps">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Det som fylles ut av seg selv</p>
-      <h2>Kartverket skriver tallene. Vi viser dem.</h2>
-      <p>Det kundene la merke til, er at tomta ikke er en tegning vi har lagt inn. Adressen slås opp, og grense, matrikkel og terreng kommer fra Kartverket der og da.</p>
-    </div>
-    <div class="caps-grid">
-      <article class="live-card" id="liveKart">
-        <p class="src-line"><span class="live-dot" aria-hidden="true"></span> Hentes automatisk · Kartverket / Geonorge <span id="liveTiming" class="live-timing"></span></p>
-        <div class="live-badges">
-          <span class="live-badge">🏛 Matrikkelteig</span>
-          <span class="live-badge">⛰️ DTM1 1×1m terreng</span>
-          <span class="live-badge">🏘️ Matrikkelbygg &amp; SEFRAK</span>
-          <span class="live-badge">📏 PBL § 29-4 frisone</span>
-          <span class="live-badge">☀️ 365d Sol</span>
-          <span class="live-badge">📐 BIM / IFC</span>
-        </div>
-        <h3 id="liveTitle">Henter eksempel fra Kartverket…</h3>
-        <p class="hint" id="liveNote">Eksempel: fabrikken i Tvedestrand. Skriv en adresse over, eller test en tomt under:</p>
-        <div class="live-presets" id="livePresets">
-          <button type="button" class="live-preset-btn active" data-lat="58.6128" data-lon="8.901" data-text="Vennevannsveien 5" data-sted="4900 Tvedestrand" data-kommune="Tvedestrand">Lindal-fabrikken</button>
-          <button type="button" class="live-preset-btn" data-q="Grooseveien 36, Grimstad">Boligtomt Grimstad</button>
-          <button type="button" class="live-preset-btn" data-q="Flødevigveien 20, His">Kysttomt Arendal</button>
-        </div>
-        <div id="liveMiniPlan" class="live-plan" hidden></div>
-        <div id="liveFacts" class="kv-list"></div>
-        <div class="live-actions">
-          <a href="#planlegger" class="live-action-btn">📐 Test i 3D-planlegger ↓</a>
-          <a href="#regulering" class="live-action-btn">⚖️ Sjekk regulering &amp; BYA ↓</a>
-          <a href="studio.html" class="live-action-btn">🏛️ Åpne Studio ↗</a>
-          <a href="egenskaper.html" class="live-action-btn">📋 Alle 32 egenskaper ↗</a>
-        </div>
-        <p class="hint live-caveat">Veiledende. Reguleringsplan og kommunens vedtak hentes ikke automatisk.</p>
-      </article>
-    </div>
-
-    <details class="arch-disclosure">
-      <summary>Alle 8 Kartverket/Geonorge-datakilder &amp; fagplattformen (Steg 1–4) ▾</summary>
-      <div class="cap-list" style="margin-bottom:24px">
-        <article class="cap"><span class="src">Kartverket · eiendom</span><b>Tomtegrense &amp; Teig</b><p>Eiendommen hentes direkte via WFS fra Kartverket og tegnes på kartet med eksakt geometri, nøyaktighetsklasse og areal.</p></article>
-        <article class="cap"><span class="src">Kartverket · matrikkel</span><b>Gnr/bnr &amp; Matrikkeldata</b><p>Gårds- og bruksnummer, kommunenummer, teigareal og dato for siste matrikkeloppdatering fylles automatisk inn.</p></article>
-        <article class="cap"><span class="src">Kartverket · høydedata</span><b>DTM1 Terrenganalyse</b><p>Nasjonal detaljert høydemodell (1×1 m laser) beregner kotehøyder, helningsgrad og automatisk vurdering av gravebehov/skråtomt.</p></article>
-        <article class="cap"><span class="src">Kartverket &amp; OSM</span><b>Bygningsregister &amp; SEFRAK</b><p>Eksisterende bygg på tomta, nabobygg i 150 m radius og automatisk avklaring av kulturminne- og SEFRAK-heftelser.</p></article>
-        <article class="cap"><span class="src">Egen solmodell</span><b>365 dagers sol &amp; skygge</b><p>Vårjevndøgn, sankthans, høst og vintersolverv. Simulerer reell solbane og skyggekast på modulen og tomta time for time.</p></article>
-        <article class="cap"><span class="src">Plan- og bygningsloven</span><b>PBL § 29-4 &amp; SAK10 Regelkontroll</b><p>Automatisk 4-meters frisone mot nabogrenser, BYA- og mønehøyde-kontroll, samt unntaksvurdering etter SAK10 § 4-1.</p></article>
-        <article class="cap"><span class="src">AI-plassering</span><b>Optimalisert modulplassering</b><p>Vekter solforhold, terrenghelning, nabogrenser og utsikt. Modulen kan dras, roteres og finjusteres fritt i 2D og 3D.</p></article>
-        <article class="cap"><span class="src">BIM &amp; Produksjon</span><b>Ekte 3D IFC, NS 3451 &amp; AI-vask</b><p>Generer sertifisert IFC2X3/IFC4, glTF 2.0 og OBJ for Archicad/Revit, eller vask rå BIM-modeller i vår <a href="ifc-arkitekt.html">AI IFC-Eksportvask ↗</a>.</p></article>
-      </div>
-
-    <div class="suite-showcase">
-      <div class="suite-head">
-        <p class="eyebrow">Hele plattformen</p>
-        <h3>Fire integrerte verktøy – fra Kartverket-tomt til ferdig BIM og byggesøknad</h3>
-      </div>
-      <div class="suite-grid">
-        <article class="suite-card suite-planner">
-          <span class="suite-tag">Steg 1 · Tomt &amp; Sol</span>
-          <h4>AI-tomteplanlegger</h4>
-          <p>Henter eiendomsgrense, gnr/bnr og DTM1-terreng fra Kartverket, sjekker PBL § 29-4 og simulerer sol/skygge 365 dager.</p>
-          <ul>
-            <li>Live Kartverket + OpenStreetMap</li>
-            <li>3D-modulviser med 4 kledninger</li>
-            <li>Printbar situasjonsrapport</li>
-          </ul>
-          <a href="#planlegger" class="suite-link">Åpne planlegger ↓</a>
-        </article>
-        <article class="suite-card suite-studio">
-          <span class="suite-tag" style="color:#a67900;background:#fdf6dc">Steg 2 · Arkitektur</span>
-          <h4>Studio &amp; Romprogram</h4>
-          <p>Fullt digitalt arkitekturstudio med interaktivt romprogram, eksplodert modulvisning, etasjeplan og budsjettkalkyle.</p>
-          <ul>
-            <li>Eksplodert 3D-modulvisning</li>
-            <li>IfcSpace romprogram &amp; arealtabell</li>
-            <li>Direkte BIM- og glTF-eksport</li>
-          </ul>
-          <a href="studio.html" class="suite-link">Åpne Studio ↗</a>
-        </article>
-        <article class="suite-card suite-ifc">
-          <span class="suite-tag" style="color:#1b5e3a;background:#eaf5ed">Steg 3 · BIM &amp; NS 3451</span>
-          <h4>AI IFC &amp; BIM-vask</h4>
-          <p>Renser rå Archicad/Revit-filer, reklassifiserer proxyer til ekte BIM-objekter og georefererer til Kartverket.</p>
-          <ul>
-            <li>0–100 BIM-revisjon &amp; GUID-fiks</li>
-            <li>IFC2X3 / IFC4 + glTF 2.0 eksport</li>
-            <li>NS 3451 mengdeliste (CSV)</li>
-          </ul>
-          <a href="ifc-arkitekt.html" class="suite-link">Åpne IFC-vask ↗</a>
-        </article>
-        <article class="suite-card suite-jev">
-          <span class="suite-tag" style="color:#75151E;background:#faecee">Steg 4 · Regelmotor</span>
-          <h4>Jev Regelmotor</h4>
-          <p>Deterministisk PBL- og TEK17-kontroll koblet mot Kartverket-tomter, med automatisk eskalering og sporbar logg.</p>
-          <ul>
-            <li>PBL § 29-4, BYA &amp; høydekrav</li>
-            <li>Saklig dispensasjonsvurdering</li>
-            <li>Testcaser &amp; eksportbar rapport</li>
-          </ul>
-          <a href="jev-arkitekt.html" class="suite-link">Åpne Jev Regelmotor ↗</a>
-        </article>
-      </div>
-
-      <a href="egenskaper.html" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:26px;padding:20px 24px;border-radius:16px;text-decoration:none;background:linear-gradient(120deg,#16222E,#243447 65%,#2E7D57);box-shadow:0 10px 26px rgba(22,34,46,.18)">
-        <span style="display:block">
-          <span style="display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#B9E4CE;font-family:'Open Sans',sans-serif">Plattformkart · oppdatert 13.12.2026</span>
-          <strong style="display:block;margin-top:6px;font-family:'Roboto Slab',serif;font-size:1.12rem;color:#fff">32 egenskaper, seks datakilder – testet live i nettleseren din</strong>
-          <span style="display:block;margin-top:4px;font-size:.85rem;color:#CFDDD6;font-family:'Open Sans',sans-serif">Adresse, teig, DTM1, Matrikkelbygg, kartflis og OSM – med responstid per kall. Pluss grensene vi ikke kan.</span>
-        </span>
-        <span style="background:#fff;color:#75151E;border-radius:999px;padding:11px 22px;font-weight:700;font-size:.88rem;white-space:nowrap;font-family:'Open Sans',sans-serif">Se hele plattformkartet →</span>
-      </a>
-    </div>
-    </details>
-  </div>
-</section>
-
-<!-- ================= TILBYGG VS. UBEBYGD TOMT REGULERINGSKALKULATOR ================= -->
-<section id="regulering" class="reg-section">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Bygge på eksisterende hus eller ubebygd tomt?</p>
-      <h2>Se hvor stort og høyt du kan bygge – og hvilke krav du må huske på</h2>
-      <p>Tomteareal og eksisterende bygg hentes fra Kartverket/OSM når du søker opp adressen over. Velg om du planlegger <b>tilbygg</b> eller <b>nybygg på ubebygd tomt</b>, og juster mot kommunens reguleringsplan.</p>
-    </div>
-
-    <div class="reg-grid">
-      <aside class="reg-box">
-        <div class="reg-tabs" id="regScenarioTabs">
-          <button type="button" class="reg-tab active" data-scen="tilbygg">🏠 Bygge på huset (Tilbygg)</button>
-          <button type="button" class="reg-tab" data-scen="nybygg">🌲 Ubebygd tomt (Nybygg)</button>
-        </div>
-
-        <label class="reg-full-lbl">Reguleringsprofil / Områdetype
-          <select id="regProfile">
-            <option value="smahus">Småhusfelt reguleringsplan (25 % BYA · 6,5 / 8,5 m)</option>
-            <option value="sentrum">Tettsted / fortettingssone (30 % BYA · 7,0 / 9,0 m)</option>
-            <option value="kyst">Kystnær sone / hytte- og småhus (20 % BYA · 5,2 / 7,5 m)</option>
-            <option value="pbl_uregulert">PBL § 29-4 hovedregel (30 % BYA · 8,0 / 9,0 m)</option>
-          </select>
-        </label>
-
-        <div class="reg-form-grid">
-          <label>Tomteareal (m²)
-            <input type="number" id="regPlotArea" min="50" max="100000" step="10" value="820">
-          </label>
-          <label id="regExistingWrap">Eksisterende hus BYA (m²)
-            <input type="number" id="regExistingBya" min="0" max="50000" step="5" value="115">
-          </label>
-          <label>Maks tillatt BYA (%)
-            <input type="number" id="regMaxByaPct" min="5" max="100" step="1" value="25">
-          </label>
-          <label>P-plasser på terreng (á 18 m²)
-            <input type="number" id="regParking" min="0" max="6" step="1" value="2">
-          </label>
-          <label>Maks gesimshøyde (m)
-            <input type="number" id="regMaxGesims" min="2.5" max="12" step="0.1" value="6.5">
-          </label>
-          <label>Maks mønehøyde (m)
-            <input type="number" id="regMaxMone" min="3.0" max="14" step="0.1" value="8.5">
-          </label>
-        </div>
-
-        <label class="chk" style="margin-top:12px">
-          <input type="checkbox" id="regHabitable" checked> Tiltaket skal brukes til beboelse / varig opphold
-        </label>
-
-        <button type="button" class="btn btn-red full" id="btnApplyRegToPlanner">📐 Overfør anbefalte mål til 3D-planleggeren ↓</button>
-      </aside>
-
-      <div class="reg-box" id="regResultCard" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-
 <!-- ================= PLANNER ================= -->
 <section id="planlegger" class="planner-section">
   <div class="wrap">
@@ -417,6 +244,179 @@
         <div id="toast" class="toast hidden"></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ================= TILBYGG VS. UBEBYGD TOMT REGULERINGSKALKULATOR ================= -->
+<section id="regulering" class="reg-section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Bygge på eksisterende hus eller ubebygd tomt?</p>
+      <h2>Se hvor stort og høyt du kan bygge – og hvilke krav du må huske på</h2>
+      <p>Tomteareal og eksisterende bygg hentes fra Kartverket/OSM når du søker opp adressen over. Velg om du planlegger <b>tilbygg</b> eller <b>nybygg på ubebygd tomt</b>, og juster mot kommunens reguleringsplan.</p>
+    </div>
+
+    <div class="reg-grid">
+      <aside class="reg-box">
+        <div class="reg-tabs" id="regScenarioTabs">
+          <button type="button" class="reg-tab active" data-scen="tilbygg">🏠 Bygge på huset (Tilbygg)</button>
+          <button type="button" class="reg-tab" data-scen="nybygg">🌲 Ubebygd tomt (Nybygg)</button>
+        </div>
+
+        <label class="reg-full-lbl">Reguleringsprofil / Områdetype
+          <select id="regProfile">
+            <option value="smahus">Småhusfelt reguleringsplan (25 % BYA · 6,5 / 8,5 m)</option>
+            <option value="sentrum">Tettsted / fortettingssone (30 % BYA · 7,0 / 9,0 m)</option>
+            <option value="kyst">Kystnær sone / hytte- og småhus (20 % BYA · 5,2 / 7,5 m)</option>
+            <option value="pbl_uregulert">PBL § 29-4 hovedregel (30 % BYA · 8,0 / 9,0 m)</option>
+          </select>
+        </label>
+
+        <div class="reg-form-grid">
+          <label>Tomteareal (m²)
+            <input type="number" id="regPlotArea" min="50" max="100000" step="10" value="820">
+          </label>
+          <label id="regExistingWrap">Eksisterende hus BYA (m²)
+            <input type="number" id="regExistingBya" min="0" max="50000" step="5" value="115">
+          </label>
+          <label>Maks tillatt BYA (%)
+            <input type="number" id="regMaxByaPct" min="5" max="100" step="1" value="25">
+          </label>
+          <label>P-plasser på terreng (á 18 m²)
+            <input type="number" id="regParking" min="0" max="6" step="1" value="2">
+          </label>
+          <label>Maks gesimshøyde (m)
+            <input type="number" id="regMaxGesims" min="2.5" max="12" step="0.1" value="6.5">
+          </label>
+          <label>Maks mønehøyde (m)
+            <input type="number" id="regMaxMone" min="3.0" max="14" step="0.1" value="8.5">
+          </label>
+        </div>
+
+        <label class="chk" style="margin-top:12px">
+          <input type="checkbox" id="regHabitable" checked> Tiltaket skal brukes til beboelse / varig opphold
+        </label>
+
+        <button type="button" class="btn btn-red full" id="btnApplyRegToPlanner">📐 Overfør anbefalte mål til 3D-planleggeren ↓</button>
+      </aside>
+
+      <div class="reg-box" id="regResultCard" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="egenskaper" class="caps">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Det som fylles ut av seg selv</p>
+      <h2>Kartverket skriver tallene. Vi viser dem.</h2>
+      <p>Det kundene la merke til, er at tomta ikke er en tegning vi har lagt inn. Adressen slås opp, og grense, matrikkel og terreng kommer fra Kartverket der og da.</p>
+    </div>
+    <div class="caps-grid">
+      <article class="live-card" id="liveKart">
+        <p class="src-line"><span class="live-dot" aria-hidden="true"></span> Hentes automatisk · Kartverket / Geonorge <span id="liveTiming" class="live-timing"></span></p>
+        <div class="live-badges">
+          <span class="live-badge">🏛 Matrikkelteig</span>
+          <span class="live-badge">⛰️ DTM1 1×1m terreng</span>
+          <span class="live-badge">🏘️ Matrikkelbygg &amp; SEFRAK</span>
+          <span class="live-badge">📏 PBL § 29-4 frisone</span>
+          <span class="live-badge">☀️ 365d Sol</span>
+          <span class="live-badge">📐 BIM / IFC</span>
+        </div>
+        <h3 id="liveTitle">Henter eksempel fra Kartverket…</h3>
+        <p class="hint" id="liveNote">Eksempel: fabrikken i Tvedestrand. Skriv en adresse over, eller test en tomt under:</p>
+        <div class="live-presets" id="livePresets">
+          <button type="button" class="live-preset-btn active" data-lat="58.6128" data-lon="8.901" data-text="Vennevannsveien 5" data-sted="4900 Tvedestrand" data-kommune="Tvedestrand">Lindal-fabrikken</button>
+          <button type="button" class="live-preset-btn" data-q="Grooseveien 36, Grimstad">Boligtomt Grimstad</button>
+          <button type="button" class="live-preset-btn" data-q="Flødevigveien 20, His">Kysttomt Arendal</button>
+        </div>
+        <div id="liveMiniPlan" class="live-plan" hidden></div>
+        <div id="liveFacts" class="kv-list"></div>
+        <div class="live-actions">
+          <a href="#planlegger" class="live-action-btn">📐 Test i 3D-planlegger ↓</a>
+          <a href="#regulering" class="live-action-btn">⚖️ Sjekk regulering &amp; BYA ↓</a>
+          <a href="studio.html" class="live-action-btn">🏛️ Åpne Studio ↗</a>
+          <a href="egenskaper.html" class="live-action-btn">📋 Alle 32 egenskaper ↗</a>
+        </div>
+        <p class="hint live-caveat">Veiledende. Reguleringsplan og kommunens vedtak hentes ikke automatisk.</p>
+      </article>
+    </div>
+
+    <details class="arch-disclosure">
+      <summary>Alle 8 Kartverket/Geonorge-datakilder &amp; fagplattformen (Steg 1–4) ▾</summary>
+      <div class="cap-list" style="margin-bottom:24px">
+        <article class="cap"><span class="src">Kartverket · eiendom</span><b>Tomtegrense &amp; Teig</b><p>Eiendommen hentes direkte via WFS fra Kartverket og tegnes på kartet med eksakt geometri, nøyaktighetsklasse og areal.</p></article>
+        <article class="cap"><span class="src">Kartverket · matrikkel</span><b>Gnr/bnr &amp; Matrikkeldata</b><p>Gårds- og bruksnummer, kommunenummer, teigareal og dato for siste matrikkeloppdatering fylles automatisk inn.</p></article>
+        <article class="cap"><span class="src">Kartverket · høydedata</span><b>DTM1 Terrenganalyse</b><p>Nasjonal detaljert høydemodell (1×1 m laser) beregner kotehøyder, helningsgrad og automatisk vurdering av gravebehov/skråtomt.</p></article>
+        <article class="cap"><span class="src">Kartverket &amp; OSM</span><b>Bygningsregister &amp; SEFRAK</b><p>Eksisterende bygg på tomta, nabobygg i 150 m radius og automatisk avklaring av kulturminne- og SEFRAK-heftelser.</p></article>
+        <article class="cap"><span class="src">Egen solmodell</span><b>365 dagers sol &amp; skygge</b><p>Vårjevndøgn, sankthans, høst og vintersolverv. Simulerer reell solbane og skyggekast på modulen og tomta time for time.</p></article>
+        <article class="cap"><span class="src">Plan- og bygningsloven</span><b>PBL § 29-4 &amp; SAK10 Regelkontroll</b><p>Automatisk 4-meters frisone mot nabogrenser, BYA- og mønehøyde-kontroll, samt unntaksvurdering etter SAK10 § 4-1.</p></article>
+        <article class="cap"><span class="src">AI-plassering</span><b>Optimalisert modulplassering</b><p>Vekter solforhold, terrenghelning, nabogrenser og utsikt. Modulen kan dras, roteres og finjusteres fritt i 2D og 3D.</p></article>
+        <article class="cap"><span class="src">BIM &amp; Produksjon</span><b>Ekte 3D IFC, NS 3451 &amp; AI-vask</b><p>Generer sertifisert IFC2X3/IFC4, glTF 2.0 og OBJ for Archicad/Revit, eller vask rå BIM-modeller i vår <a href="ifc-arkitekt.html">AI IFC-Eksportvask ↗</a>.</p></article>
+      </div>
+
+    <div class="suite-showcase">
+      <div class="suite-head">
+        <p class="eyebrow">Hele plattformen</p>
+        <h3>Fire integrerte verktøy – fra Kartverket-tomt til ferdig BIM og byggesøknad</h3>
+      </div>
+      <div class="suite-grid">
+        <article class="suite-card suite-planner">
+          <span class="suite-tag">Steg 1 · Tomt &amp; Sol</span>
+          <h4>AI-tomteplanlegger</h4>
+          <p>Henter eiendomsgrense, gnr/bnr og DTM1-terreng fra Kartverket, sjekker PBL § 29-4 og simulerer sol/skygge 365 dager.</p>
+          <ul>
+            <li>Live Kartverket + OpenStreetMap</li>
+            <li>3D-modulviser med 4 kledninger</li>
+            <li>Printbar situasjonsrapport</li>
+          </ul>
+          <a href="#planlegger" class="suite-link">Åpne planlegger ↓</a>
+        </article>
+        <article class="suite-card suite-studio">
+          <span class="suite-tag" style="color:#a67900;background:#fdf6dc">Steg 2 · Arkitektur</span>
+          <h4>Studio &amp; Romprogram</h4>
+          <p>Fullt digitalt arkitekturstudio med interaktivt romprogram, eksplodert modulvisning, etasjeplan og budsjettkalkyle.</p>
+          <ul>
+            <li>Eksplodert 3D-modulvisning</li>
+            <li>IfcSpace romprogram &amp; arealtabell</li>
+            <li>Direkte BIM- og glTF-eksport</li>
+          </ul>
+          <a href="studio.html" class="suite-link">Åpne Studio ↗</a>
+        </article>
+        <article class="suite-card suite-ifc">
+          <span class="suite-tag" style="color:#1b5e3a;background:#eaf5ed">Steg 3 · BIM &amp; NS 3451</span>
+          <h4>AI IFC &amp; BIM-vask</h4>
+          <p>Renser rå Archicad/Revit-filer, reklassifiserer proxyer til ekte BIM-objekter og georefererer til Kartverket.</p>
+          <ul>
+            <li>0–100 BIM-revisjon &amp; GUID-fiks</li>
+            <li>IFC2X3 / IFC4 + glTF 2.0 eksport</li>
+            <li>NS 3451 mengdeliste (CSV)</li>
+          </ul>
+          <a href="ifc-arkitekt.html" class="suite-link">Åpne IFC-vask ↗</a>
+        </article>
+        <article class="suite-card suite-jev">
+          <span class="suite-tag" style="color:#75151E;background:#faecee">Steg 4 · Regelmotor</span>
+          <h4>Jev Regelmotor</h4>
+          <p>Deterministisk PBL- og TEK17-kontroll koblet mot Kartverket-tomter, med automatisk eskalering og sporbar logg.</p>
+          <ul>
+            <li>PBL § 29-4, BYA &amp; høydekrav</li>
+            <li>Saklig dispensasjonsvurdering</li>
+            <li>Testcaser &amp; eksportbar rapport</li>
+          </ul>
+          <a href="jev-arkitekt.html" class="suite-link">Åpne Jev Regelmotor ↗</a>
+        </article>
+      </div>
+
+      <a href="egenskaper.html" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:26px;padding:20px 24px;border-radius:16px;text-decoration:none;background:linear-gradient(120deg,#16222E,#243447 65%,#2E7D57);box-shadow:0 10px 26px rgba(22,34,46,.18)">
+        <span style="display:block">
+          <span style="display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#B9E4CE;font-family:'Open Sans',sans-serif">Plattformkart · oppdatert 13.12.2026</span>
+          <strong style="display:block;margin-top:6px;font-family:'Roboto Slab',serif;font-size:1.12rem;color:#fff">32 egenskaper, seks datakilder – testet live i nettleseren din</strong>
+          <span style="display:block;margin-top:4px;font-size:.85rem;color:#CFDDD6;font-family:'Open Sans',sans-serif">Adresse, teig, DTM1, Matrikkelbygg, kartflis og OSM – med responstid per kall. Pluss grensene vi ikke kan.</span>
+        </span>
+        <span style="background:#fff;color:#75151E;border-radius:999px;padding:11px 22px;font-weight:700;font-size:.88rem;white-space:nowrap;font-family:'Open Sans',sans-serif">Se hele plattformkartet →</span>
+      </a>
+    </div>
+    </details>
   </div>
 </section>
 

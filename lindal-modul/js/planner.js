@@ -3,7 +3,7 @@ const Planner = (() => {
   const S = {
     address: null, plot: null, terrain: null, env: { buildings: [], roads: [] }, envLoaded: false, envOk: false,
     matrikkelBuildings: [], matrikkelLoaded: false, neighbourMeta: [], hazards: null, hazardsLoaded: false,
-    loadMs: null, houseMoved: false, viewMode: '2d', planLayerOn: false,
+    loadMs: null, houseMoved: false, viewMode: '2d', baseLayer: 'topo', planLayerOn: false,
     house: { cx: 0, cy: 0, facing: 180 }, day: null, hour: 15, suggestions: [], drawing: null, activeSugg: -1
   };
   let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, L_nabo, L_bygg, handle, topo, sat, planWms, raWms;
@@ -57,8 +57,18 @@ const Planner = (() => {
       });
     }
     map.on('click', onMapClick);
-    $('layerTopo').onclick = () => { map.removeLayer(sat); topo.addTo(map); $('layerTopo').classList.add('active'); $('layerSat').classList.remove('active'); };
-    $('layerSat').onclick = () => { map.removeLayer(topo); sat.addTo(map); $('layerSat').classList.add('active'); $('layerTopo').classList.remove('active'); };
+    $('layerTopo').onclick = () => {
+      S.baseLayer = 'topo';
+      map.removeLayer(sat); topo.addTo(map);
+      $('layerTopo').classList.add('active'); $('layerSat').classList.remove('active');
+      if (typeof Terrain3D !== 'undefined' && Terrain3D.setBaseLayer) Terrain3D.setBaseLayer('topo');
+    };
+    $('layerSat').onclick = () => {
+      S.baseLayer = 'sat';
+      map.removeLayer(topo); sat.addTo(map);
+      $('layerSat').classList.add('active'); $('layerTopo').classList.remove('active');
+      if (typeof Terrain3D !== 'undefined' && Terrain3D.setBaseLayer) Terrain3D.setBaseLayer('sat');
+    };
     if ($('layerPlan')) {
       $('layerPlan').onclick = () => {
         if (!planWms) { toast('Reguleringsplan-WMS er ikke tilgjengelig.'); return; }
@@ -85,6 +95,15 @@ const Planner = (() => {
       document.addEventListener('terrain3d-fallback', () => {
         if (S.viewMode === '3d') setViewMode('2d', { silent: true });
       });
+    }
+    if ($('compass')) {
+      $('compass').title = 'Klikk for å nullstille 3D-kameravinkel';
+      $('compass').style.cursor = 'pointer';
+      $('compass').onclick = () => {
+        if (S.viewMode === '3d' && typeof Terrain3D !== 'undefined' && Terrain3D.resetCamera) {
+          Terrain3D.resetCamera(S.house.cx, S.house.cy);
+        }
+      };
     }
   }
 
@@ -144,6 +163,7 @@ const Planner = (() => {
       houseSpec: houseSpec(),
       house: S.house,
       sun,
+      baseLayer: S.baseLayer,
       claddingKey: activeMat
     });
     if (!Terrain3D.isAvailable()) {
@@ -232,6 +252,7 @@ const Planner = (() => {
       updateKartBadge();
       renderPlotInfo();
       refresh();
+      toast('Terreng (DTM1) hentet ✔', 2000);
       document.dispatchEvent(new CustomEvent('plot-terrain-loaded'));
     }).catch(e => console.warn(e));
 

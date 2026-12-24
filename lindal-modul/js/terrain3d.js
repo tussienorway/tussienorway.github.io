@@ -17,7 +17,9 @@ const Terrain3D = (() => {
   let animId = null;
   let supported = null;
   let active = false;
+  let baseLayer = 'topo';
   let lastTerrainSig = '';
+  let lastState = null;
 
   const CLADDING_COLORS = {
     furu: { wall: 0xC8A97E, roof: 0x2D3130, trim: 0x33261D },
@@ -201,8 +203,30 @@ const Terrain3D = (() => {
     const geom = new THREE.PlaneGeometry(span, span, segs, segs);
     geom.rotateX(-Math.PI / 2);
     const pos = geom.attributes.position;
+    const uvAttr = geom.attributes.uv;
     const colors = [];
     const maxDrop = Math.max(1, (terrain && Number.isFinite(terrain.zmax) ? terrain.zmax - baseZ : 4));
+
+    const minWx = cx - span / 2, maxWx = cx + span / 2;
+    const minWy = cy - span / 2, maxWy = cy + span / 2;
+
+    let tileBounds = null;
+    if (typeof Geo !== 'undefined' && typeof Geo.toLL === 'function') {
+      const sw = Geo.toLL(minWx, minWy);
+      const ne = Geo.toLL(maxWx, maxWy);
+      const z = span < 140 ? 18 : 17;
+      const nT = Math.pow(2, z);
+      const toTX = lo => ((lo + 180) / 360) * nT;
+      const toTY = la => {
+        const r = la * Math.PI / 180;
+        return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * nT;
+      };
+      let tx0 = Math.floor(toTX(sw[1])), tx1 = Math.floor(toTX(ne[1]));
+      let ty0 = Math.floor(toTY(ne[0])), ty1 = Math.floor(toTY(sw[0]));
+      if (tx1 - tx0 > 3) tx1 = tx0 + 3;
+      if (ty1 - ty0 > 3) ty1 = ty0 + 3;
+      tileBounds = { z, tx0, tx1, ty0, ty1, cols: tx1 - tx0 + 1, rows: ty1 - ty0 + 1, toTX, toTY };
+    }
 
     for (let i = 0; i < pos.count; i++) {
       const wx = cx + pos.getX(i);
@@ -212,6 +236,13 @@ const Terrain3D = (() => {
       pos.setY(i, elev);
       pos.setZ(i, -wy);
 
+      if (tileBounds && uvAttr) {
+        const [vLat, vLon] = Geo.toLL(wx, wy);
+        const u = (tileBounds.toTX(vLon) - tileBounds.tx0) / tileBounds.cols;
+        const v = 1 - (tileBounds.toTY(vLat) - tileBounds.ty0) / tileBounds.rows;
+        uvAttr.setXY(i, u, v);
+      }
+
       const t = Math.min(1, Math.max(0, elev / maxDrop));
       const r = 0.80 - t * 0.10;
       const g = 0.86 - t * 0.06;
@@ -219,6 +250,7 @@ const Terrain3D = (() => {
       colors.push(r, g, b);
     }
     geom.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    if (uvAttr) uvAttr.needsUpdate = true;
     geom.computeVertexNormals();
 
     const groundMat = new THREE.MeshStandardMaterial({
@@ -230,22 +262,41 @@ const Terrain3D = (() => {
     groundMesh.receiveShadow = true;
     worldGroup.add(groundMesh);
 
-    if (typeof Geo !== 'undefined' && Geo.origin && typeof THREE.TextureLoader === 'function') {
-      const { lat, lon } = Geo.origin;
-      const z = 17, nTiles = Math.pow(2, z);
-      const tx = Math.floor((lon + 180) / 360 * nTiles);
-      const latR = lat * Math.PI / 180;
-      const ty = Math.floor((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * nTiles);
-      const tileUrl = `https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/${z}/${ty}/${tx}.png`;
-      const loader = new THREE.TextureLoader();
-      loader.setCrossOrigin('anonymous');
-      loader.load(tileUrl, (tex) => {
-        if (!groundMesh.parent) { tex.dispose(); return; }
-        tex.colorSpace = THREE.SRGBColorSpace || THREE.NoColorSpace;
-        groundMat.map = tex;
-        groundMat.needsUpdate = true;
-        if (active && renderer) renderer.render(scene, camera);
-      }, undefined, () => { /* Beholder fargekodet DTM1-terreng dersom kartflis feiler */ });
+    if (tileBounds && typeof document !== 'undefined') {
+      const { z, tx0, tx1, ty0, ty1, cols, rows } = tileBounds;
+      const atlas = document.createElement('canvas');
+      atlas.width = cols * 256;
+      atlas.height = rows * 256;
+      const actx = atlas.getContext('2d');
+      if (actx) {
+        actx.fillStyle = '#dde5d7';
+        actx.fillRect(0, 0, atlas.width, atlas.height);
+        const atlasTex = new THREE.CanvasTexture(atlas);
+        atlasTex.colorSpace = THREE.SRGBColorSpace || THREE.NoColorSpace;
+        let loadedCount = 0;
+        for (let ty = ty0; ty <= ty1; ty++) {
+          for (let tx = tx0; tx <= tx1; tx++) {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              if (!groundMesh.parent) return;
+              actx.drawImage(img, (tx - tx0) * 256, (ty - ty0) * 256, 256, 256);
+              atlasTex.needsUpdate = true;
+              if (loadedCount === 0) {
+                groundMat.vertexColors = false;
+                groundMat.color.setHex(baseLayer === 'sat' ? 0xf5f5f5 : 0xffffff);
+                groundMat.map = atlasTex;
+                groundMat.needsUpdate = true;
+              }
+              loadedCount++;
+              if (active && renderer) safeRender();
+            };
+            img.src = baseLayer === 'sat'
+              ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`
+              : `https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/${z}/${ty}/${tx}.png`;
+          }
+        }
+      }
     }
 
     // Subtilt terrengrutenett
@@ -433,10 +484,12 @@ const Terrain3D = (() => {
 
   function sync(state) {
     if (!renderer || !state || !state.plot) return;
+    lastState = state;
+    if (state.baseLayer === 'sat' || state.baseLayer === 'topo') baseLayer = state.baseLayer;
     try {
       const gnr = state.plot.props?.matrikkelnummertekst || '';
       const bb = state.plot.bbox;
-      const sig = `${gnr}|${bb ? bb.x0.toFixed(1) + ',' + bb.y0.toFixed(1) : ''}|${state.plot.area}|${state.terrain ? state.terrain.zmin + ':' + state.terrain.zmax : 'none'}|${(state.env?.buildings || []).length}|${state.clearPlot}|${state.reqSetback}`;
+      const sig = `${baseLayer}|${gnr}|${bb ? bb.x0.toFixed(1) + ',' + bb.y0.toFixed(1) : ''}|${state.plot.area}|${state.terrain ? state.terrain.zmin + ':' + state.terrain.zmax : 'none'}|${(state.env?.buildings || []).length}|${state.clearPlot}|${state.reqSetback}`;
       let baseZ = state.terrain && Number.isFinite(state.terrain.zmin) ? state.terrain.zmin : 0;
       if (sig !== lastTerrainSig) {
         baseZ = buildWorld(state.plot, state.terrain, state.env, state.reqSetback, state.clearPlot);
@@ -450,6 +503,15 @@ const Terrain3D = (() => {
     }
   }
 
+  function setBaseLayer(mode) {
+    baseLayer = mode === 'sat' ? 'sat' : 'topo';
+    lastTerrainSig = '';
+    if (lastState) {
+      lastState = { ...lastState, baseLayer };
+      sync(lastState);
+    }
+  }
+
   function resetCamera(cx = 0, cy = 0) {
     if (!camera || !controls) return;
     camera.position.set(cx + 26, 24, -cy + 34);
@@ -458,5 +520,5 @@ const Terrain3D = (() => {
     if (active && renderer) safeRender();
   }
 
-  return { isAvailable, init, resize, setActive, sync, resetCamera };
+  return { isAvailable, init, resize, setActive, setBaseLayer, sync, resetCamera };
 })();
