@@ -287,9 +287,172 @@
     };
   }
 
+  /* ---------- NS 3940:2023 Arealoppsplitting ---------- */
+  function evaluateNs3940(input = {}) {
+    const footprint = Math.max(0, safeNum(input.footprintSqm, 0));
+    const floors = clamp(Math.round(safeNum(input.floors, 1)), 1, 4);
+    const braI = Math.round(footprint * floors * 0.88);
+    const braE = Math.round(Math.max(0, safeNum(input.externalStorageSqm, 0)));
+    const braB = Math.round(Math.max(0, safeNum(input.glazedBalconySqm, 0)));
+    const tba = Math.round(Math.max(0, safeNum(input.terraceSqm, 0)));
+    return {
+      standard: 'NS 3940:2023',
+      braI,
+      braE,
+      braB,
+      tba,
+      sumBra: braI + braE + braB
+    };
+  }
+
+  /* ---------- TEK17 § 6-2 Gesims/Møne mot gjennomsnittlig planert terreng ---------- */
+  function evaluateTek17Height(input = {}) {
+    const samples = (Array.isArray(input.terrainSamples) ? input.terrainSamples : [])
+      .map(Number).filter(Number.isFinite);
+    const avgTerrainMoh = samples.length
+      ? round1(samples.reduce((a, b) => a + b, 0) / samples.length)
+      : 0;
+    const plinthMoh = safeNum(input.plinthMoh, avgTerrainMoh);
+    const gesimsM = Math.max(0, safeNum(input.gesimsM, 6.4));
+    const moneM = Math.max(gesimsM, safeNum(input.moneM, 8.3));
+    const maxGesims = Math.max(2.5, safeNum(input.maxGesims, 8.0));
+    const maxMone = Math.max(maxGesims, safeNum(input.maxMone, 9.0));
+    const plinthOffset = plinthMoh - avgTerrainMoh;
+    const effectiveGesimsM = round1(plinthOffset + gesimsM);
+    const effectiveMoneM = round1(plinthOffset + moneM);
+    return {
+      avgTerrainMoh,
+      plinthMoh: round1(plinthMoh),
+      effectiveGesimsM,
+      effectiveMoneM,
+      maxGesims,
+      maxMone,
+      gesimsOk: effectiveGesimsM <= maxGesims,
+      moneOk: effectiveMoneM <= maxMone,
+      compliant: effectiveGesimsM <= maxGesims && effectiveMoneM <= maxMone
+    };
+  }
+
+  /* ---------- TEK17 § 13-7 Dagslys (forenklet metode Ag >= 0.07 * A / LT) ---------- */
+  function evaluateDaylight(input = {}) {
+    const lt = clamp(safeNum(input.lt, 0.68), 0.3, 0.9);
+    const horizonAngleDeg = clamp(safeNum(input.horizonAngleDeg, 20), 0, 89);
+    const horizonOk = horizonAngleDeg < 45;
+    const rawRooms = Array.isArray(input.rooms) ? input.rooms : [];
+    const rooms = rawRooms.map((r) => {
+      const area = Math.max(1, safeNum(r?.area, 12));
+      const actualGlassM2 = round1(Math.max(0, safeNum(r?.windowAreaM2, 0)));
+      const requiredGlassM2 = Math.round(((0.07 * area) / lt) * 100) / 100;
+      const compliant = horizonOk && actualGlassM2 >= requiredGlassM2;
+      return {
+        name: String(r?.name || 'Rom'),
+        floor: Number(r?.floor) === 2 ? 2 : 1,
+        area,
+        actualGlassM2,
+        requiredGlassM2,
+        deficitM2: round1(Math.max(0, requiredGlassM2 - actualGlassM2)),
+        compliant
+      };
+    });
+    return {
+      lt,
+      horizonAngleDeg,
+      horizonOk,
+      rooms,
+      allCompliant: horizonOk && rooms.every(r => r.compliant)
+    };
+  }
+
+  /* ---------- Forskrift om bruk av kjøretøy kap. 5 + Kranrekkevidde ---------- */
+  function evaluateTransportAndCrane(input = {}) {
+    const w = clamp(safeNum(input.moduleWidthM, 3.9), 2.0, 5.5);
+    const roadDistM = Math.max(0, safeNum(input.roadDistM, 15));
+    const slopeM = Math.max(0, safeNum(input.slopeM, 1.0));
+
+    let transportClass = 'normal';
+    let transportLabel = 'Normaltransport (≤ 2,55 m) — ingen spesialtillatelse';
+    if (w > 3.5) {
+      transportClass = 'police_review';
+      transportLabel = `Bred last (${w.toFixed(2)} m > 3,50 m) — krever dispensasjon, følgebil og vurdering av politieskorte/vegstandard`;
+    } else if (w > 3.0) {
+      transportClass = 'escort';
+      transportLabel = `Bred last (${w.toFixed(2)} m > 3,00 m) — krever dispensasjon og følgebil («Bred last»)`;
+    } else if (w > 2.55) {
+      transportClass = 'permit';
+      transportLabel = `Spesialtransport (${w.toFixed(2)} m > 2,55 m) — krever dispensasjon${w > 2.6 ? ' og gult varsellys' : ''}`;
+    }
+
+    let recommendedDelivery = 'Komplette moduler';
+    let craneNote = `Kranrekkevidde ca. ${Math.round(roadDistM + 6)} m fra veg — standard mobilkran kan løfte moduler rett på såle.`;
+    if (roadDistM > 38 || slopeM >= 3.2) {
+      recommendedDelivery = 'Elementer ferdig kledd (eller Prekapp ved bratt adkomst)';
+      craneNote = `Avstand til veg (${Math.round(roadDistM)} m) / terrengfall (${slopeM.toFixed(1)} m) gir tungt modul-løft — ferdigkledde elementer er mest kostnadseffektivt.`;
+    } else if (roadDistM > 24) {
+      recommendedDelivery = 'Komplette moduler (med større mobilkran) eller Elementer ferdig kledd';
+      craneNote = `Beregnet løfteradius ca. ${Math.round(roadDistM + 6)} m — verifiser oppstillingsplass og støttelabber for mobilkran.`;
+    }
+
+    return {
+      moduleWidthM: w,
+      roadDistM: round1(roadDistM),
+      slopeM: round1(slopeM),
+      transportClass,
+      transportLabel,
+      recommendedDelivery,
+      craneNote
+    };
+  }
+
+  /* ---------- PBL § 29-4 Nabovarsel, Nabosamtykke & Dispensasjonsutkast ---------- */
+  function generateNeighborDocs(input = {}) {
+    const addr = String(input.address || 'Adresse');
+    const gnrBnr = String(input.gnrBnr || '–');
+    const p = input.proposal || {};
+    const distTxt = Number(p.minDistM ?? 4.0).toFixed(1).replace('.', ',');
+    const gesimsTxt = Number(p.gesimsM ?? 6.4).toFixed(1).replace('.', ',');
+    const moneTxt = Number(p.moneM ?? 8.3).toFixed(1).replace('.', ',');
+    const byaTxt = Math.round(safeNum(p.footprintSqm, 110));
+    const roofTxt = String(p.roof || 'saltak');
+    const naboListe = (Array.isArray(input.neighbours) ? input.neighbours : [])
+      .slice(0, 8)
+      .map(n => `gnr/bnr ${n.tekst}${n.meter != null ? ` (${Math.round(n.meter)} m)` : ''}`)
+      .join(', ') || 'nærmeste berørte naboer i matrikkelen';
+
+    const nabovarsel = [
+      `REDEGJØRELSE TIL NABOVARSEL (PBL § 21-3)`,
+      `Eiendom: ${addr} (gnr/bnr ${gnrBnr})`,
+      `Varslede naboeiendommer: ${naboListe}`,
+      ``,
+      `Tiltaket gjelder oppføring av Lindal Modul-bygg med fotavtrykk ca. ${byaTxt} m² BYA, ${roofTxt}, gesimshøyde ${gesimsTxt} m og mønehøyde ${moneTxt} m over gjennomsnittlig planert terreng.`,
+      `Minste avstand til nabogrense er målt til ${distTxt} m. Merknadsfrist er 14 dager fra mottatt eNabovarsel via Altinn.`
+    ].join('\n');
+
+    const samtykke = [
+      `ERKLÆRING OM NABOSAMTYKKE ETTER PBL § 29-4 TREDJE LEDD BOKSTAV A`,
+      `Undertegnede hjemmelshaver(e) til naboeiendom (gnr/bnr: ______________) samtykker herved til at tiltakshaver på ${addr} (gnr/bnr ${gnrBnr}) kan plassere omsøkt bygg/tilbygg (gesims ${gesimsTxt} m / møne ${moneTxt} m) inntil ${distTxt} m fra vår felles eiendomsgrense.`,
+      ``,
+      `Sted / Dato: ______________________   Signatur(er): ______________________`
+    ].join('\n');
+
+    const dispensasjon = [
+      `UTKAST TIL SØKNAD OM DISPENSASJON (PBL § 19-2)`,
+      `Eiendom: ${addr} (gnr/bnr ${gnrBnr})`,
+      ``,
+      `1. Hensynene bak bestemmelsen: Avstand/utnyttelse (${distTxt} m til grense, ${byaTxt} m² BYA) vurderes uten å vesentlig tilsidesette lys, luft, utsikt eller brannvern (EI 30 ivaretas).`,
+      `2. Fordeler klart større enn ulemper: Valgt plassering gir optimal terrengtilpasning, minst mulig sprenging/fylling og best mulig sol- og uteoppholdsareal uten sjenanse for nabo.`
+    ].join('\n');
+
+    return { nabovarsel, samtykke, dispensasjon };
+  }
+
   return {
     PROFILES,
     detectProfileFromAddress,
-    evaluateFeasibility
+    evaluateFeasibility,
+    evaluateNs3940,
+    evaluateTek17Height,
+    evaluateDaylight,
+    evaluateTransportAndCrane,
+    generateNeighborDocs
   };
 });

@@ -28,25 +28,38 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="css/style.css?v=20261207">
 <link rel="stylesheet" href="css/planner.css?v=20261207">
+<link rel="stylesheet" href="css/design-system.css?v=20261224">
 </head>
 <body>
 <a href="#hovedinnhold" class="skip-link">Hopp til hovedinnhold</a>
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a href="#" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
+    <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
     <nav class="mainnav" aria-label="Hovedmeny">
-      <a href="ifc-arkitekt.html" style="color: #2E7D57; font-weight: 700;">AI IFC &amp; BIM-vask ↗</a>
-      <a href="studio.html" style="color: #f2b705; font-weight: 700;">Studio &amp; Romprogram ↗</a>
-      <a href="jev-arkitekt.html" style="color: #75151E; font-weight: 700;">Jev Regelmotor ↗</a>
-      <a href="egenskaper.html" style="color:#16222E;font-weight:700;">Plattformkart</a>
-      <a href="hjelpemidler.html">Hjelpemidler</a>
-      <a href="#regulering">Tilbygg / Nybygg</a>
-      <a href="#planlegger" aria-current="page">Tomteplanlegger <span class="pill">AI</span></a>
-      <a href="#tjenester">Tjenester</a>
-      <a href="#kontakt">Kontakt</a>
+      <a href="index.html" class="nav-item">Tomteplanlegger</a>
+      <a href="studio.html" class="nav-item">Studio &amp; Romprogram</a>
+      <button type="button" class="nav-item" id="archToolsBtn" popovertarget="archToolsMenu" aria-expanded="false" aria-controls="archToolsMenu">Arkitektverktøy ▾</button>
     </nav>
-    <a href="#kontakt" class="btn btn-red">Be om tilbud</a>
+    <button type="button" class="btn btn-red nav-cta" id="btnNavPackage">Prosjektpakke</button>
+    <button type="button" class="mobile-menu-btn" id="mobileNavBtn" popovertarget="mobileNavMenu" aria-expanded="false" aria-controls="mobileNavMenu" aria-label="Åpne meny">☰ Meny</button>
   </div>
+  <div id="archToolsMenu" class="nav-popover" popover="auto" role="menu" aria-label="Arkitektverktøy">
+    <a href="ifc-arkitekt.html" role="menuitem"><strong>✨ AI IFC &amp; BIM-vask</strong><span>Oppgrader rå Archicad/Revit-IFC til NS 3451</span></a>
+    <a href="jev-arkitekt.html" role="menuitem"><strong>⚖️ Jev Regelmotor</strong><span>PBL § 29-4, BYA, SAK10 &amp; arkitekt-brief</span></a>
+    <a href="egenskaper.html" role="menuitem"><strong>🗺️ Plattformkart</strong><span>32 egenskaper &amp; live API-status</span></a>
+    <a href="hjelpemidler.html" role="menuitem"><strong>🧰 Hjelpemidler &amp; Kalkulatorer</strong><span>88 verktøy, byggesøknad, dagslys &amp; transport</span></a>
+  </div>
+  <nav id="mobileNavMenu" class="mobile-drawer" popover="auto" aria-label="Mobilmeny">
+    <a href="index.html">📍 Tomteplanlegger</a>
+    <a href="studio.html">🏛️ Studio &amp; Romprogram</a>
+    <span class="drawer-group">Arkitektverktøy</span>
+    <a href="ifc-arkitekt.html">✨ AI IFC &amp; BIM-vask</a>
+    <a href="jev-arkitekt.html">⚖️ Jev Regelmotor</a>
+    <a href="egenskaper.html">🗺️ Plattformkart</a>
+    <a href="hjelpemidler.html">🧰 Hjelpemidler &amp; Kalkulatorer</a>
+    <span class="drawer-group">Deling &amp; Tilbud</span>
+    <button type="button" id="btnMobilePackage" style="color:var(--red)">📦 Åpne Prosjektpakke</button>
+  </nav>
 </header>
 
 <main id="hovedinnhold">
@@ -105,7 +118,11 @@
         </div>
         <p class="hint live-caveat">Veiledende. Reguleringsplan og kommunens vedtak hentes ikke automatisk.</p>
       </article>
-      <div class="cap-list">
+    </div>
+
+    <details class="arch-disclosure">
+      <summary>Alle 8 Kartverket/Geonorge-datakilder &amp; fagplattformen (Steg 1–4) ▾</summary>
+      <div class="cap-list" style="margin-bottom:24px">
         <article class="cap"><span class="src">Kartverket · eiendom</span><b>Tomtegrense &amp; Teig</b><p>Eiendommen hentes direkte via WFS fra Kartverket og tegnes på kartet med eksakt geometri, nøyaktighetsklasse og areal.</p></article>
         <article class="cap"><span class="src">Kartverket · matrikkel</span><b>Gnr/bnr &amp; Matrikkeldata</b><p>Gårds- og bruksnummer, kommunenummer, teigareal og dato for siste matrikkeloppdatering fylles automatisk inn.</p></article>
         <article class="cap"><span class="src">Kartverket · høydedata</span><b>DTM1 Terrenganalyse</b><p>Nasjonal detaljert høydemodell (1×1 m laser) beregner kotehøyder, helningsgrad og automatisk vurdering av gravebehov/skråtomt.</p></article>
@@ -115,7 +132,6 @@
         <article class="cap"><span class="src">AI-plassering</span><b>Optimalisert modulplassering</b><p>Vekter solforhold, terrenghelning, nabogrenser og utsikt. Modulen kan dras, roteres og finjusteres fritt i 2D og 3D.</p></article>
         <article class="cap"><span class="src">BIM &amp; Produksjon</span><b>Ekte 3D IFC, NS 3451 &amp; AI-vask</b><p>Generer sertifisert IFC2X3/IFC4, glTF 2.0 og OBJ for Archicad/Revit, eller vask rå BIM-modeller i vår <a href="ifc-arkitekt.html">AI IFC-Eksportvask ↗</a>.</p></article>
       </div>
-    </div>
 
     <div class="suite-showcase">
       <div class="suite-head">
@@ -178,6 +194,7 @@
         <span style="background:#fff;color:#75151E;border-radius:999px;padding:11px 22px;font-weight:700;font-size:.88rem;white-space:nowrap;font-family:'Open Sans',sans-serif">Se hele plattformkartet →</span>
       </a>
     </div>
+    </details>
   </div>
 </section>
 
@@ -365,18 +382,30 @@
           <p class="hint">Dra den røde markøren for å flytte huset.</p>
           <div id="checks"></div>
           <div class="row-btns">
-            <button class="btn btn-red small" id="btnToContact">Send til arkitekt</button>
-            <button class="btn btn-ghost small" id="btnReport">Skriv ut tomterapport</button>
+            <button type="button" class="btn btn-red small" id="btnOpenPackage">📦 Send prosjektpakke</button>
+            <button type="button" class="btn btn-ghost small" id="btnToContact">Gå til skjema</button>
+            <button type="button" class="btn btn-ghost small" id="btnReport">Skriv ut tomterapport</button>
           </div>
+          <div class="row-btns" style="margin-top:6px">
+            <button type="button" class="btn btn-ghost small" id="btnExportDXF" title="Last ned 2D DXF-situasjonsplan for AutoCAD, Archicad og Revit">📐 DXF situasjonsplan</button>
+            <button type="button" class="btn btn-ghost small" id="btnExportGeoJSON" title="Last ned GeoJSON for QGIS og kommunalt kart">🗺 GeoJSON</button>
+            <button type="button" class="btn btn-ghost small" id="btnNeighborDoc" title="Generer utkast til PBL § 29-4 nabosamtykke og nabovarsel">📄 Nabo-utkast</button>
+          </div>
+          <div id="neighborDocBox" class="info-card hidden" style="margin-top:8px"></div>
         </div>
       </aside>
 
       <div class="map-wrap">
         <div id="map"></div>
+        <div id="terrain3dWrap" class="terrain-3d-wrap hidden" aria-label="Interaktiv 3D-tomt og solstudie"></div>
         <div class="kart-badge" id="kartBadge"><small>Kartverket</small>Henter tomta automatisk…</div>
         <div class="map-tools">
+          <button id="view2D" class="active">2D</button>
+          <button id="view3D">3D-tomteviser</button>
+          <span class="map-tools-sep" aria-hidden="true"></span>
           <button id="layerTopo" class="active">Kart</button>
           <button id="layerSat">Flyfoto</button>
+          <button id="layerPlan" title="DiBK reguleringsplan og Riksantikvaren kulturminner">Reg.plan</button>
         </div>
         <div class="compass" id="compass"><div class="needle"></div><span>N</span></div>
         <div class="legend">
@@ -475,6 +504,9 @@
         <span class="dk-chip dk-venter" data-src="hoyde">⛰ DTM1 <b>venter</b></span>
         <span class="dk-chip dk-venter" data-src="bygg">🏘 Bygg WFS <b>venter</b></span>
         <span class="dk-chip dk-venter" data-src="osm">🗺 OSM <b>venter</b></span>
+        <span class="dk-chip dk-venter" data-src="nve">🌊 NVE <b>venter</b></span>
+        <span class="dk-chip dk-venter" data-src="ngu">☢ NGU <b>venter</b></span>
+        <span class="dk-chip dk-venter" data-src="miljo">🔊 Støy <b>venter</b></span>
         <span class="dk-chip dk-venter" data-src="ki">🤖 AI <b>venter</b></span>
       </div>
 
@@ -564,11 +596,47 @@
       <input name="hvor" id="cfWhere" placeholder="Hvor skal det bygges?">
       <textarea name="beskrivelse" id="cfDesc" rows="7" placeholder="Kort beskrivelse av prosjektet"></textarea>
       <button type="button" class="btn btn-ghost small" id="btnAutoDesc">🤖 Fyll ut fra tomteanalysen</button>
-      <button class="btn btn-red full" type="submit">Send forespørsel til Lindal Modul</button>
+      <div class="row-btns" style="margin-top:8px">
+        <button type="button" class="btn btn-red" id="btnOpenPackageContact" style="flex:1">📦 Åpne Prosjektpakke (lenke, DXF, IFC)</button>
+        <button class="btn btn-ghost" type="submit">Send via e-post</button>
+      </div>
       <p class="hint">All informasjon behandles konfidensielt, og henvendelsen er helt uforpliktende.</p>
     </form>
   </div>
 </section>
+
+<dialog id="prosjektpakkeDialog" class="lindal-dialog" aria-labelledby="pkgDialogTitle">
+  <div class="dlg-head">
+    <h2 id="pkgDialogTitle">Prosjektpakke til Lindal Modul Arkitekter</h2>
+    <form method="dialog">
+      <button type="submit" class="dlg-close" id="pkgCloseBtn" aria-label="Lukk prosjektpakke">✕</button>
+    </form>
+  </div>
+  <div class="dlg-body">
+    <div id="pkgSummary" style="font-size:.88rem;line-height:1.5;background:var(--bg-panel);padding:12px 14px;border-radius:10px;border:1px solid var(--line)"></div>
+    <div>
+      <label for="pkgShareUrl" style="display:block;font-size:.78rem;font-weight:700;margin-bottom:4px">Delbar tomtelenke (lagrer tomt, modulkonfigurasjon og plassering i URL)</label>
+      <div class="dlg-share-row">
+        <input id="pkgShareUrl" type="text" readonly>
+        <button type="button" class="btn btn-ghost small" id="pkgCopyShareBtn">Kopier lenke</button>
+      </div>
+    </div>
+    <div>
+      <label for="pkgBriefText" style="display:block;font-size:.78rem;font-weight:700;margin-bottom:4px">Arkitekt-brief &amp; nøkkeltall</label>
+      <textarea id="pkgBriefText" class="dlg-brief" readonly></textarea>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-red small" id="pkgCopyBriefBtn">📋 Kopier brief</button>
+      <button type="button" class="btn btn-ghost small" id="pkgPrintBtn">🖨️ Skriv ut tomterapport</button>
+      <button type="button" class="btn btn-ghost small" id="pkgDxfBtn">📐 Last ned DXF</button>
+      <button type="button" class="btn btn-ghost small" id="pkgGeoBtn">🗺 GeoJSON</button>
+      <button type="button" class="btn btn-ghost small" id="pkgIfcBtn">📥 Last ned IFC</button>
+      <button type="button" class="btn btn-ghost small" id="pkgGltfBtn">🌐 Last ned glTF</button>
+      <a class="btn btn-ghost small" id="pkgMailtoLink" href="mailto:post@lindalgruppen.no">✉️ Åpne e-postklient</a>
+    </div>
+    <p id="pkgCopyStatus" aria-live="polite" style="margin:0;font-size:.82rem;color:#1b5e3a;font-weight:600;min-height:1.2em"></p>
+  </div>
+</dialog>
 
 </main>
 
@@ -583,14 +651,20 @@
 <div id="report" class="report"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/nav.js?v=20261224"></script>
+<script src="js/project-store.js?v=20261224"></script>
 <script src="js/datakonsoll.js?v=20261212b"></script>
 <script src="js/geo.js"></script>
 <script src="js/sun.js"></script>
 <script src="js/data.js?v=20261205h"></script>
 <script src="js/ifc-engine.js?v=20261205h"></script>
-<script src="js/regulation.js?v=20261205h"></script>
+<script src="js/regulation.js?v=20261224"></script>
+<script src="js/dxf-export.js?v=20261224"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/OrbitControls.js"></script>
+<script src="js/terrain3d.js?v=20261224"></script>
 <script src="js/viewer3d.js?v=20261205h"></script>
-<script src="js/planner.js?v=20261208"></script>
+<script src="js/planner.js?v=20261224"></script>
 <script src="js/ai.js?v=20261208"></script>
 <script src="js/main.js?v=20261208"></script>
 </body>

@@ -2,10 +2,11 @@
 const Planner = (() => {
   const S = {
     address: null, plot: null, terrain: null, env: { buildings: [], roads: [] }, envLoaded: false, envOk: false,
-    matrikkelBuildings: [], matrikkelLoaded: false, loadMs: null, houseMoved: false,
+    matrikkelBuildings: [], matrikkelLoaded: false, neighbourMeta: [], hazards: null, hazardsLoaded: false,
+    loadMs: null, houseMoved: false, viewMode: '2d', planLayerOn: false,
     house: { cx: 0, cy: 0, facing: 180 }, day: null, hour: 15, suggestions: [], drawing: null, activeSugg: -1
   };
-  let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, L_nabo, L_bygg, handle, topo, sat;
+  let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, L_nabo, L_bygg, handle, topo, sat, planWms, raWms;
   const $ = id => document.getElementById(id);
   const fmt = (n, d = 1) => Number(n).toLocaleString('nb-NO', { maximumFractionDigits: d, minimumFractionDigits: d });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,9 +40,94 @@ const Planner = (() => {
     L_setback = L.layerGroup().addTo(map);
     L_house = L.layerGroup().addTo(map);
     L_sun = L.layerGroup().addTo(map);
+    if (typeof Data !== 'undefined' && Data.WMS_LAYERS) {
+      planWms = L.tileLayer.wms(Data.WMS_LAYERS.dibkPlan.url, {
+        layers: Data.WMS_LAYERS.dibkPlan.layers,
+        format: 'image/png',
+        transparent: true,
+        opacity: 0.55,
+        attribution: '© DiBK Reguleringsplan'
+      });
+      raWms = L.tileLayer.wms(Data.WMS_LAYERS.raKultur.url, {
+        layers: Data.WMS_LAYERS.raKultur.layers,
+        format: 'image/png',
+        transparent: true,
+        opacity: 0.65,
+        attribution: '© Riksantikvaren'
+      });
+    }
     map.on('click', onMapClick);
     $('layerTopo').onclick = () => { map.removeLayer(sat); topo.addTo(map); $('layerTopo').classList.add('active'); $('layerSat').classList.remove('active'); };
     $('layerSat').onclick = () => { map.removeLayer(topo); sat.addTo(map); $('layerSat').classList.add('active'); $('layerTopo').classList.remove('active'); };
+    if ($('layerPlan')) {
+      $('layerPlan').onclick = () => {
+        if (!planWms) { toast('Reguleringsplan-WMS er ikke tilgjengelig.'); return; }
+        S.planLayerOn = !S.planLayerOn;
+        $('layerPlan').classList.toggle('active', S.planLayerOn);
+        if (S.planLayerOn) {
+          planWms.addTo(map);
+          if (raWms) raWms.addTo(map);
+          toast('Viser DiBK reguleringsplan og kulturminnelag', 2500);
+        } else {
+          map.removeLayer(planWms);
+          if (raWms) map.removeLayer(raWms);
+        }
+      };
+    }
+    if ($('view2D') && $('view3D')) {
+      $('view2D').onclick = () => setViewMode('2d');
+      $('view3D').onclick = () => setViewMode('3d');
+    }
+  }
+
+  function setViewMode(mode) {
+    const wrap = $('terrain3dWrap');
+    if (mode === '3d') {
+      if (typeof Terrain3D === 'undefined' || !Terrain3D.isAvailable()) {
+        toast('3D-tomt krever WebGL — viser 2D kartvisning.', 3500);
+        return;
+      }
+      if (wrap) {
+        wrap.classList.remove('hidden');
+        if (!Terrain3D.init('terrain3dWrap')) {
+          wrap.classList.add('hidden');
+          toast('Kunne ikke starte WebGL 3D — bruker 2D kartvisning.', 3500);
+          return;
+        }
+        S.viewMode = '3d';
+        $('view3D')?.classList.add('active');
+        $('view2D')?.classList.remove('active');
+        Terrain3D.setActive(true);
+        Terrain3D.resize();
+        syncTerrain3D();
+      }
+    } else {
+      S.viewMode = '2d';
+      if (wrap) wrap.classList.add('hidden');
+      if (typeof Terrain3D !== 'undefined') Terrain3D.setActive(false);
+      $('view2D')?.classList.add('active');
+      $('view3D')?.classList.remove('active');
+      if (map) setTimeout(() => map.invalidateSize(), 40);
+    }
+  }
+
+  function syncTerrain3D(sunObj) {
+    if (S.viewMode !== '3d' || typeof Terrain3D === 'undefined' || !S.plot) return;
+    const o = Geo.origin;
+    const day = S.day || equinox();
+    const sun = sunObj || Sun.position(Sun.osloDate(day.y, day.m, day.d, S.hour), o.lat, o.lon);
+    const activeMat = document.querySelector('.mat-btn.active')?.dataset?.mat || 'furu';
+    Terrain3D.sync({
+      plot: S.plot,
+      terrain: S.terrain,
+      env: S.env,
+      clearPlot: Boolean($('clearPlot')?.checked),
+      reqSetback: requiredSetback(),
+      houseSpec: houseSpec(),
+      house: S.house,
+      sun,
+      claddingKey: activeMat
+    });
   }
   function toast(msg, ms = 3500) {
     const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
@@ -96,6 +182,9 @@ const Planner = (() => {
     S.envOk = false;
     S.matrikkelBuildings = [];
     S.matrikkelLoaded = false;
+    S.neighbourMeta = [];
+    S.hazards = null;
+    S.hazardsLoaded = false;
     S.loadMs = Math.round(performance.now() - t0);
     S.houseMoved = false;
     S.suggestions = []; $('suggestions').innerHTML = '';
@@ -127,13 +216,30 @@ const Planner = (() => {
       S.envOk = false;
       console.warn(e);
     });
+    const hazP = loadHazards(lat0, lon0);
 
-    await Promise.allSettled([terrP, envP, bldgP]);
+    await Promise.allSettled([terrP, envP, bldgP, hazP]);
     toast('Tomt lastet ✔', 2000);
     renderPlotInfo();
     if (!S.houseMoved) { S.house.cx = c[0]; S.house.cy = c[1]; }
     refresh();
     document.dispatchEvent(new CustomEvent('plot-loaded'));
+  }
+
+  async function loadHazards(lat, lon) {
+    if (typeof Data === 'undefined' || typeof Data.hazards !== 'function') {
+      S.hazardsLoaded = true;
+      return;
+    }
+    try {
+      S.hazards = await Data.hazards(lat, lon);
+    } catch (e) {
+      console.warn('Faredata utilgjengelig', e);
+    }
+    S.hazardsLoaded = true;
+    renderPlotInfo();
+    refresh();
+    document.dispatchEvent(new CustomEvent('plot-hazards-loaded'));
   }
 
   /* Naboteiger tegnes svakt: de er kontekst, ikke tomta du jobber med.
@@ -161,6 +267,7 @@ const Planner = (() => {
         L.polygon(nb.ring, { color: '#8a94a3', weight: 1, dashArray: '2 4', fill: false, interactive: true })
           .bindTooltip(`${nb.tekst} · nabo`, { sticky: true })
           .addTo(L_nabo);
+        S.neighbourMeta.push({ tekst: nb.tekst, xy });
         n++;
       }
       if (n || skipped) console.info(`Naboteiger: ${n} tegnet${skipped ? `, ${skipped} store teiger utelatt` : ''}`);
@@ -312,11 +419,18 @@ const Planner = (() => {
       slopeTxt = `${fmt(slope, 1)} m (${desc})`;
     }
 
+    const hz = S.hazards;
+    const hzText = (entry) => {
+      if (!S.hazardsLoaded) return 'Sjekker…';
+      if (!entry || entry.status === 'unavailable') return 'Utilgjengelig';
+      return entry.label || entry.detail || 'Ingen treff';
+    };
+
     $('plotInfo').classList.remove('hidden');
     const updated = (p.props.oppdateringsdato || '').slice(0, 10);
     const demo = /Vennevannsveien 5/i.test(a.text || '');
     $('plotInfo').innerHTML = `<h4>${esc(a.text || 'Tomt')} ${a.sted ? '· ' + esc(a.sted) : ''}</h4>
-      <p class="src-line" style="margin:0 0 8px">Hentet automatisk fra Kartverket / Geonorge</p>
+      <p class="src-line" style="margin:0 0 8px">Hentet automatisk fra Kartverket / Geonorge / NVE / NGU</p>
       ${demo ? '<p class="hint">Eksempel: Lindals fabrikk. Skriv din adresse for å bytte.</p>' : ''}
       <div class="kv"><span>Gnr/bnr</span><b>${esc(p.props.matrikkelnummertekst || '–')} ${p.props.kommunenummer ? '(' + esc(p.props.kommunenummer) + ')' : ''}</b></div>
       <div class="kv"><span>Kommune</span><b>${esc(a.kommune || '–')}</b></div>
@@ -326,6 +440,8 @@ const Planner = (() => {
       <div class="kv"><span>Eksisterende bygg på tomta</span><b>${onPlotTxt}</b></div>
       <div class="kv"><span>Nabobygg i 150 m</span><b>${nearTxt}</b></div>
       <div class="kv"><span>SEFRAK / Kulturminne</span><b>${S.matrikkelLoaded ? (hasSefrak ? '⚠️ Registrert i nærområde' : 'Ingen registrert') : 'Sjekker…'}</b></div>
+      <div class="kv"><span>Kvikkleire / Flom / Skred (NVE)</span><b>${esc(hzText(hz?.quickClay))} · ${esc(hzText(hz?.flood))} · ${esc(hzText(hz?.landslide))}</b></div>
+      <div class="kv"><span>Radon / Støy</span><b>${esc(hzText(hz?.radon))} · ${esc(hzText(hz?.noise))}</b></div>
       <div class="kv"><span>PBL § 29-4 byggegrense</span><b>4,0 m frisone inntegnet</b></div>
       <div class="kv"><span>Nøyaktighet grense</span><b>${esc(p.props['nøyaktighetsklasseteig'] || 'Grønt')}</b></div>
       <div class="kv"><span>Matrikkel oppdatert</span><b>${esc(updated || '–')}</b></div>
@@ -616,6 +732,7 @@ const Planner = (() => {
     document.querySelector('#compass .needle').style.transform = `rotate(${sun.bearing}deg)`;
     $('rotLbl').textContent = `${Math.round(H.facing)}° (${compassName(H.facing)})`;
     $('timeLbl').textContent = Sun.fmt(S.hour);
+    syncTerrain3D(sun);
     renderChecks(sun, day);
   }
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -640,12 +757,49 @@ const Planner = (() => {
     add(byaPct <= maxBya ? 'ok' : 'bad', `Utnyttelse (BYA maks ${maxBya} %)`, `${fmt(byaTot, 0)} m² = ${fmt(byaPct)} % inkl. 2 p-plasser á 18 m²${existing ? ' og eksisterende bygg' : ''}.`);
     add(h.gesims <= 8 ? 'ok' : 'bad', 'Gesimshøyde ≤ 8 m', `${fmt(h.gesims)} m${h.gesims > 8 ? ' – krever hjemmel i reguleringsplan.' : '.'}`);
     add(h.mone <= 9 ? 'ok' : 'bad', 'Mønehøyde ≤ 9 m', `${fmt(h.mone)} m${h.mone > 9 ? ' – krever hjemmel i reguleringsplan.' : '.'}`);
+    if (typeof Regulation !== 'undefined' && Regulation.evaluateTek17Height && S.terrain) {
+      const tekH = Regulation.evaluateTek17Height({
+        terrainSamples: c.g.poly.map(p => zAt(p[0], p[1])),
+        plinthMoh: zAt(H.cx, H.cy),
+        gesimsM: h.gesims,
+        moneM: h.mone,
+        maxGesims: 8,
+        maxMone: 9
+      });
+      if (tekH && Number.isFinite(tekH.effectiveGesimsM)) {
+        add(tekH.compliant ? 'ok' : 'warn', 'TEK17 § 6-2 høyde over gj.snittlig terreng', `${fmt(tekH.effectiveGesimsM)} m gesims / ${fmt(tekH.effectiveMoneM)} m møne over terrengsnitt (${fmt(tekH.avgTerrainMoh, 0)} moh.).`);
+      }
+    }
     add(!c.overlap ? 'ok' : 'bad', 'Konflikt med eksisterende bygg', c.overlap ? 'Huset overlapper et eksisterende bygg. Flytt huset eller kryss av for riving.' : 'Ingen konflikt.');
     add(c.terrainDiff < 1.5 ? 'ok' : 'warn', 'Terreng under huset', `${fmt(c.terrainDiff)} m høydeforskjell${c.terrainDiff >= 1.5 ? ' – vurder sokkel, underetasje eller terrengtilpasning.' : ' – enkel grunnmur.'}`);
     add(c.sun15 ? 'ok' : 'warn', 'Sol på uteplass kl. 15 ved vårjevndøgn', c.sun15 ? 'Oppfyller vanlig kommunalt krav til solforhold på uteoppholdsareal.' : 'Uteplassen ligger i skygge – mange kommuner krever sol her.');
     add(c.eq.hours >= 5 ? 'ok' : c.eq.hours >= 3 ? 'warn' : 'bad', 'Soltimer terrasse (jevndøgn)', `${fmt(c.eq.hours)} timer.`);
-    add(h.w <= 4.2 ? 'ok' : 'warn', 'Modultransport', h.w <= 4.2 ? `Modulbredde ${fmt(h.w)} m – vanlig transport med kranbil.` : `Modulbredde ${fmt(h.w)} m krever spesialtransport.`);
-    if (c.roadDist != null) add(c.roadDist <= 30 ? 'ok' : 'warn', 'Adkomst for kranbil', `${fmt(c.roadDist, 0)} m fra huset til nærmeste vei.`);
+    if (typeof Regulation !== 'undefined' && Regulation.evaluateTransportAndCrane) {
+      const tr = Regulation.evaluateTransportAndCrane({ moduleWidthM: h.w, roadDistM: c.roadDist, slopeM: c.terrainDiff, floors: h.floors });
+      const stTr = tr.transportClass === 'normal' || tr.transportClass === 'permit' ? 'ok' : 'warn';
+      add(stTr, tr.transportLabel, `${tr.craneNote} Anbefalt: ${tr.recommendedDelivery}.`);
+    } else {
+      add(h.w <= 4.2 ? 'ok' : 'warn', 'Modultransport', h.w <= 4.2 ? `Modulbredde ${fmt(h.w)} m – vanlig transport med kranbil.` : `Modulbredde ${fmt(h.w)} m krever spesialtransport.`);
+      if (c.roadDist != null) add(c.roadDist <= 30 ? 'ok' : 'warn', 'Adkomst for kranbil', `${fmt(c.roadDist, 0)} m fra huset til nærmeste vei.`);
+    }
+    if (S.hazardsLoaded && S.hazards) {
+      const { quickClay, flood, landslide, radon, noise } = S.hazards;
+      if (quickClay && quickClay.status !== 'unavailable') {
+        add(quickClay.hit ? 'warn' : 'ok', 'NVE Kvikkleireskred', quickClay.hit ? `${quickClay.detail} — geoteknisk vurdering anbefales før byggesøknad.` : quickClay.detail);
+      }
+      if (flood && flood.status !== 'unavailable') {
+        add(flood.hit ? 'warn' : 'ok', 'NVE Flomsone', flood.hit ? `${flood.detail} — vurder sikkerhetsklasse F2 (TEK17 § 7-2).` : flood.detail);
+      }
+      if (landslide && landslide.status !== 'unavailable') {
+        add(landslide.hit ? 'warn' : 'ok', 'NVE Skredfaresone', landslide.hit ? `${landslide.detail} — vurder skredsikkerhet (TEK17 § 7-3).` : landslide.detail);
+      }
+      if (radon && radon.status !== 'unavailable') {
+        add(radon.isHigh ? 'warn' : 'ok', 'NGU Radonaktsomhet (TEK17 § 13-5)', `${radon.detail} — radonsperre og radonbrønn er obligatorisk i nybygg.`);
+      }
+      if (noise && noise.status !== 'unavailable') {
+        add(noise.hit ? 'warn' : 'ok', 'Veistøy (T-1442 / NS 8175)', noise.hit ? `${noise.detail} — sjekk støykrav til uteplass og fasadeisolasjon.` : noise.detail);
+      }
+    }
     $('checks').innerHTML = rows.join('');
   }
 
@@ -778,8 +932,108 @@ const Planner = (() => {
       }, 120);
     };
     $('btnReport').onclick = printReport;
+    if ($('btnExportDXF')) $('btnExportDXF').onclick = exportDXF;
+    if ($('btnExportGeoJSON')) $('btnExportGeoJSON').onclick = exportGeoJSON;
+    if ($('btnNeighborDoc')) $('btnNeighborDoc').onclick = toggleNeighborDocs;
     renderHouseSummary();
   }
 
-  return { init, loadPlotAt, goStep, context, explain: () => S.current && explain(S.current), get state() { return S; }, LEVELS, toast };
+  function downloadText(filename, text, mime) {
+    const blob = new Blob([text], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  function exportDXF() {
+    if (!S.plot || typeof DxfExport === 'undefined') { toast('Velg tomt først.'); return; }
+    const c = S.current || fullEval(S.house.cx, S.house.cy, S.house.facing);
+    const setbackPoly = Geo.offsetInward(S.plot.xy, requiredSetback());
+    const terrainPoints = [];
+    if (S.terrain && Array.isArray(S.terrain.z)) {
+      for (let j = 0; j < S.terrain.n; j++) {
+        for (let i = 0; i < S.terrain.n; i++) {
+          const zVal = S.terrain.z[j * S.terrain.n + i];
+          if (Number.isFinite(zVal)) {
+            terrainPoints.push([S.terrain.x0 + i * S.terrain.dx, S.terrain.y0 + j * S.terrain.dy, zVal]);
+          }
+        }
+      }
+    }
+    const dxf = DxfExport.generateDXF({
+      address: S.address?.text || '',
+      gnrBnr: S.plot.props?.matrikkelnummertekst || '',
+      teig: S.plot.xy,
+      setback: setbackPoly.length >= 3 ? setbackPoly : [],
+      house: c.g.poly,
+      existingBuildings: S.env.buildings.map(b => b.xy),
+      roads: S.env.roads.map(r => r.xy),
+      terrainPoints
+    });
+    const slug = (S.plot.props?.matrikkelnummertekst || 'tomt').replace(/[^0-9A-Za-z_-]+/g, '-');
+    downloadText(`lindal-situasjon-${slug}.dxf`, dxf, 'application/dxf');
+    toast('Lastet ned 2D DXF-situasjonsplan ✔', 2500);
+  }
+
+  function exportGeoJSON() {
+    if (!S.plot || typeof DxfExport === 'undefined') { toast('Velg tomt først.'); return; }
+    const c = S.current || fullEval(S.house.cx, S.house.cy, S.house.facing);
+    const setbackXY = Geo.offsetInward(S.plot.xy, requiredSetback());
+    const gj = DxfExport.generateGeoJSON({
+      address: S.address?.text || '',
+      gnrBnr: S.plot.props?.matrikkelnummertekst || '',
+      teigRing: S.plot.ring,
+      setbackRing: setbackXY.length >= 3 ? setbackXY.map(ll) : [],
+      houseRing: c.g.poly.map(ll)
+    });
+    const slug = (S.plot.props?.matrikkelnummertekst || 'tomt').replace(/[^0-9A-Za-z_-]+/g, '-');
+    downloadText(`lindal-tomt-${slug}.geojson`, gj, 'application/geo+json');
+    toast('Lastet ned GeoJSON for GIS/QGIS ✔', 2500);
+  }
+
+  function toggleNeighborDocs() {
+    const box = $('neighborDocBox');
+    if (!box || !S.plot || typeof Regulation === 'undefined') return;
+    const isHidden = box.classList.contains('hidden');
+    if (!isHidden) { box.classList.add('hidden'); return; }
+    const c = S.current || fullEval(S.house.cx, S.house.cy, S.house.facing);
+    const h = c.h;
+    const neighbours = (S.neighbourMeta || []).map(nb => {
+      let minM = Infinity;
+      for (const hp of c.g.poly) minM = Math.min(minM, Geo.polyDist([hp], nb.xy));
+      return { tekst: nb.tekst, meter: Number.isFinite(minM) ? Math.round(minM) : null };
+    }).sort((a, b) => (a.meter ?? 999) - (b.meter ?? 999));
+    const docs = Regulation.generateNeighborDocs({
+      address: S.address ? `${S.address.text}${S.address.sted ? ', ' + S.address.sted : ''}` : 'Valgt tomt',
+      gnrBnr: S.plot.props?.matrikkelnummertekst || '',
+      neighbours,
+      proposal: {
+        footprintSqm: Math.round(h.footprint),
+        floors: h.floors,
+        gesimsM: +h.gesims.toFixed(1),
+        moneM: +h.mone.toFixed(1),
+        roof: h.roof,
+        minDistM: +c.minDist.toFixed(1),
+        reqDistM: +c.req.toFixed(1)
+      }
+    });
+    const docText = c.minDist < c.req
+      ? `${docs.samtykke}\n\n---\n\n${docs.dispensasjon}\n\n---\n\n${docs.nabovarsel}`
+      : docs.nabovarsel;
+    box.classList.remove('hidden');
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+        <strong style="font-size:.82rem">${c.minDist < c.req ? 'PBL § 29-4 Nabosamtykke + Dispensasjonsutkast' : 'PBL § 21-3 Nabovarselutkast'}</strong>
+        <button type="button" class="btn btn-ghost small" id="btnCopyNeighborDoc" style="padding:3px 8px;font-size:.74rem">📋 Kopier utkast</button>
+      </div>
+      <textarea readonly rows="7" style="width:100%;font-family:monospace;font-size:.76rem;padding:8px;border:1px solid #d4d4d8;border-radius:6px;background:#fff">${esc(docText)}</textarea>`;
+    $('btnCopyNeighborDoc')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(docText).catch(() => {});
+      toast('Nabo-utkast kopiert ✔', 2500);
+    });
+  }
+
+  return { init, loadPlotAt, goStep, refresh, setViewMode, exportDXF, exportGeoJSON, context, explain: () => S.current && explain(S.current), get state() { return S; }, LEVELS, toast };
 })();
