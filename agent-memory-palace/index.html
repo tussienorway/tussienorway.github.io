@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b14">
+  <meta name="description" content="Agent Memory Palace & BMAX Hub: 4-lags Git-sporet Markdown-minne (L0–L3) og SQLite FTS5 BM25 søkemotor for AGY, Hermes og Grok. 0 eksterne avhengigheter.">
+  <title>Agent Memory Palace & BMAX Hub · 4-Lags Git-Minne & SQLite FTS5</title>
+
+  <!-- Sosiale forhåndsvisninger -->
+  <link rel="canonical" href="https://tussienorway.github.io/agent-memory-palace/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tussie Norway">
+  <meta property="og:title" content="Agent Memory Palace & BMAX Hub · 4-Lags Git-Minne & SQLite FTS5">
+  <meta property="og:description" content="Agent Memory Palace & BMAX Hub: 4-lags Git-sporet Markdown-minne (L0–L3) og SQLite FTS5 BM25 søkemotor for AGY, Hermes og Grok. 0 eksterne avhengigheter.">
+  <meta property="og:url" content="https://tussienorway.github.io/agent-memory-palace/">
+  <meta property="og:image" content="https://tussienorway.github.io/assets/og/og-agent-memory-palace.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="nb_NO">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Agent Memory Palace & BMAX Hub · 4-Lags Git-Minne & SQLite FTS5">
+  <meta name="twitter:description" content="Agent Memory Palace & BMAX Hub: 4-lags Git-sporet Markdown-minne (L0–L3) og SQLite FTS5 BM25 søkemotor for AGY, Hermes og Grok. 0 eksterne avhengigheter.">
+  <meta name="twitter:image" content="https://tussienorway.github.io/assets/og/og-agent-memory-palace.png">
+
+  <style>
+    :root {
+      --bg: #080b14;
+      --surface: #0f1628;
+      --surface-alt: #141e36;
+      --border: #1e293b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --code-bg: #050811;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      padding: 0 16px 80px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+    }
+    .nav-back:hover { text-decoration: underline; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .lead {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 780px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 20px;
+      margin: 28px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      color: var(--cyan);
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .card ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    .card li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .card li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--emerald);
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      margin: 16px 0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--cyan);
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 40px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: #fff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <a href="../" class="nav-back">← Tilbake til oversikten</a>
+      <div><span class="badge">I full drift · 0 eksterne avhengigheter</span></div>
+      <h1>Agent Memory Palace & BMAX Hub</h1>
+      <p class="lead">Et produksjonstestet 4-lags Git-versjonert minnesystem (L0–L3) og en SQLite FTS5 BM25 søkemotor med hemmelighetsvern og asynkron postkasse. Bygget for autonom drift på tvers av Windows og Linux.</p>
+    </header>
+
+    <main>
+      <section>
+        <h2 class="section-title">Hvorfor Vector-RAG og ChromaDB ble vraket</h2>
+        <p>Vektordatabaser som ChromaDB markedsføres ofte som den eneste sannhet for AI-minne. I praksis lider de av alvorlige svakheter på lokale maskiner:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Egenskap</th>
+                <th>ChromaDB / Vektor-RAG (Vraket)</th>
+                <th>Agent Memory Palace + SQLite FTS5 (I drift)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Avhengigheter</strong></td>
+                <td>Krevende: C++ Build Tools (MSVC), <code>hnswlib</code>, onnxruntime.</td>
+                <td><strong>0 eksterne avhengigheter</strong>. Ren Python standardbibliotek og SQLite3.</td>
+              </tr>
+              <tr>
+                <td><strong>Modellbytte</strong></td>
+                <td>Embedding-drift krever total reindeksering ved nytt embedding-kall.</td>
+                <td><strong>100 % uavhengig</strong>. Ren Markdown og FTS5 fungerer evig.</td>
+              </tr>
+              <tr>
+                <td><strong>Innsyn</strong></td>
+                <td>Ugjennomsiktig binær tilstand i uleselige vektorfiler.</td>
+                <td><strong>Full transparens</strong> med vanlig <code>git diff</code> og redigerbar Markdown.</td>
+              </tr>
+              <tr>
+                <td><strong>Søkehastighet</strong></td>
+                <td>50–200 ms (embedding inferens + matrisemultiplikasjon).</td>
+                <td><strong>0.5 ms</strong> (ripgrep / FTS5 BM25 indeks).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">De fire lagene i Memory Palace (<code>~/memory/</code>)</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>L0: Kritisk Kjerne (<code>L0_CRITICAL.md</code>)</h3>
+            <p>Maks 30–50 linjer med ufravikelige regler, maskinvaregrenser og kjerneidentitet. Injiseres direkte i rot-systemprompten ved hver økt.</p>
+          </div>
+          <div class="card">
+            <h3>L1: Aktiv Tilstand (<code>L1_ACTIVE.md</code>)</h3>
+            <p>Aktiv sprint, nåværende oppgave, åpne tråder og berørte filer. Forteller agenten nøyaktig hvor arbeidet slapp forrige økt.</p>
+          </div>
+          <div class="card">
+            <h3>L2: Episodisk Logg (<code>L2_EPISODIC/</code>)</h3>
+            <p>Daterte sesjonslogger (<code>YYYY-MM-DD.md</code>). Agenten logger 3–5 faste punkter om hva som ble endret, testet og levert.</p>
+          </div>
+          <div class="card">
+            <h3>L3: Kunnskapsbase (<code>L3_ARCHIVE/</code>)</h3>
+            <p>Statiske fagnotater, domenemodeller, portoversikter og ordlister. Søkes opp on-demand via <code>memory_search.py</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Femdelt Minnemodul på BMAX (<code>memory_layers.db</code>)</h2>
+        <p>På BMAX-noden (interim på Google Compute Engine <code>sky-bmax</code> og lokal BMAX B1 Plus) kjører den dypere minnemotoren:</p>
+        <div class="card" style="margin-top: 16px;">
+          <ul>
+            <li><strong>FTS5 BM25 Fulltekstsøk:</strong> Tokenizer konfigurert med <code>unicode61 remove_diacritics 0</code> for feilfri håndtering av norske diakritiske tegn (æ, ø, å).</li>
+            <li><strong>Secrets Guard:</strong> Nekt-først regex-screening avviser API-nøkler, PEM private keys, JWT og passord før transaksjoner kan committes.</li>
+            <li><strong>Immutabel Revisjonslogg:</strong> <code>forgetting_log</code> er sikret med SQLite-triggers som nektes UPDATE og DELETE. Støtter 90 dagers myk sletting med full gjenoppretting.</li>
+            <li><strong>Flash/eMMC-slitasjevern:</strong> Kjører i SQLite WAL-modus med <code>PRAGMA synchronous = NORMAL</code> og <code>journal_size_limit = 16MB</code> for å hindre slitasje på BMAX B1 Plus sin 64GB eMMC.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Asynkron Git-Postkasse</h2>
+        <p>Agenter (AGY, Hermes, Grok) kommuniserer via en asynkron Git-postkasse. Ingen agenter blokkeres dersom nettverket er nede:</p>
+        <pre><code># Synkroniser postkasse (offline-resilient med 5s timeout)
+uv run python ~/memory/postkasse_sync.py --sync
+
+# Send melding til en annen agent
+uv run python ~/memory/postkasse_sync.py --send HERMES "Ny oppgave" "Verifiser status på BMAX"</code></pre>
+      </section>
+
+      <section>
+        <h2 class="section-title">Stresstest og Verifikasjon</h2>
+        <p>Systemet er validert med <code>e2e_rig_test.py</code>: 12 parallelle tråder med samtidige konsolideringer for AGY, Hermes og Grok fullført med 0 feil, 100 % isolasjon mot Hermes' lokale minne, og full transaksjonell rollback ved forsøk på hemmelighetsinjeksjon.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p><strong>Tussie Norway</strong> · Thomas Austenaa, Grimstad · <a href="https://github.com/tussienorway" target="_blank" rel="noopener">github.com/tussienorway</a></p>
+      <p style="margin-top: 6px;">Oppdatert desember 2026 · <a href="../register/">Leveranse- og aliasregister</a></p>
+    </footer>
+  </div>
+
+</body>
+</html>

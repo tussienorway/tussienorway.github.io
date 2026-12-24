@@ -227,7 +227,8 @@ def report(html_count: int) -> int:
 
 
 def main() -> int:
-    html_files = [p for p in sorted(ROOT.rglob("*.html")) if ".git" not in p.parts]
+    # Ekskluder .git og .scratch (arkiv og midlertidige filer)
+    html_files = [p for p in sorted(ROOT.rglob("*.html")) if ".git" not in p.parts and ".scratch" not in p.parts]
     if not html_files:
         err("oppsett", ".", "fant ingen HTML-filer — feil arbeidskatalog?")
     for path in html_files:

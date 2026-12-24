@@ -232,14 +232,12 @@
 
       <div id="groups"><noscript><ul class="proj-list">
         <li><a class="proj" href="agy-swarm/"><span class="proj-title">AGY-Swarm v2.0</span></a></li>
-        <li><a class="proj" href="rhuidean/"><span class="proj-title">Rhuidean</span></a></li>
+        <li><a class="proj" href="agent-memory-palace/"><span class="proj-title">Agent Memory Palace</span></a></li>
         <li><a class="proj" href="ai-lab/"><span class="proj-title">AI Lab</span></a></li>
         <li><a class="proj" href="hermes-install-center/"><span class="proj-title">Hermes Install Center</span></a></li>
         <li><a class="proj" href="lindal-modul/"><span class="proj-title">Lindal Modul</span></a></li>
         <li><a class="proj" href="svarflyt.no/"><span class="proj-title">Svarflyt.no</span></a></li>
-        <li><a class="proj" href="cuendillar/"><span class="proj-title">Cuendillar</span></a></li>
         <li><a class="proj" href="warder/"><span class="proj-title">Warder</span></a></li>
-        <li><a class="proj" href="blacktower/"><span class="proj-title">Blacktower</span></a></li>
         <li><a class="proj" href="code-trust-evaluator/"><span class="proj-title">Hurin · Code Trust Evaluator</span></a></li>
         <li><a class="proj" href="agent-security/"><span class="proj-title">Agentsikkerhet og Moon Verifier</span></a></li>
         <li><a class="proj" href="agent-rammeverk/"><span class="proj-title">Agent-rammeverk</span></a></li>
@@ -247,8 +245,6 @@
         <li><a class="proj" href="mailvakt/"><span class="proj-title">Mailvakt</span></a></li>
         <li><a class="proj" href="majere-ai-paper/"><span class="proj-title">Majere AI-Paper</span></a></li>
         <li><a class="proj" href="skill-orchestrator/"><span class="proj-title">Skill Orchestrator</span></a></li>
-        <li><a class="proj" href="ai-os/"><span class="proj-title">AI Company OS</span></a></li>
-        <li><a class="proj" href="balefire/"><span class="proj-title">Balefire</span></a></li>
         <li><a class="proj" href="agy-smart-kit/"><span class="proj-title">AGY Smart Kit</span></a></li>
         <li><a class="proj" href="naf-arendal/"><span class="proj-title">NAF Arendal og Nora AI</span></a></li>
         <li><a class="proj" href="agder-bilberging/"><span class="proj-title">Agder Bilberging</span></a></li>
@@ -304,8 +300,8 @@
       // Utvalgte
       { title: "AGY-Swarm v2.0", alias: "ashaman", link: "agy-swarm/", cat: "agenter", featured: true,
         desc: "Multi-agent-sverm med isolerte Git worktrees og felles tavle." },
-      { title: "Rhuidean", alias: "rhuidean", link: "rhuidean/", cat: "agenter", featured: true,
-        desc: "Fotografisk minne for AI-agenter, med SQLite FTS5 og semantisk søk." },
+      { title: "Agent Memory Palace", alias: "memory-palace", link: "agent-memory-palace/", cat: "agenter", featured: true,
+        desc: "Git-synkronisert 4-lags minnehvelv (L0–L3) med SQLite FTS5 og asynkron postkasse." },
       { title: "AI Lab", alias: "ailab", link: "ai-lab/", cat: "verktoy", featured: true,
         desc: "Vertex AI og lokal RTX 5060 Ti i ett oppsett, med budsjettvakt." },
       { title: "Hermes Install Center", link: "hermes-install-center/", cat: "hermes", featured: true,
@@ -316,12 +312,8 @@
         desc: "Kundedialog med AI-triage og svarflyt for tjenesteleverandører." },
 
       // Agent-infrastruktur og minne
-      { title: "Cuendillar", alias: "cuendillar", link: "cuendillar/", cat: "agenter",
-        desc: "Tar skjermbilder hvert 20. sekund og lager en HTML-tidslinje." },
       { title: "Warder", alias: "warder", link: "warder/", cat: "agenter",
         desc: "Sesjonsradar som varsler om avbrutte AGY-sesjoner og uferdige oppgaver." },
-      { title: "Blacktower", alias: "blacktower", link: "blacktower/", cat: "agenter",
-        desc: "Kontrolltårn for parallelle Grok- og Gemini-agenter." },
       { title: "Hurin · Code Trust Evaluator", alias: "hurin", link: "code-trust-evaluator/", cat: "agenter",
         desc: "Vurderer tredjepartskode og agent-prompter før de kjøres lokalt." },
       { title: "Agentsikkerhet og Moon Verifier", alias: "agent-audit", link: "agent-security/", cat: "agenter",
@@ -338,10 +330,6 @@
         desc: "Samleskill for Majere som kjører en forskningspipeline i sju faser." },
       { title: "Skill Orchestrator", alias: "skill-hub", link: "skill-orchestrator/", cat: "hermes",
         desc: "Søker og indekserer skills på tvers av Hermes, Claude, Codex og flere." },
-      { title: "AI Company OS", alias: "ai-os", link: "ai-os/", cat: "hermes",
-        desc: "Lokal CLI, delt skill og norsk driftsmanual for AI-arbeidsflyt." },
-      { title: "Balefire", alias: "balefire", link: "balefire/", cat: "hermes",
-        desc: "Rydder bort ubrukte agent-skills for å spare kontekst." },
       { title: "AGY Smart Kit", alias: "terangreal", link: "agy-smart-kit/", cat: "hermes",
         desc: "Forbedrer prompter i to steg og finner tilgjengelige funksjoner." },
 
@@ -374,14 +362,13 @@
       ["loial", "loial status", "Sjekker leveranseregisteret og synk mot GitHub Pages."],
       ["codex", "codex", "Codex CLI rutet via lokal LiteLLM med fallback til RTX 5060 Ti."],
       ["ashaman", "agy-swarm dashboard --no-browser", "Starter AGY-Swarm-cockpiten og felles tavle."],
-      ["cuendillar", "cuendillar --interval 20", "Skjermbildeopptak og HTML-rapport hvert 20. sekund."],
-      ["rhuidean", "rhuidean --stats", "Viser statistikk for det fotografiske minnet."],
-      ["balefire", "balefire --dry-run", "Viser hvilke ubrukte skills som ville blitt ryddet."],
+      ["memory-search", "python scripts/memory_search.py \"<spørring>\"", "Søker i L3-kunnskapsbasen med SQLite FTS5 BM25."],
+      ["postkasse-sync", "python scripts/postkasse_sync.py", "Synkroniserer innboks og utboks asynkront mot Sky-BMAX."],
       ["hurin", "hurin --check .", "Sjekker kode og biblioteker før kjøring."],
       ["/ai-paper", "majere -s ai-paper", "Starter forskningspipelinen i Majere-profilen."],
       ["mailvakt", "mailvakt", "Starter e-postvakten for jobbsøknader."],
       ["agent-audit", "agent-security-audit", "Kjører sikkerhetsrevisjon av lokale AI-agenter."],
-      ["ai-os-status", "ai-os ladder", "Viser status for AI Replacement Ladder lokalt."],
+      ["ai-hub", "ai-hub --doctor", "Helsesjekk og revisjon av hele Tussies AI-rigg og verktøykatalog."],
       ["skill-hub", "skill-hub search \"<spørring>\" --live", "Søker i lokale skills og på ClawHub."]
     ];
 
