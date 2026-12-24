@@ -1,0 +1,532 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml'
+};
+
+function findBrowser() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+  ].filter(Boolean);
+  return candidates.find(p => fs.existsSync(p)) || null;
+}
+
+function startServer() {
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      let rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+      let fp = path.join(ROOT, rel);
+      if (fs.existsSync(fp) && fs.statSync(fp).isDirectory()) fp = path.join(fp, 'index.html');
+      if (!fp.startsWith(ROOT) || !fs.existsSync(fp)) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      const ext = path.extname(fp).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      fs.createReadStream(fp).pipe(res);
+    });
+    srv.listen(0, '127.0.0.1', () => resolve({ srv, port: srv.address().port }));
+  });
+}
+
+function startBrowser(binPath) {
+  return new Promise((resolve, reject) => {
+    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lindal-e2e-'));
+    const proc = spawn(binPath, [
+      '--headless=new',
+      '--no-sandbox',
+      '--disable-gpu',
+      '--remote-debugging-port=0',
+      `--user-data-dir=${profile}`,
+      '--window-size=1366,900',
+      'about:blank'
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+    let stderr = '';
+    const timer = setTimeout(() => {
+      proc.kill();
+      reject(new Error('Browser startup timeout: ' + stderr));
+    }, 15000);
+
+    proc.stderr.on('data', async (chunk) => {
+      stderr += chunk.toString();
+      const m = stderr.match(/ws:\/\/127\.0\.0\.1:(\d+)\/devtools\/browser\/\S+/);
+      if (!m) return;
+      clearTimeout(timer);
+      try {
+        const port = m[1];
+        const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+        const page = pages.find(p => p.type === 'page');
+        const ws = new WebSocket(page.webSocketDebuggerUrl);
+        ws.addEventListener('open', () => resolve({ proc, profile, ws }));
+        ws.addEventListener('error', reject);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  });
+}
+
+class CDP {
+  constructor(ws) {
+    this.ws = ws;
+    this.id = 0;
+    this.pending = new Map();
+    this.events = [];
+    ws.addEventListener('message', (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.id && this.pending.has(msg.id)) {
+        const { res, rej } = this.pending.get(msg.id);
+        this.pending.delete(msg.id);
+        if (msg.error) rej(new Error(JSON.stringify(msg.error)));
+        else res(msg.result);
+      } else if (msg.method) {
+        this.events.push(msg);
+      }
+    });
+  }
+  call(method, params = {}) {
+    return new Promise((res, rej) => {
+      const id = ++this.id;
+      this.pending.set(id, { res, rej });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  async js(expr) {
+    const r = await this.call('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) {
+      throw new Error('JS exception: ' + (r.exceptionDetails.exception?.description || JSON.stringify(r.exceptionDetails)));
+    }
+    return r.result?.value;
+  }
+  async goto(url, waitMs = 1000) {
+    this.events.length = 0;
+    await this.call('Page.navigate', { url });
+    for (let i = 0; i < 80; i++) {
+      if (await this.js('document.readyState') === 'complete') break;
+      await new Promise(r => setTimeout(r, 100));
+    }
+    await this.js(`(() => {
+      window.__e2eErrors = [];
+      window.addEventListener('error', e => window.__e2eErrors.push(e.message || String(e)));
+      window.addEventListener('unhandledrejection', e => window.__e2eErrors.push(String(e.reason)));
+    })()`);
+    if (waitMs > 0) await new Promise(r => setTimeout(r, waitMs));
+  }
+  async waitFor(fnExpr, timeoutMs = 12000) {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      const val = await this.js(fnExpr);
+      if (val) return val;
+      await new Promise(r => setTimeout(r, 200));
+    }
+    throw new Error(`Timeout waiting for: ${fnExpr}`);
+  }
+  async installDownloadSpy() {
+    await this.js(`(() => {
+      window.__e2eDownloads = [];
+      const origCreate = URL.createObjectURL.bind(URL);
+      const blobs = new Map();
+      URL.createObjectURL = (blob) => {
+        const u = origCreate(blob);
+        blobs.set(u, blob);
+        return u;
+      };
+      const origClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        if (this.download) {
+          const b = blobs.get(this.href);
+          if (b && b.text) {
+            b.text().then(t => window.__e2eDownloads.push({ filename: this.download, type: b.type, text: t }));
+          } else {
+            window.__e2eDownloads.push({ filename: this.download, type: '', text: '' });
+          }
+          return;
+        }
+        return origClick.apply(this, arguments);
+      };
+    })()`);
+  }
+  errors() {
+    return this.events.filter(e =>
+      e.method === 'Runtime.exceptionThrown' ||
+      (e.method === 'Log.entryAdded' && e.params?.entry?.level === 'error' && !/overpass|504|429/i.test(e.params.entry.text || ''))
+    );
+  }
+}
+
+const BROWSER = findBrowser();
+
+test('Real Browser E2E Suite (Headless Chromium/Edge via CDP)', { skip: !BROWSER, timeout: 120000 }, async (t) => {
+  const { srv, port } = await startServer();
+  const { proc, profile, ws } = await startBrowser(BROWSER);
+  const cdp = new CDP(ws);
+  const base = `http://127.0.0.1:${port}`;
+
+  await cdp.call('Page.enable');
+  await cdp.call('Runtime.enable');
+  await cdp.call('Log.enable');
+
+  try {
+    await t.test('1. Alle 6 sider laster uten JS-/konsollfeil, med <main>, skip-link og mobilresponsivitet (390px)', async () => {
+      const pages = ['index.html', 'ifc-arkitekt.html', 'jev-arkitekt.html', 'studio.html', 'egenskaper.html', 'hjelpemidler.html'];
+
+      // Desktop 1366x900
+      for (const pg of pages) {
+        await cdp.goto(`${base}/${pg}`, pg === 'index.html' ? 1200 : 600);
+        const info = await cdp.js(`(() => ({
+          h1s: document.querySelectorAll('h1').length,
+          mains: document.querySelectorAll('main').length,
+          skipLinks: document.querySelectorAll('.skip-link, a[href="#hovedinnhold"]').length,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+          runtimeErrs: window.__e2eErrors || []
+        }))()`);
+        assert.equal(info.h1s, 1, `${pg} skal ha eksakt én <h1>`);
+        assert.ok(info.mains >= 1, `${pg} mangler <main>`);
+        assert.equal(info.overflow, false, `${pg} har horisontal overflow på desktop`);
+        assert.deepEqual(info.runtimeErrs, [], `${pg} kastet JS-feil på desktop`);
+        const cdpErrs = cdp.errors();
+        assert.equal(cdpErrs.length, 0, `${pg} hadde nettleserfeil: ${JSON.stringify(cdpErrs)}`);
+      }
+
+      // Mobile 390x844
+      await cdp.call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      for (const pg of pages) {
+        await cdp.goto(`${base}/${pg}`, 700);
+        const mob = await cdp.js(`(() => ({
+          scrollW: document.documentElement.scrollWidth,
+          innerW: window.innerWidth,
+          runtimeErrs: window.__e2eErrors || []
+        }))()`);
+        assert.ok(mob.scrollW <= 392 && mob.innerW === 390, `${pg} utvider mobil-viewport (scrollW=${mob.scrollW}, innerW=${mob.innerW})`);
+        assert.deepEqual(mob.runtimeErrs, [], `${pg} kastet JS-feil på mobil`);
+      }
+      await cdp.call('Emulation.clearDeviceMetricsOverride');
+    });
+
+    await t.test('2. index.html: Live Kartverket-oppslag, mini-plan SVG, datakonsoll og reguleringskalkulator', async () => {
+      await cdp.goto(`${base}/index.html`, 800);
+      await cdp.waitFor(`(() => {
+        const t = document.getElementById('liveTitle')?.textContent || '';
+        const svg = document.querySelector('#liveMiniPlan svg');
+        const facts = document.getElementById('liveFacts')?.innerText || '';
+        return t.includes('Vennevannsveien') && svg && facts.includes('Byggbar flate');
+      })()`, 15000);
+
+      const live = await cdp.js(`(() => ({
+        title: document.getElementById('liveTitle').textContent,
+        facts: document.getElementById('liveFacts').innerText,
+        svgPaths: document.querySelectorAll('#liveMiniPlan svg path').length,
+        dkCount: Number(document.getElementById('dkCount').textContent),
+        dkAddrOk: document.querySelector('.dk-chip[data-src="eiendom"]').classList.contains('dk-ok')
+      }))()`);
+      assert.ok(live.title.includes('Vennevannsveien 5'));
+      assert.ok(live.facts.includes('4900') || live.facts.includes('Tvedestrand') || live.facts.includes('TVEDESTRAND'));
+      assert.ok(live.svgPaths >= 2, 'Mini-plan SVG skal vise både teig og 4 m frisone');
+      assert.ok(live.dkCount >= 3 && live.dkAddrOk, `Datakonsoll skal logge ekte kall (dkCount=${live.dkCount})`);
+
+      // Reguleringskalkulator: Tilbygg -> Nybygg + Kystprofil -> overfør til planlegger
+      await cdp.js(`(() => {
+        document.querySelector('#regScenarioTabs .reg-tab[data-scen="nybygg"]').click();
+        const prof = document.getElementById('regProfile');
+        prof.value = 'kyst';
+        prof.dispatchEvent(new Event('change', { bubbles: true }));
+      })()`);
+      const regTxt = await cdp.js(`document.getElementById('regResultCard').innerText`);
+      assert.ok(regTxt.includes('Ubebygd tomt (Nybygg)') && regTxt.includes('20 %'), 'Kystprofil skal gi 20 % BYA');
+
+      await cdp.js(`document.getElementById('btnApplyRegToPlanner').click()`);
+      const activeStep = await cdp.js(`document.querySelector('.step.active').dataset.step`);
+      assert.equal(activeStep, '2');
+    });
+
+    await t.test('3. index.html: 3D-viser, klemmesjekk, BIM-eksport (IFC/glTF/OBJ), AI-plassering & sol/rapport', async () => {
+      await cdp.installDownloadSpy();
+
+      // Test ugyldige tall klemmes i houseSpec
+      await cdp.js(`(() => {
+        const mc = document.getElementById('modCount');
+        const fl = document.getElementById('floors');
+        mc.value = '99'; fl.value = '9';
+        mc.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+      await new Promise(r => setTimeout(r, 150));
+      const clampedSummary = await cdp.js(`document.getElementById('houseSummary').innerText`);
+      assert.ok(clampedSummary.includes('24'), `99x9 skal klemmes til 8x3=24 moduler, fikk: ${clampedSummary}`);
+
+      // Tilbakestill til Enebolig preset og velg Brent tre
+      await cdp.js(`(() => {
+        document.querySelector('.preset[data-id="enebolig"]').click();
+        document.querySelector('.mat-btn[data-mat="mork"]').click();
+      })()`);
+      await new Promise(r => setTimeout(r, 200));
+
+      const canvasNonEmpty = await cdp.js(`(() => {
+        const c = document.getElementById('module3D');
+        const ctx = c.getContext('2d');
+        const data = ctx.getImageData(0, 0, c.width, c.height).data;
+        let nonZero = 0;
+        for (let i = 3; i < data.length; i += 64) if (data[i] > 0) nonZero++;
+        return nonZero > 20;
+      })()`);
+      assert.equal(canvasNonEmpty, true, '3D-modulcanvas skal tegne synlige piksler');
+
+      // Eksporter IFC, glTF og OBJ via ekte knapper
+      await cdp.js(`(() => {
+        document.getElementById('btnExportIFC').click();
+        document.getElementById('btnExportGLTF').click();
+        document.getElementById('btnExportOBJ').click();
+      })()`);
+      await cdp.waitFor(`window.__e2eDownloads.length >= 3`, 5000);
+      const dls = await cdp.js(`window.__e2eDownloads`);
+      const ifcDl = dls.find(d => d.filename.endsWith('.ifc'));
+      const gltfDl = dls.find(d => d.filename.endsWith('.gltf'));
+      const objDl = dls.find(d => d.filename.endsWith('.obj'));
+      assert.ok(ifcDl && ifcDl.text.includes('IFCELEMENTASSEMBLY'), 'IFC-nedlasting mangler IFCELEMENTASSEMBLY');
+      assert.ok(gltfDl && JSON.parse(gltfDl.text).asset.version === '2.0', 'glTF-nedlasting er ugyldig');
+      assert.ok(objDl && objDl.text.includes('o LindalModulBygg'), 'OBJ-nedlasting mangler geometri');
+
+      // Steg 3: AI-plassering på ekte tomt
+      await cdp.js(`(() => {
+        document.querySelector('.step[data-step="3"]').click();
+        document.getElementById('btnOptimize').click();
+      })()`);
+      await cdp.waitFor(`document.querySelectorAll('#suggestions .sugg').length >= 1`, 15000);
+      const suggCount = await cdp.js(`document.querySelectorAll('#suggestions .sugg').length`);
+      assert.ok(suggCount >= 1, 'AI-optimalisering skal finne minst 1 forslag på Vennevannsveien 5');
+
+      // Steg 4: Sol & rapport & AI-assistent CO2
+      await cdp.js(`(() => {
+        document.querySelector('.step[data-step="4"]').click();
+        document.querySelector('.date-presets .chip[data-date="06-21"]').click();
+        const ts = document.getElementById('timeSlider');
+        ts.value = '18';
+        ts.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+      await new Promise(r => setTimeout(r, 200));
+      const sunTxt = await cdp.js(`document.getElementById('sunInfo').innerText`);
+      assert.ok(sunTxt.includes('Soltimer terrasse'), 'Solinfo skal oppdateres');
+
+      await cdp.js(`document.getElementById('btnReport').click()`);
+      const reportHtml = await cdp.js(`document.getElementById('report').innerHTML`);
+      assert.ok(reportHtml.includes('Tomterapport') && reportHtml.includes('<svg'), 'Tomterapport skal generere SVG-skisse');
+
+      await cdp.js(`document.querySelector('.quick button[data-q*="CO2"]').click()`);
+      await cdp.waitFor(`document.getElementById('chatLog').innerText.includes('tonn CO2')`, 8000);
+    });
+
+    await t.test('4. ifc-arkitekt.html: AI IFC-vask (16 -> 100/100), Revit/IFC4, CAD-faner og ekte eksport', async () => {
+      await cdp.goto(`${base}/ifc-arkitekt.html`, 600);
+      await cdp.installDownloadSpy();
+
+      const initial = await cdp.js(`({
+        score: document.getElementById('bimScoreCircle').textContent,
+        canvasW: Math.round(document.getElementById('ifcPreviewCanvas').getBoundingClientRect().width),
+        table: document.getElementById('qtoTableBody').innerText
+      })`);
+      assert.equal(initial.score, '16');
+      assert.ok(initial.canvasW >= 400, `Canvas bredde på desktop skal være >=400px, fikk ${initial.canvasW}`);
+      assert.ok(initial.table.includes('IFCBUILDINGELEMENTPROXY'));
+
+      await cdp.js(`document.getElementById('btnRunIfcClean').click()`);
+      await new Promise(r => setTimeout(r, 200));
+      const cleaned = await cdp.js(`({
+        score: document.getElementById('bimScoreCircle').textContent,
+        table: document.getElementById('qtoTableBody').innerText,
+        changelogVisible: !document.getElementById('changelogWrap').classList.contains('hidden')
+      })`);
+      assert.equal(cleaned.score, '100');
+      assert.equal(cleaned.changelogVisible, true);
+      assert.ok(!cleaned.table.includes('IFCBUILDINGELEMENTPROXY'));
+      assert.ok(cleaned.table.includes('231') && cleaned.table.includes('261'));
+
+      // Bytt til Eksempel B + IFC4 og vask på nytt
+      await cdp.js(`(() => {
+        document.getElementById('selTargetSchema').value = 'IFC4';
+        document.querySelector('.sample-btn[data-sample="revit"]').click();
+        document.getElementById('btnRunIfcClean').click();
+      })()`);
+      await new Promise(r => setTimeout(r, 200));
+      const revitClean = await cdp.js(`({
+        score: document.getElementById('bimScoreCircle').textContent,
+        schema: document.getElementById('stepSchemaTag').textContent
+      })`);
+      assert.equal(revitClean.score, '100');
+      assert.equal(revitClean.schema, 'IFC4');
+
+      // Test alle eksportknapper + CAD-faner
+      await cdp.js(`(() => {
+        document.querySelector('.cad-tab[data-cad="revit"]').click();
+        document.getElementById('btnDownloadCleanedIfc').click();
+        document.getElementById('btnDownloadCsv').click();
+        document.getElementById('btnDownloadGltf').click();
+      })()`);
+      await cdp.waitFor(`window.__e2eDownloads.length >= 3`, 5000);
+      const dls = await cdp.js(`window.__e2eDownloads`);
+      assert.ok(dls.some(d => d.filename.endsWith('.ifc') && d.text.includes("FILE_SCHEMA(('IFC4'))")));
+      assert.ok(dls.some(d => d.filename.endsWith('.csv') && d.text.includes('NS 3451')));
+      assert.ok(dls.some(d => d.filename.endsWith('.gltf') && JSON.parse(d.text).asset.version === '2.0'));
+      const cadTitle = await cdp.js(`document.getElementById('cadGuideTitle').textContent`);
+      assert.ok(cadTitle.includes('Revit'));
+    });
+
+    await t.test('5. jev-arkitekt.html: Case 1-3, SAK10 unntak, gesims>=møne, eskalering og live Kartverket', async () => {
+      await cdp.goto(`${base}/jev-arkitekt.html`, 600);
+
+      // Case 1: 41 m² rest-BYA, 14 m² uten beboelse -> Unntatt SAK10
+      const pA1 = await cdp.js(`document.getElementById('panelATable').innerText`);
+      assert.ok(pA1.includes('41 m²'));
+      await cdp.js(`(() => {
+        document.getElementById('inpHabitable').click();
+        const b = document.getElementById('inpBya');
+        b.value = '14';
+        b.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+      const pB1 = await cdp.js(`document.getElementById('panelBContent').innerText`);
+      assert.ok(pB1.includes('Unntatt søknadsplikt'));
+
+      // Case 2: 276 m² maks BYA, flatt tak flagges mot saltak-krav, gesims>møne synkroniseres
+      await cdp.js(`(() => {
+        document.querySelector('.case-btn[data-case="arendal"]').click();
+        const r = document.getElementById('inpRoof');
+        r.value = 'flatt';
+        r.dispatchEvent(new Event('input', { bubbles: true }));
+        const g = document.getElementById('inpGesims');
+        g.value = '9.0';
+        g.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+      const c2 = await cdp.js(`({
+        pA: document.getElementById('panelATable').innerText,
+        pB: document.getElementById('panelBContent').innerText,
+        mone: Number(document.getElementById('inpMone').value)
+      })`);
+      assert.ok(c2.pA.includes('276 m²'));
+      assert.ok(c2.pB.includes('Takform avviker'));
+      assert.ok(c2.mone >= 9.0, 'Mønehøyde skal aldri bli lavere enn gesimshøyde');
+
+      // Case 3: Lav konfidens 0.58 -> eskalering
+      await cdp.js(`document.querySelector('.case-btn[data-case="tvedestrand"]').click()`);
+      const c3 = await cdp.js(`({
+        esc: document.getElementById('escBanner').classList.contains('show'),
+        res: document.getElementById('apiResPre').textContent
+      })`);
+      assert.equal(c3.esc, true);
+      assert.ok(c3.res.includes('"confidence": 0.58'));
+
+      // Live Kartverket-søk
+      await cdp.js(`(() => {
+        const inp = document.getElementById('jevAddrInput');
+        inp.value = 'Vennevannsveien 5, Tvedestrand';
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+      await cdp.waitFor(`document.querySelector('#jevAddrSuggestions button')`, 8000);
+      await cdp.js(`document.querySelector('#jevAddrSuggestions button').click()`);
+      await cdp.waitFor(`(() => {
+        const s = document.getElementById('jevAddrStatus').innerText;
+        return s.includes('Aktivt case:') && s.toLowerCase().includes('tvedestrand');
+      })()`, 12000);
+    });
+
+    await t.test('6. studio.html: Innebygd 6/6 testpakke, romprogram CRUD, lokal lagring og IFC IfcSpace-eksport', async () => {
+      await cdp.goto(`${base}/studio.html`, 600);
+      await cdp.installDownloadSpy();
+
+      const report = await cdp.js(`window.LindalStudio.runTests()`);
+      assert.equal(report.passed, true, JSON.stringify(report.results));
+      assert.equal(report.total, 6);
+
+      // Legg til rom og sjekk at romsum øker med 18 m²
+      const beforeSum = await cdp.js(`window.LindalStudio.calculate().roomProgramArea`);
+      await cdp.js(`(() => {
+        document.getElementById('inpNewRoomName').value = 'Vinterhage';
+        document.getElementById('inpNewRoomArea').value = '18';
+        document.getElementById('btnAddRoom').click();
+      })()`);
+      const afterSum = await cdp.js(`window.LindalStudio.calculate().roomProgramArea`);
+      assert.ok(Math.abs((afterSum - beforeSum) - 18) < 0.01);
+
+      // Lagre lokalt & eksporter IFC med IfcSpace
+      await cdp.js(`(() => {
+        document.getElementById('btnSaveLocal').click();
+        document.getElementById('btnExportStudioIfc').click();
+      })()`);
+      await cdp.waitFor(`window.__e2eDownloads.length >= 1`, 5000);
+      const savedTxt = await cdp.js(`document.getElementById('savedProjectsList').innerText`);
+      assert.ok(savedTxt.includes('Grenstøl'));
+      const ifcDl = await cdp.js(`window.__e2eDownloads[0]`);
+      assert.ok(ifcDl.text.includes('IFCSPACE(') && ifcDl.text.includes('Vinterhage'));
+    });
+
+    await t.test('7. hjelpemidler.html & egenskaper.html: Tastaturfaner, søk, Escape og live API-sjekk', async () => {
+      await cdp.goto(`${base}/hjelpemidler.html`, 500);
+      const tabCount = await cdp.js(`document.querySelectorAll('[role="tab"]').length`);
+      const toolCount = await cdp.js(`document.querySelectorAll('.tool').length`);
+      assert.equal(tabCount, 11);
+      assert.equal(toolCount, 75);
+
+      // Tastaturnavigasjon ArrowRight fra Revit til Archicad
+      await cdp.js(`(() => {
+        const rev = document.getElementById('tab-revit');
+        rev.focus();
+        rev.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      })()`);
+      const archSelected = await cdp.js(`document.getElementById('tab-archicad').getAttribute('aria-selected')`);
+      assert.equal(archSelected, 'true');
+
+      // Søk etter "IFC" og tøm med Escape
+      await cdp.js(`(() => {
+        const q = document.getElementById('q');
+        q.value = 'IFC';
+        q.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+      const searchHits = await cdp.js(`document.querySelectorAll('#search-tools .tool').length`);
+      assert.ok(searchHits >= 5, `Forventet >=5 IFC-treff, fikk ${searchHits}`);
+      await cdp.js(`document.getElementById('q').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+      const searchHidden = await cdp.js(`document.getElementById('panel-search').hidden`);
+      assert.equal(searchHidden, true);
+
+      // egenskaper.html live test
+      await cdp.goto(`${base}/egenskaper.html`, 800);
+      await cdp.waitFor(`!document.getElementById('btnLive').disabled`, 18000);
+      const liveSummary = await cdp.js(`({
+        sum: document.getElementById('liveSum').innerText,
+        fails: document.querySelectorAll('#liveGrid .lv.fail').length,
+        oks: document.querySelectorAll('#liveGrid .lv.ok').length
+      })`);
+      assert.equal(liveSummary.fails, 0, `Ingen påkrevde Kartverket-kilder skal feile: ${liveSummary.sum}`);
+      assert.ok(liveSummary.oks >= 5, `Forventet >=5 OK kilder, fikk ${liveSummary.oks} (${liveSummary.sum})`);
+    });
+  } finally {
+    try { ws.close(); } catch {}
+    try { proc.kill(); } catch {}
+    try { srv.close(); } catch {}
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+  }
+});

@@ -496,3 +496,167 @@ test('JSDOM E2E (jev-arkitekt.html & studio.html): Jev eskalering og Studio inne
   assert.equal(studioReport.passed, true, JSON.stringify(studioReport.results));
   assert.equal(studioReport.total, 6);
 });
+
+/* ============================================================================
+   SUITE 8: Data.searchAddress exactMatch, Geo.offsetInward & Viewer3D i VM
+   ============================================================================ */
+test('Data.searchAddress: skiller eksakt husnummer-treff fra fuzzy nabo-treff og støtter gnr/bnr', async () => {
+  const seenUrls = [];
+  const ctx = {
+    console,
+    Math,
+    URLSearchParams,
+    encodeURIComponent,
+    DOMParser: class {},
+    fetch: async (url) => {
+      seenUrls.push(url);
+      if (url.includes('gardsnummer=42')) {
+        return {
+          ok: true,
+          json: async () => ({
+            adresser: [{
+              adressetekst: 'Vennevannsveien 5',
+              adressenavn: 'Vennevannsveien',
+              nummer: 5,
+              postnummer: '4900',
+              poststed: 'TVEDESTRAND',
+              kommunenavn: 'TVEDESTRAND',
+              kommunenummer: '4213',
+              gardsnummer: 42,
+              bruksnummer: 17,
+              representasjonspunkt: { lat: 58.6128, lon: 8.901 }
+            }]
+          })
+        };
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          adresser: [
+            {
+              adressetekst: 'Vennevannsveien 5',
+              adressenavn: 'Vennevannsveien',
+              nummer: 5,
+              postnummer: '4900',
+              poststed: 'TVEDESTRAND',
+              kommunenavn: 'TVEDESTRAND',
+              kommunenummer: '4213',
+              gardsnummer: 42,
+              bruksnummer: 1,
+              representasjonspunkt: { lat: 58.6128, lon: 8.901 }
+            },
+            {
+              adressetekst: 'Vennevannsveien 52',
+              adressenavn: 'Vennevannsveien',
+              nummer: 52,
+              postnummer: '4900',
+              poststed: 'TVEDESTRAND',
+              kommunenavn: 'TVEDESTRAND',
+              kommunenummer: '4213',
+              gardsnummer: 42,
+              bruksnummer: 9,
+              representasjonspunkt: { lat: 58.6135, lon: 8.902 }
+            }
+          ]
+        })
+      };
+    }
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/data.js'), 'utf8'), ctx);
+  const Data = vm.runInContext('Data', ctx);
+
+  const hits = await Data.searchAddress('Vennevannsveien 5, Tvedestrand');
+  assert.equal(hits.length, 2);
+  assert.equal(hits[0].exact, true);
+  assert.equal(hits[1].exact, false, 'Vennevannsveien 52 skal ikke markeres som eksakt treff for 5');
+
+  const gnrHits = await Data.searchAddress('42/17 Tvedestrand');
+  assert.equal(gnrHits.length, 1);
+  assert.equal(gnrHits[0].gnr, 42);
+  assert.ok(seenUrls.some(u => u.includes('gardsnummer=42&bruksnummer=17')));
+});
+
+test('Geo.offsetInward & polysIntersect: beregner 4 m frisone og kollisjon på rektangel/trekant', () => {
+  const ctx = { console, Math };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/geo.js'), 'utf8'), ctx);
+  const Geo = vm.runInContext('Geo', ctx);
+
+  // 20x30 m rektangel = 600 m², 4 m innover => 12x22 m = 264 m²
+  const plot = [[0, 0], [20, 0], [20, 30], [0, 30]];
+  const inner = Geo.offsetInward(plot, 4);
+  assert.ok(Math.abs(Geo.area(inner) - 264) < 1e-4, `Forventet 264 m², fikk ${Geo.area(inner)}`);
+
+  // Trekant med grunnlinje 30 m, høyde 30 m -> 450 m²
+  const tri = [[0, 0], [30, 0], [15, 30]];
+  const innerTri = Geo.offsetInward(tri, 4);
+  assert.ok(Geo.area(innerTri) > 0 && Geo.area(innerTri) < Geo.area(tri));
+
+  const a = Geo.rect(10, 15, 10, 6, 180);
+  const b = Geo.rect(12, 15, 8, 6, 180);
+  const c = Geo.rect(50, 50, 8, 6, 180);
+  assert.equal(Geo.polysIntersect(a, b), true);
+  assert.equal(Geo.polysIntersect(a, c), false);
+});
+
+test('Viewer3D: eksporterer gyldig IFC2X3, glTF 2.0 og OBJ i isolert VM', () => {
+  const downloads = [];
+  const inputs = {
+    modCount: '4',
+    modLen: '10.5',
+    modWidth: '3.9',
+    floors: '2',
+    roof: 'pult',
+    level: 'modul'
+  };
+  const ctx = {
+    console,
+    Math,
+    Date,
+    Number,
+    String,
+    Array,
+    Map,
+    Set,
+    JSON,
+    btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
+    Float32Array,
+    Uint8Array,
+    Uint16Array,
+    IfcEngine,
+    Blob: class {
+      constructor(parts, opts) {
+        this.text = parts.join('');
+        this.type = opts?.type;
+      }
+    },
+    URL: {
+      createObjectURL: (blob) => { downloads.push(blob); return 'blob:vm'; },
+      revokeObjectURL: () => {}
+    },
+    document: {
+      getElementById: (id) => (id in inputs ? { value: inputs[id] } : null),
+      createElement: () => ({ click() {}, href: '', download: '' }),
+      body: { appendChild() {}, removeChild() {} }
+    },
+    window: { addEventListener() {} },
+    setTimeout: (fn) => fn()
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/viewer3d.js'), 'utf8'), ctx);
+  const Viewer3D = vm.runInContext('Viewer3D', ctx);
+
+  const ifcRes = Viewer3D.exportIFC('IFC2X3');
+  assert.ok(ifcRes && ifcRes.ifcContent.includes('.SHED_ROOF.'), 'pult fra UI skal mappes til .SHED_ROOF.');
+  const audit = IfcEngine.auditIFC(ifcRes.ifcContent);
+  assert.equal(audit.score, 100);
+
+  const gltfRes = Viewer3D.exportGLTF();
+  const gltf = JSON.parse(gltfRes.gltfJson);
+  assert.equal(gltf.asset.version, '2.0');
+
+  Viewer3D.exportOBJ();
+  const objBlob = downloads[downloads.length - 1];
+  assert.ok(objBlob && objBlob.text.includes('o LindalModulBygg') && objBlob.text.includes('\nf '));
+});

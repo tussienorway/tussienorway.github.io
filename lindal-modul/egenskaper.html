@@ -14,6 +14,7 @@
 <meta property="og:url" content="https://tussienorway.github.io/lindal-modul/egenskaper.html">
 <meta property="og:image" content="https://tussienorway.github.io/assets/og/og-lindal-modul.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2375151E'/%3E%3Cpath d='M16 5 4 15h3v11h18V15h3z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
@@ -33,7 +34,7 @@
   /* live-test */
   .live{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin-top:26px;color:var(--dark)}
   .live-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
-  .live-head h3{margin:0;font-size:1.05rem;color:#16222E}
+  .live-head h2{margin:0;font-size:1.05rem;color:#16222E}
   .live-sum{font-size:.9rem;color:#4b5563;font-family:"Open Sans",sans-serif}
   .live-sum b{color:#16222E}
   .btn-retry{background:#16222E;color:#fff;border:0;border-radius:999px;padding:9px 18px;font:600 .85rem "Open Sans",sans-serif;cursor:pointer}
@@ -92,12 +93,12 @@
 </style>
 </head>
 <body>
-
+<a href="#hovedinnhold" class="skip-link">Hopp til hovedinnhold</a>
 <header class="topbar">
   <div class="wrap topbar-inner">
     <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
-    <nav class="mainnav">
-      <a href="egenskaper.html" style="color:#16222E;font-weight:700;">Plattformkart</a>
+    <nav class="mainnav" aria-label="Hovedmeny">
+      <a href="egenskaper.html" aria-current="page" style="color:#16222E;font-weight:700;">Plattformkart</a>
       <a href="ifc-arkitekt.html" style="color:#2E7D57;font-weight:700;">AI IFC &amp; BIM-vask ↗</a>
       <a href="studio.html" style="color:#f2b705;font-weight:700;">Studio &amp; Romprogram ↗</a>
       <a href="jev-arkitekt.html" style="color:#75151E;font-weight:700;">Jev Regelmotor ↗</a>
@@ -109,7 +110,7 @@
   </div>
 </header>
 
-<main>
+<main id="hovedinnhold">
 
 <section class="pm-hero">
   <div class="pm-wrap">
@@ -120,7 +121,7 @@
 
     <div class="live" id="livePanel">
       <div class="live-head">
-        <h3>Kapasitetstest – Kartverket &amp; åpne kilder</h3>
+        <h2>Kapasitetstest – Kartverket &amp; åpne kilder</h2>
         <div class="live-sum" id="liveSum">Starter …</div>
         <button class="btn-retry" id="btnLive" type="button">Kjør testen på nytt</button>
       </div>

@@ -23,8 +23,8 @@
       timer = setTimeout(async () => {
         try { items = await Data.searchAddress(input.value); } catch { items = []; }
         if (!box) return;
-        box.innerHTML = items.map((a, i) => `<div data-i="${i}">${a.text} <small>${a.sted} · ${a.gnr}/${a.bnr}</small></div>`).join('');
-        box.querySelectorAll('div').forEach(d => d.onclick = () => {
+        box.innerHTML = items.map((a, i) => `<button type="button" data-i="${i}">${a.text} <small>${a.sted} · ${a.gnr}/${a.bnr}</small></button>`).join('');
+        box.querySelectorAll('button').forEach(d => d.onclick = () => {
           const a = items[+d.dataset.i];
           const typed = input.value;
           input.value = `${a.text}, ${a.sted}`;
@@ -168,7 +168,7 @@
     // sier vi det i stedet for å pynte på tallet.
     let byggbarTxt = '–';
     let formTxt = '–';
-    if (Array.isArray(p.xy) && p.xy.length > 3 && typeof Geo !== 'undefined') {
+    if (Array.isArray(p.xy) && p.xy.length >= 3 && typeof Geo !== 'undefined') {
       const bb = Geo.bbox(p.xy);
       formTxt = `${p.xy.length} knekkpunkt · ${num(bb.x1 - bb.x0)} × ${num(bb.y1 - bb.y0)} m`;
       const innerArea = Geo.area(Geo.offsetInward(p.xy, 4));
@@ -207,9 +207,14 @@
       if ($('btnExportGLTF')) $('btnExportGLTF').onclick = () => Viewer3D.exportGLTF();
       if ($('btnExportOBJ')) $('btnExportOBJ').onclick = () => Viewer3D.exportOBJ();
       document.querySelectorAll('.mat-btn').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
         btn.onclick = () => {
-          document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.mat-btn').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+          });
           btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
           Viewer3D.setMaterial(btn.dataset.mat);
         };
       });
@@ -243,9 +248,14 @@
     document.addEventListener('plot-loaded', onPlotProgress);
 
     document.querySelectorAll('.live-preset-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
       btn.addEventListener('click', async () => {
-        document.querySelectorAll('.live-preset-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.live-preset-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
         if (btn.dataset.lat && btn.dataset.lon) {
           Planner.loadPlotAt(+btn.dataset.lat, +btn.dataset.lon, {
             text: btn.dataset.text || '',
@@ -360,16 +370,23 @@
         if ($('regExistingBya')) $('regExistingBya').value = '0';
       }
       document.querySelectorAll('#regScenarioTabs .reg-tab').forEach(b => {
-        b.classList.toggle('active', b.dataset.scen === regScenario);
+        const active = b.dataset.scen === regScenario;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
       });
       renderRegulationCard();
     }
 
     if ($('regScenarioTabs')) {
       document.querySelectorAll('#regScenarioTabs .reg-tab').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
         btn.addEventListener('click', () => {
           regScenario = btn.dataset.scen;
-          document.querySelectorAll('#regScenarioTabs .reg-tab').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('#regScenarioTabs .reg-tab').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
           if (regScenario === 'tilbygg' && Number($('regExistingBya')?.value || 0) === 0) {
             $('regExistingBya').value = '115';
           }

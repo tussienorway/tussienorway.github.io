@@ -22,6 +22,7 @@
   <meta name="twitter:image" content="https://tussienorway.github.io/assets/og/og-lindal-modul.png">
 
 <meta name="description" content="Lindal Modul arkitekter – se hvor huset ditt bør stå på tomta. AI-plassering, sol- og skyggestudie, regelsjekk og modulkonfigurator.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2375151E'/%3E%3Cpath d='M16 5 4 15h3v11h18V15h3z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -29,24 +30,26 @@
 <link rel="stylesheet" href="css/planner.css?v=20261207">
 </head>
 <body>
-
+<a href="#hovedinnhold" class="skip-link">Hopp til hovedinnhold</a>
 <header class="topbar">
   <div class="wrap topbar-inner">
     <a href="#" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
-    <nav class="mainnav">
+    <nav class="mainnav" aria-label="Hovedmeny">
       <a href="ifc-arkitekt.html" style="color: #2E7D57; font-weight: 700;">AI IFC &amp; BIM-vask ↗</a>
       <a href="studio.html" style="color: #f2b705; font-weight: 700;">Studio &amp; Romprogram ↗</a>
       <a href="jev-arkitekt.html" style="color: #75151E; font-weight: 700;">Jev Regelmotor ↗</a>
       <a href="egenskaper.html" style="color:#16222E;font-weight:700;">Plattformkart</a>
       <a href="hjelpemidler.html">Hjelpemidler</a>
       <a href="#regulering">Tilbygg / Nybygg</a>
-      <a href="#planlegger">Tomteplanlegger <span class="pill">AI</span></a>
+      <a href="#planlegger" aria-current="page">Tomteplanlegger <span class="pill">AI</span></a>
       <a href="#tjenester">Tjenester</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
     <a href="#kontakt" class="btn btn-red">Be om tilbud</a>
   </div>
 </header>
+
+<main id="hovedinnhold">
 
 <section class="hero">
   <div class="hero-bg"></div>
@@ -248,10 +251,10 @@
     <div class="planner">
       <aside class="panel">
         <div class="steps">
-          <button class="step active" data-step="1"><span>1</span>Tomt</button>
-          <button class="step" data-step="2"><span>2</span>Hus</button>
-          <button class="step" data-step="3"><span>3</span>AI-plassering</button>
-          <button class="step" data-step="4"><span>4</span>Sol & regler</button>
+          <button type="button" class="step active" data-step="1" aria-current="step"><span>1</span>Tomt</button>
+          <button type="button" class="step" data-step="2"><span>2</span>Hus</button>
+          <button type="button" class="step" data-step="3"><span>3</span>AI-plassering</button>
+          <button type="button" class="step" data-step="4"><span>4</span>Sol &amp; regler</button>
         </div>
 
         <!-- STEP 1 -->
@@ -566,6 +569,8 @@
     </form>
   </div>
 </section>
+
+</main>
 
 <footer class="footer">
   <div class="wrap footer-grid">

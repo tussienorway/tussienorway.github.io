@@ -46,8 +46,19 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const w = canvas.width;
-    const h = canvas.height;
+    const rect = canvas.getBoundingClientRect();
+    const cssW = rect.width > 50 ? Math.round(rect.width) : 580;
+    const cssH = rect.height > 50 ? Math.round(rect.height) : 300;
+    const dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = cssW;
+    const h = cssH;
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#141920';
     ctx.fillRect(0, 0, w, h);
@@ -121,6 +132,7 @@
       `Skjema: ${audit?.schema || 'IFC2X3'} | Etasjer: ${audit?.counts?.storeys || 0} | Maks origo-avstand: ${audit?.counts?.maxCoordDistanceM || 0} m`,
       16, 44
     );
+    ctx.restore();
   }
 
   function renderWorkspace() {
@@ -309,13 +321,17 @@
   });
 
   $('btnDownloadGltf')?.addEventListener('click', () => {
+    const c = currentAudit?.counts || {};
+    const floorsFromIfc = Math.max(1, Math.min(4, (c.storeys || 2) > 1 && currentIfcText.includes('Fundament') ? c.storeys - 1 : (c.storeys || 2)));
+    const modsPerFloor = c.assemblies > 0 ? Math.max(1, Math.min(12, Math.round(c.assemblies / floorsFromIfc))) : 3;
+    const roofType = /SHED_ROOF|pulttak/i.test(currentIfcText) ? 'pulttak' : (/FLAT_ROOF|flatt/i.test(currentIfcText) ? 'flatt' : 'saltak');
     const gltf = IfcEngine.exportGLTF({
       projectName: currentFileName.replace(/\.ifc$/i, ''),
-      moduleCount: 3,
+      moduleCount: modsPerFloor,
       moduleWidth: 3.9,
       moduleLength: 10.2,
-      floors: 2,
-      roofType: 'saltak'
+      floors: floorsFromIfc,
+      roofType
     });
     downloadBlob(gltf.gltfJson, gltf.fileName, 'model/gltf+json');
     showStatus(`Lastet ned ${gltf.fileName} (${gltf.triangleCount} trekanter) ✔`);
@@ -350,4 +366,9 @@
   // Init default view
   renderCadGuide('archicad');
   loadSample('archicad');
+  window.addEventListener('resize', () => {
+    if (currentAudit) {
+      renderPreviewCanvas(currentAudit, IfcEngine.extractElementsSummary(currentIfcText));
+    }
+  });
 })();

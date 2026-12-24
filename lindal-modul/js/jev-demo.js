@@ -408,7 +408,23 @@
   });
 
   [els.inpBya, els.inpFloors, els.inpGesims, els.inpMone, els.inpDist, els.inpRoof, els.inpHabitable]
-    .forEach(el => el.addEventListener('input', updateAll));
+    .forEach(el => el.addEventListener('input', (e) => {
+      if (e.target === els.inpGesims && Number(els.inpMone.value) < Number(els.inpGesims.value)) {
+        els.inpMone.value = els.inpGesims.value;
+      } else if (e.target === els.inpMone && Number(els.inpMone.value) < Number(els.inpGesims.value)) {
+        els.inpGesims.value = els.inpMone.value;
+      }
+      updateAll();
+    }));
+
+  document.addEventListener('click', (e) => {
+    if (!els.addrSuggestions.contains(e.target) && e.target !== els.addrInput) {
+      els.addrSuggestions.style.display = 'none';
+    }
+  });
+  els.addrInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') els.addrSuggestions.style.display = 'none';
+  });
 
   // Ekte Kartverket-adressesøk via Data (js/data.js)
   let searchTimer = null;
@@ -448,21 +464,23 @@
     let lotArea = 850;
     let terrainDrop = 1.6;
     let roadDist = 12.0;
+    let existingHouseBya = 0;
 
     try {
       const parcel = await Data.parcel(hit.lat, hit.lon);
+      let parcelPts = null;
+      const R = 6371000;
+      const lat0 = hit.lat * Math.PI / 180;
+      const toLocalXY = ([la, lo]) => [
+        (lo - hit.lon) * Math.PI / 180 * R * Math.cos(lat0),
+        (la - hit.lat) * Math.PI / 180 * R
+      ];
       if (parcel && parcel.ring && parcel.ring.length >= 3) {
-        // Enkel beregning av omtrentlig areal fra lat/lon-ring
-        const R = 6371000;
-        const lat0 = hit.lat * Math.PI / 180;
-        const pts = parcel.ring.map(([la, lo]) => [
-          (lo - hit.lon) * Math.PI / 180 * R * Math.cos(lat0),
-          (la - hit.lat) * Math.PI / 180 * R
-        ]);
+        parcelPts = parcel.ring.map(toLocalXY);
         let area = 0;
-        for (let i = 0; i < pts.length; i++) {
-          const [x1, y1] = pts[i];
-          const [x2, y2] = pts[(i + 1) % pts.length];
+        for (let i = 0; i < parcelPts.length; i++) {
+          const [x1, y1] = parcelPts[i];
+          const [x2, y2] = parcelPts[(i + 1) % parcelPts.length];
           area += x1 * y2 - x2 * y1;
         }
         const calcArea = Math.round(Math.abs(area) / 2);
@@ -478,12 +496,51 @@
         terrainDrop = round1(Math.max(...validHs) - Math.min(...validHs));
       }
       if (typeof Data.surroundings === 'function') {
-        await Data.surroundings(hit.lat, hit.lon, 100);
+        const env = await Data.surroundings(hit.lat, hit.lon, 140);
+        if (env && Array.isArray(env.roads) && env.roads.length) {
+          let minD = Infinity;
+          for (const rd of env.roads) {
+            const pts = (rd.ll || []).map(toLocalXY);
+            for (let i = 1; i < pts.length; i++) {
+              const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+              const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+              const t = l2 ? Math.max(0, Math.min(1, (-ax * dx - ay * dy) / l2)) : 0;
+              minD = Math.min(minD, Math.hypot(ax + t * dx, ay + t * dy));
+            }
+          }
+          if (Number.isFinite(minD)) roadDist = round1(minD);
+        }
+        if (env && Array.isArray(env.buildings) && parcelPts) {
+          const pointInPoly = (pt, poly) => {
+            let inside = false;
+            for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+              const [xi, yi] = poly[i], [xj, yj] = poly[j];
+              if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) inside = !inside;
+            }
+            return inside;
+          };
+          let sumB = 0;
+          for (const b of env.buildings) {
+            const bPts = (b.ll || []).map(toLocalXY);
+            if (bPts.length < 3) continue;
+            const cx = bPts.reduce((s, p) => s + p[0], 0) / bPts.length;
+            const cy = bPts.reduce((s, p) => s + p[1], 0) / bPts.length;
+            if (!pointInPoly([cx, cy], parcelPts)) continue;
+            let ba = 0;
+            for (let i = 0; i < bPts.length; i++) {
+              const [x1, y1] = bPts[i], [x2, y2] = bPts[(i + 1) % bPts.length];
+              ba += x1 * y2 - x2 * y1;
+            }
+            sumB += Math.abs(ba) / 2;
+          }
+          if (sumB > 10) existingHouseBya = Math.round(sumB);
+        }
       }
     } catch {
       // Beholder trygge standardverdier hvis ekstern tjeneste feiler
     }
 
+    const isTilbygg = existingHouseBya > 20 && existingHouseBya < lotArea * 0.45;
     applyLot({
       id: 'kartverket-live',
       label: `${hit.text}, ${hit.kommune}`,
@@ -493,7 +550,7 @@
       planNote: 'Syntetisk reguleringsplan koblet på ekte Kartverket-matrikkel.',
       lotArea,
       maxByaPct: 25,
-      existingHouseBya: 0,
+      existingHouseBya: isTilbygg ? existingHouseBya : 0,
       parkingBya: 36,
       maxGesims: 6.5,
       maxMone: 8.5,
@@ -503,8 +560,10 @@
       terrainDrop,
       coastalZone: false,
       outdatedUGrad: false,
-      defaultMode: 'nybygg',
-      defaults: { bya: 120, floors: 2, gesims: 5.5, mone: 7.8, dist: 4.5, roof: 'saltak', habitable: true }
+      defaultMode: isTilbygg ? 'tilbygg' : 'nybygg',
+      defaults: isTilbygg
+        ? { bya: 35, floors: 1, gesims: 3.2, mone: 4.4, dist: 4.5, roof: 'saltak', habitable: true }
+        : { bya: 120, floors: 2, gesims: 5.5, mone: 7.8, dist: 4.5, roof: 'saltak', habitable: true }
     });
   }
 

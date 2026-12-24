@@ -2,7 +2,7 @@
 const Planner = (() => {
   const S = {
     address: null, plot: null, terrain: null, env: { buildings: [], roads: [] }, envLoaded: false, envOk: false,
-    matrikkelBuildings: [], matrikkelLoaded: false, loadMs: null,
+    matrikkelBuildings: [], matrikkelLoaded: false, loadMs: null, houseMoved: false,
     house: { cx: 0, cy: 0, facing: 180 }, day: null, hour: 15, suggestions: [], drawing: null, activeSugg: -1
   };
   let map, L_plot, L_setback, L_env, L_shadow, L_house, L_sun, L_nabo, L_bygg, handle, topo, sat;
@@ -97,6 +97,7 @@ const Planner = (() => {
     S.matrikkelBuildings = [];
     S.matrikkelLoaded = false;
     S.loadMs = Math.round(performance.now() - t0);
+    S.houseMoved = false;
     S.suggestions = []; $('suggestions').innerHTML = '';
     const c = Geo.centroid(xy);
     S.house.cx = c[0]; S.house.cy = c[1]; S.house.facing = 180;
@@ -130,7 +131,7 @@ const Planner = (() => {
     await Promise.allSettled([terrP, envP, bldgP]);
     toast('Tomt lastet ✔', 2000);
     renderPlotInfo();
-    S.house.cx = c[0]; S.house.cy = c[1];
+    if (!S.houseMoved) { S.house.cx = c[0]; S.house.cy = c[1]; }
     refresh();
     document.dispatchEvent(new CustomEvent('plot-loaded'));
   }
@@ -354,9 +355,16 @@ const Planner = (() => {
   }
 
   /* ---------- house ---------- */
+  const clampNum = (v, lo, hi, fb) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fb;
+  };
   function houseSpec() {
-    const n = +$('modCount').value || 1, len = +$('modLen').value || 10, w = +$('modWidth').value || 3.9;
-    const floors = +$('floors').value || 1, roof = $('roof').value, level = $('level').value;
+    const n = Math.round(clampNum($('modCount').value, 1, 8, 3));
+    const len = clampNum($('modLen').value, 6, 14, 10.2);
+    const w = clampNum($('modWidth').value, 3, 4.5, 3.9);
+    const floors = Math.round(clampNum($('floors').value, 1, 3, 2));
+    const roof = $('roof').value, level = $('level').value;
     const a = n * w, W = Math.max(a, len), D = Math.min(a, len);
     const gesims = floors * 2.9 + 0.6;
     const rise = roof === 'saltak' ? (D / 2) * Math.tan(27 * Math.PI / 180) : roof === 'pult' ? D * Math.tan(8 * Math.PI / 180) : 0.4;
@@ -366,7 +374,7 @@ const Planner = (() => {
     return { n, len, w, floors, roof, level, W, D, gesims, mone, shadowH, footprint, bra, modules: n * floors };
   }
   function requiredSetback() {
-    const sb = +$('setback').value;
+    const sb = clampNum($('setback').value, 0, 15, 4);
     const h = houseSpec();
     return sb >= 4 ? Math.max(sb, h.gesims / 2) : sb;
   }
@@ -535,15 +543,24 @@ const Planner = (() => {
   function renderSuggestions(tested, valid) {
     const lab = { sun: '☀️ Sol', garden: '🌳 Hage', terrain: '⛰️ Terreng', access: '🚗 Adkomst', view: '🏔️ Utsikt' };
     $('suggestions').innerHTML = `<p class="hint">AI testet ${tested.toLocaleString('nb-NO')} plasseringer, ${valid.toLocaleString('nb-NO')} var lovlige. Topp ${S.suggestions.length}:</p>` +
-      S.suggestions.map((c, i) => `<div class="sugg" data-i="${i}">
+      S.suggestions.map((c, i) => `<div class="sugg" role="button" tabindex="0" data-i="${i}">
         <div class="sugg-head"><b>Forslag ${String.fromCharCode(65 + i)}</b><span class="score">${Math.round(c.score)}/100</span></div>
         <div class="bars">${Object.keys(lab).map(k => `<div class="bar"><span>${lab[k]}</span><i><em style="width:${Math.round(c.s[k] * 100)}%"></em></i><span>${Math.round(c.s[k] * 100)}</span></div>`).join('')}</div>
         <p class="why">${explain(c)}</p></div>`).join('');
-    document.querySelectorAll('.sugg').forEach(el => el.onclick = () => applySuggestion(+el.dataset.i));
+    document.querySelectorAll('.sugg').forEach(el => {
+      el.onclick = () => applySuggestion(+el.dataset.i);
+      el.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          applySuggestion(+el.dataset.i);
+        }
+      };
+    });
   }
   function applySuggestion(i) {
     const c = S.suggestions[i]; if (!c) return;
     S.activeSugg = i;
+    S.houseMoved = true;
     S.house.cx = c.cx; S.house.cy = c.cy; S.house.facing = c.facing;
     document.querySelectorAll('.sugg').forEach(el => el.classList.toggle('active', +el.dataset.i === i));
     $('rotSlider').value = Math.round(c.facing);
@@ -587,7 +604,7 @@ const Planner = (() => {
     }
     if (!handle) {
       handle = L.marker(ll([H.cx, H.cy]), { draggable: true, icon: L.divIcon({ className: 'house-handle', iconSize: [20, 20] }), zIndexOffset: 1000 }).addTo(map);
-      handle.on('drag', e => { const p = Geo.toXY(e.latlng.lat, e.latlng.lng); S.house.cx = p[0]; S.house.cy = p[1]; S.activeSugg = -1; document.querySelectorAll('.sugg').forEach(el => el.classList.remove('active')); refresh(); });
+      handle.on('drag', e => { const p = Geo.toXY(e.latlng.lat, e.latlng.lng); S.house.cx = p[0]; S.house.cy = p[1]; S.houseMoved = true; S.activeSugg = -1; document.querySelectorAll('.sugg').forEach(el => el.classList.remove('active')); refresh(); });
     } else handle.setLatLng(ll([H.cx, H.cy]));
     // sun ray
     L_sun.clearLayers();
@@ -615,7 +632,7 @@ const Planner = (() => {
       <div class="kv"><span>Terrassen nå</span><b>${terrSunNow ? '☀️ Sol' : '🌥️ Skygge'}</b></div>
       <div class="kv"><span>Soltimer terrasse denne dagen</span><b>${fmt(dayHrs.hours)} t (${Sun.fmt(dayHrs.first)}–${Sun.fmt(dayHrs.last)})</b></div>`;
     const existing = $('clearPlot').checked ? 0 : S.env.buildings.filter(b => b.onPlot).reduce((s, b) => s + b.area, 0);
-    const byaTot = h.footprint + 36 + existing, byaPct = 100 * byaTot / S.plot.area, maxBya = +$('maxBya').value;
+    const byaTot = h.footprint + 36 + existing, byaPct = 100 * byaTot / S.plot.area, maxBya = clampNum($('maxBya').value, 5, 100, 30);
     const rows = [];
     const add = (st, title, txt) => rows.push(`<div class="check ${st}"><span class="ic">${st === 'ok' ? '✓' : st === 'warn' ? '!' : '✕'}</span><div><b>${title}</b><br>${txt}</div></div>`);
     add(c.inside ? 'ok' : 'bad', 'Innenfor tomtegrensen', c.inside ? 'Hele huset står på egen tomt.' : 'Deler av huset står utenfor tomta.');
@@ -699,7 +716,13 @@ const Planner = (() => {
   /* ---------- steps ---------- */
   function currentStep() { const a = document.querySelector('.step.active'); return a ? +a.dataset.step : 1; }
   function goStep(n) {
-    document.querySelectorAll('.step').forEach(s => { const k = +s.dataset.step; s.classList.toggle('active', k === n); s.classList.toggle('done', k < n); });
+    document.querySelectorAll('.step').forEach(s => {
+      const k = +s.dataset.step;
+      s.classList.toggle('active', k === n);
+      s.classList.toggle('done', k < n);
+      if (k === n) s.setAttribute('aria-current', 'step');
+      else s.removeAttribute('aria-current');
+    });
     document.querySelectorAll('.step-body').forEach(b => b.classList.toggle('hidden', +b.dataset.body !== n));
     if (n === 2 && typeof Viewer3D !== 'undefined') {
       setTimeout(() => {

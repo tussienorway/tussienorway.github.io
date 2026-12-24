@@ -28,6 +28,10 @@ a{color:var(--red)}
 .btn:disabled{opacity:.5;cursor:wait}
 
 /* header */
+.skip-link{position:absolute;left:-9999px;top:0;z-index:2000;background:#1C2B3A;color:#fff;padding:10px 16px;border-radius:0 0 8px 0;font:700 .88rem "Open Sans",sans-serif;text-decoration:none}
+.skip-link:focus{left:12px;top:12px;outline:3px solid #f2b705;outline-offset:2px}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mainnav a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .topbar{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .topbar-inner{display:flex;align-items:center;gap:30px;height:76px}
 .logo img{height:44px;display:block}
@@ -113,8 +117,8 @@ a{color:var(--red)}
 .hint{font-size:.8rem;color:#888;margin:.4em 0}
 .search-box{position:relative}
 .suggest{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:0 0 8px 8px;z-index:1200;box-shadow:var(--shadow);max-height:280px;overflow:auto}
-.suggest div{padding:9px 12px;cursor:pointer;font-size:.88rem;border-bottom:1px solid #f3f3f3}
-.suggest div:hover{background:var(--grey)}
+.suggest div,.suggest button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:9px 12px;cursor:pointer;font:inherit;font-size:.88rem;color:var(--dark);border-bottom:1px solid #f3f3f3}
+.suggest div:hover,.suggest button:hover,.suggest button:focus-visible{background:var(--grey)}
 .suggest small{color:#999}
 .info-card{background:var(--grey);border-radius:8px;padding:12px 14px;margin:12px 0;font-size:.86rem}
 .info-card h4{margin:0 0 6px;font:600 .95rem "Roboto Slab";color:var(--dark)}

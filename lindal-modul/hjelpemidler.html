@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hjelpemidler for arkitekter | Lindal Modul</title>
-<meta name="description" content="Verktøy og tillegg for programmene arkitektene faktisk brukerr: Revit, Archicad, AutoCAD, SketchUp, Rhino, Blender, IFC-koordinering og norske plan- og regleressurser.">
+<meta name="description" content="Verktøy og tillegg for programmene arkitektene faktisk bruker: Revit, Archicad, AutoCAD, SketchUp, Rhino, Blender, IFC-koordinering og norske plan- og regleressurser.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2375151E'/%3E%3Cpath d='M16 5 4 15h3v11h18V15h3z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="canonical" href="https://tussienorway.github.io/lindal-modul/hjelpemidler.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Tussie Norway">
@@ -16,6 +17,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="nb_NO">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://tussienorway.github.io/assets/og/og-lindal-modul.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261205c">
@@ -69,18 +71,18 @@
   }
   @media(max-width:600px){.hm-body{padding:24px 0 60px}.tools{grid-template-columns:1fr}}
 </style>
-  <meta name="twitter:image" content="https://tussienorway.github.io/assets/og/og-lindal-modul.png">
 </head>
 <body>
+<a href="#hovedinnhold" class="skip-link">Hopp til hovedinnhold</a>
 <header class="topbar">
   <div class="wrap topbar-inner">
     <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
-    <nav class="mainnav">
+    <nav class="mainnav" aria-label="Hovedmeny">
       <a href="ifc-arkitekt.html" style="color:#2E7D57;font-weight:700">AI IFC &amp; BIM-vask ↗</a>
       <a href="studio.html" style="color:#f2b705;font-weight:700">Studio &amp; Romprogram ↗</a>
       <a href="jev-arkitekt.html" style="color:#75151E;font-weight:700">Jev Regelmotor ↗</a>
       <a href="egenskaper.html" style="color:#16222E;font-weight:700">Plattformkart</a>
-      <a href="hjelpemidler.html" style="color:#16222E;font-weight:700">Hjelpemidler</a>
+      <a href="hjelpemidler.html" aria-current="page" style="color:#16222E;font-weight:700">Hjelpemidler</a>
       <a href="index.html#planlegger">Tomteplanlegger <span class="pill">AI</span></a>
       <a href="index.html#kontakt">Kontakt</a>
     </nav>
@@ -96,7 +98,7 @@
   </div>
 </section>
 
-<main class="hm-body">
+<main id="hovedinnhold" class="hm-body">
   <div class="hm-wrap">
     <div class="hm-toolbar">
       <label class="hm-search"><span>⌕</span><input type="search" id="q" placeholder="Søk i alle 75 verktøy — f.eks. «IFC», «sol», «areal»" aria-label="Søk i verktøy"></label>
@@ -341,7 +343,7 @@
   <p class="panel-sub">Det som avgjør om prosjektet er gjennomførbart</p>
   <div class="tools"><article class="tool" data-search="kartverket / geonorge gratis eiendomsgrenser, dtm, hoydedata og wms-tjenester. grunnlaget for enhver tomteanalyse.">
   <div class="tool-head"><h3>Kartverket / Geonorge</h3><span class="lic free">Gratis</span></div>
-  <p>Eiendomsgrenser, DTM, hoydedata og WMS-tjenester. Grunnlaget for enhver tomteanalyse.</p>
+  <p>Eiendomsgrenser, DTM, høydedata og WMS-tjenester. Grunnlaget for enhver tomteanalyse.</p>
   <a class="tool-link" href="https://www.geonorge.no/" target="_blank" rel="noopener">Åpne nettsted ↗</a>
 </article><article class="tool" data-search="se eiendom gratis gnr/bnr, grenser og registrerte bygninger på eiendommen. rask sjekk før befaring.">
   <div class="tool-head"><h3>Se eiendom</h3><span class="lic free">Gratis</span></div>
@@ -552,6 +554,13 @@
     empty.hidden = hits.length > 0;
   }
   q.addEventListener('input', runSearch);
+  q.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && q.value) {
+      ev.preventDefault();
+      q.value = '';
+      runSearch();
+    }
+  });
   searchTools.addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('.hit-from') : null;
     if (!b) return;

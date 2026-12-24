@@ -22,6 +22,7 @@
   <meta name="twitter:image" content="https://tussienorway.github.io/assets/og/og-lindal-modul.png">
 
 <meta name="description" content="Se hvordan TypeSafe AI Jev (jev-1.14.0) analyserer tomt, reguleringsplan og PBL § 29-4 for Lindal Modul-kunder og arkitekter.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2375151E'/%3E%3Cpath d='M16 5 4 15h3v11h18V15h3z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261205c">
@@ -379,15 +380,15 @@
 </style>
 </head>
 <body>
-
+<a href="#hovedinnhold" class="skip-link">Hopp til hovedinnhold</a>
 <header class="topbar">
   <div class="wrap topbar-inner">
     <a href="index.html" class="logo"><img src="https://www.lindalmodul.no/wp-content/uploads/2021/01/lindal-modul-300x88.png" alt="Lindal Modul" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-text',textContent:'LINDAL MODUL'}))"></a>
-    <nav class="mainnav">
+    <nav class="mainnav" aria-label="Hovedmeny">
       <a href="index.html">← Tilbake til forsiden</a>
       <a href="ifc-arkitekt.html" style="color: #2E7D57; font-weight: 700;">AI IFC &amp; BIM-vask ↗</a>
       <a href="studio.html" style="color: #f2b705; font-weight: 700;">Studio &amp; Romprogram ↗</a>
-      <a href="jev-arkitekt.html" style="color: #75151E; font-weight: 700;">Jev Regelmotor</a>
+      <a href="jev-arkitekt.html" aria-current="page" style="color: #75151E; font-weight: 700;">Jev Regelmotor</a>
       <a href="egenskaper.html" style="color:#16222E;font-weight:700;">Plattformkart</a>
       <a href="hjelpemidler.html">Hjelpemidler</a>
     </nav>
@@ -421,7 +422,7 @@
   </div>
 </section>
 
-<main class="jev-workspace">
+<main id="hovedinnhold" class="jev-workspace">
   <div class="wrap">
 
     <!-- STEG 1: CASE ELLER EKTE ADRESSE -->
@@ -450,7 +451,7 @@
           <input type="text" id="jevAddrInput" placeholder="Eller søk ekte adresse / gnr/bnr via Kartverket (f.eks. Vennevannsveien 5, Tvedestrand)..." autocomplete="off">
           <div class="addr-suggestions" id="jevAddrSuggestions"></div>
         </div>
-        <span class="addr-status" id="jevAddrStatus">Aktivt case: Grimstad (syntetisk case)</span>
+        <span class="addr-status" id="jevAddrStatus" aria-live="polite">Aktivt case: Grimstad (syntetisk case)</span>
       </div>
     </section>
 
@@ -533,7 +534,7 @@
       <textarea class="brief-box" id="arkitektBrief" readonly></textarea>
       <div class="brief-actions">
         <button type="button" class="btn btn-red" id="copyBriefBtn">Kopier arkitekt-brief</button>
-        <span id="copyStatus" style="font-size:13px; color:#16a34a; font-weight:600;"></span>
+        <span id="copyStatus" aria-live="polite" style="font-size:13px; color:#16a34a; font-weight:600;"></span>
       </div>
     </section>
 
