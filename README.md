@@ -6,13 +6,17 @@ Dette repositoriet huser den offentlige nettportalen for autonome AI-agenter, mu
 
 ---
 
-## ⚡ Nøkkelfunksjoner på Nettsiden
+## 🧭 Oppbygging av forsiden
 
-- **Bento Grid Arkitektur:** Moderne, responsiv asymmetrisk layout som fremhever kjerneflaggskip (AGY-Swarm v2.0, Cuendillar, Rhuidean, Balefire, Hurin).
-- **Sanntids Klient-side Søk:** Søk umiddelbart på tvers av prosjektnavn, beskrivelser, tags og Wheel of Time-aliaser.
-- **Kategorifiltrering:** Filter-chips for *Alle*, *Agenter & Svermer*, *Wheel of Time*, *B2B & Kunder* og *Open Source*.
-- **Wheel of Time Terminal Vault:** Interaktiv terminal-seksjon med ferdige bash-kommandoer og ett-klikks kopiering til utklippstavlen.
-- **Zero External Dependencies:** 100% statisk HTML/CSS/JS uten tunge rammeverk — lynrask innlasting og 100/100 Lighthouse-ytelse.
+- **Kort intro:** hvem Thomas er og én setning om hva han lager.
+- **Utvalgte prosjekter:** seks flaggskip (AGY-Swarm, Rhuidean, AI Lab, Hermes Install Center, Lindal Modul, Svarflyt.no).
+- **Flere prosjekter:** resten gruppert i *Agent-infrastruktur og minne*, *Hermes-profiler og skills*, *Kunde- og B2B-løsninger*, *3D, simulator og hobby* og *Verktøy og registre*. Hvert prosjekt står bare én gang.
+- **Søk og kategorifilter:** søk og filter tar også med de utvalgte prosjektene.
+- **Terminalaliaser:** sammenleggbar tabell nederst; alle 36 aliaser står i `/register/#aliaser`.
+- **Uten JavaScript:** en statisk liste viser alle prosjektene.
+- **Én kildeliste:** prosjektene ligger i `PROJECTS` i `index.html`. Legg til eller endre kort der.
+- **Gamle ankere** `#bento`, `#katalog` og `#wot-vault` virker fortsatt.
+- **Zero External Dependencies:** 100 % statisk HTML/CSS/JS uten tunge rammeverk.
 
 ---
 
