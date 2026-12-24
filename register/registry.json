@@ -24,29 +24,6 @@
       "link": "skill-orchestrator/"
     },
     {
-      "slug": "ai-os",
-      "date": "2026-12-18",
-      "title": "AI Company OS (CLI, Skill & Driftsmanual)",
-      "category": "agents",
-      "badge": "AI OS · CLI + Skill",
-      "badge_class": "tag-swarm",
-      "alias": "ai-os-status",
-      "start_cmd": "ai-os ladder",
-      "summary": "Lokal Python-CLI (ai-os), delt cross-agent skill (ai-company-os) og norsk driftsmanual som omsetter AI Buyback Loop, 5-trinns AI Replacement Ladder, 4-stegs utrulling, Master Prompt og alle 29 RCCF- og systemprompter direkte til din lokale Linux-stack.",
-      "what_built": [
-        "ai-os audit: Søndagsrevisjon (Buyback Rate, 9 blokkategorier, energi-fordeling, DRIP-matrise og 2x2 Truth Grid fra .ics, JSON eller CSV).",
-        "ai-os rccf: Master Prompt- og RCCF-kompilator med alle 26 avdelingsprompter (6 avdelinger) og 3 kjerneprompter.",
-        "ai-os ladder & deploy-audit: Live 5-trinns modenhetsscore mot lokal stack og ROI-rangering av topp 3-5 automatiseringsprosesser.",
-        "Delt skill ~/.agents/skills/ai-company-os/SKILL.md aktivert i Antigravity, Hermes og Majere + norsk driftsmanual i ~/Dokumenter/."
-      ],
-      "how_to_use": [
-        "Kjør ai-os-status (ai-os ladder) for live oversikt over trinn 1-5 og neste beste trekk.",
-        "Kjør ai-os-sunday --demo (eller --input <kalender.ics> --annual-income <beløp>) for energi- og DRIP-revisjon.",
-        "Kjør ai-os-prompts (ai-os rccf list) og ai-os rccf build <id> --var NØKKEL=VERDI --strict for å kompilere prompter."
-      ],
-      "link": "ai-os/"
-    },
-    {
       "slug": "agent-security",
       "date": "2026-12-18",
       "title": "4-lags AI-agentsikkerhet & Moon Verifier",
@@ -113,19 +90,22 @@
       "slug": "agent-memory-palace",
       "date": "2026-12-18",
       "title": "Agent Memory Palace (Open Source)",
-      "category": "opensource",
-      "badge": "MIT · v0.1.0",
-      "badge_class": "tag-sec",
+      "category": "agents",
+      "badge": "L0-L3 Minne",
+      "badge_class": "tag-swarm",
       "alias": "memory-search",
       "start_cmd": "./install.sh",
-      "summary": "Zero-dependency lagdelt Markdown-minne (L0-L3), deterministisk søk, cross-agent skills og arXiv-forankret arkitekturpapir publisert under MIT-lisens.",
+      "summary": "Git-sporet 4-lags produksjonsminnehvelv (L0–L3) med deterministisk SQLite FTS5 BM25-søk, asynkron postkasse, Secrets Guard og BMAX-arkitektur.",
       "what_built": [
-        "Publisert open source-repo tussienorway/agent-memory-palace (v0.1.0) med docs/PAPER.md, SVG-diagrammer, install.sh, bin/memory-search, skills og GitHub Actions CI."
+        "Agent Memory Palace produksjonskjerne med 4 nivåer: L0 Kjernekontekst, L1 Aktiv status, L2 Øktlogg og L3 Kunnskapsbase med SQLite FTS5 BM25.",
+        "Secrets Guard som blokkerer API-nøkler, passord og private sertifikater før lagring med transaksjonell rollback.",
+        "Asynkron postkasse (postkasse_sync.py) og Sky-BMAX sky-node for distribuert minnesynkronisering."
       ],
       "how_to_use": [
-        "Klon repoet og kjør ./install.sh --dry-run for forhåndsvisning eller ./install.sh for lokal installasjon."
+        "Kjør memory_search.py for lynrask FTS5 BM25-søking i kunnskapsbasen.",
+        "Kjør postkasse_sync.py for asynkron brevveksling mellom noder og agenter."
       ],
-      "link": "register/"
+      "link": "agent-memory-palace/"
     },
     {
       "slug": "majere-ai-paper",
@@ -266,60 +246,6 @@
       "link": "warder/"
     },
     {
-      "slug": "cuendillar",
-      "date": "2026-12-15",
-      "title": "Cuendillar Screen Monitor",
-      "category": "wot",
-      "badge": "Monitor",
-      "badge_class": "tag-wot",
-      "alias": "cuendillar",
-      "start_cmd": "cuendillar",
-      "summary": "Periodisk skjermbildeopptak (20s) og automatisk HTML-tidslinje for evaluering av sverm-adferd.",
-      "what_built": [
-        "Periodisk skjermbildeopptak (20s) og automatisk HTML-tidslinje for evaluering av sverm-adferd."
-      ],
-      "how_to_use": [
-        "Se detaljer på cuendillar/"
-      ],
-      "link": "cuendillar/"
-    },
-    {
-      "slug": "rhuidean",
-      "date": "2026-12-15",
-      "title": "Rhuidean Photographic Memory",
-      "category": "agents",
-      "badge": "MCP Minne",
-      "badge_class": "tag-mem",
-      "alias": "rhuidean",
-      "start_cmd": "rhuidean",
-      "summary": "2-lags fotografisk minne med SQLite FTS5 og ChromaDB semantiske embeddings.",
-      "what_built": [
-        "2-lags fotografisk minne med SQLite FTS5 og ChromaDB semantiske embeddings."
-      ],
-      "how_to_use": [
-        "Se detaljer på rhuidean/"
-      ],
-      "link": "rhuidean/"
-    },
-    {
-      "slug": "balefire",
-      "date": "2026-12-15",
-      "title": "Balefire Skill Pruner",
-      "category": "wot",
-      "badge": "Auto-Pruner",
-      "badge_class": "tag-wot",
-      "alias": "balefire",
-      "start_cmd": "balefire",
-      "summary": "Automatisk sanering av inaktive agy-skills for å minimere kontekst-kostnader.",
-      "what_built": [
-        "Automatisk sanering av inaktive agy-skills for å minimere kontekst-kostnader."
-      ],
-      "how_to_use": [
-        "Se detaljer på balefire/"
-      ],
-      "link": "balefire/"
-    },
-    {
       "slug": "hurin",
       "date": "2026-12-15",
       "title": "Hurin Code Trust Evaluator",
@@ -336,24 +262,6 @@
         "Se detaljer på code-trust-evaluator/"
       ],
       "link": "code-trust-evaluator/"
-    },
-    {
-      "slug": "blacktower",
-      "date": "2026-12-15",
-      "title": "Blacktower SuperGrok OS",
-      "category": "agents",
-      "badge": "Agent OS",
-      "badge_class": "tag-swarm",
-      "alias": "blacktower",
-      "start_cmd": "blacktower",
-      "summary": "Kontrolltårn og runtime for parallelle Grok og Gemini-agenter.",
-      "what_built": [
-        "Kontrolltårn og runtime for parallelle Grok og Gemini-agenter."
-      ],
-      "how_to_use": [
-        "Se detaljer på blacktower/"
-      ],
-      "link": "blacktower/"
     },
     {
       "slug": "agy-smart-kit",
