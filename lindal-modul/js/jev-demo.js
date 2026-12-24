@@ -105,8 +105,16 @@
     transportSummary: document.getElementById('transportSummary'),
     neighborDocPreview: document.getElementById('neighborDocPreview'),
     copyNeighborDocBtn: document.getElementById('copyNeighborDocBtn'),
-    copyNeighborStatus: document.getElementById('copyNeighborStatus')
+    copyNeighborStatus: document.getElementById('copyNeighborStatus'),
+    projectSyncSummary: document.getElementById('jevProjectSyncSummary'),
+    btnLoadStore: document.getElementById('btnJevLoadProjectStore'),
+    btnSaveStore: document.getElementById('btnJevSaveProjectStore'),
+    linkToStudio: document.getElementById('linkJevToStudio')
   };
+
+  let jevUserInteracted = false;
+  let applyingStore = false;
+  let lastComputed = null;
 
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
@@ -417,17 +425,139 @@
     }
   }
 
+  function refreshProjectSyncBar() {
+    if (typeof ProjectStore === 'undefined') return;
+    const saved = ProjectStore.hasSaved();
+    const activeData = saved.exists && saved.data ? saved.data : null;
+    if (els.projectSyncSummary) {
+      if (activeData && (saved.userModified || activeData.updatedAt)) {
+        els.projectSyncSummary.textContent = `Aktivt prosjekt: ${ProjectStore.formatSummary(activeData)}${activeData.sourcePage ? ' (fra ' + activeData.sourcePage + ')' : ''}`;
+      } else {
+        els.projectSyncSummary.textContent = 'Ingen lagret prosjektstatus i ProjectStore ennå — dine valg lagres automatisk når du endrer.';
+      }
+    }
+    if (els.linkToStudio) {
+      els.linkToStudio.href = activeData ? ProjectStore.encodeShareUrl(activeData, 'studio.html') : 'studio.html';
+    }
+  }
+
+  function saveToProjectStore(opts = {}) {
+    if (applyingStore || typeof ProjectStore === 'undefined') return null;
+    const u = getUserInput();
+    const modW = els.inpModW ? Number(els.inpModW.value) : 3.9;
+    const cur = ProjectStore.load({ hash: '' });
+    const modLen = activeLot.modLen || cur?.building?.modLen || 10.2;
+    const modCount = clamp(Math.round(u.bya / Math.max(8, modW * modLen)), 1, 12);
+    const roof = u.roof === 'pulttak' ? 'pult' : u.roof;
+    const addrPayload = activeLot.addressMeta ? { ...activeLot.addressMeta } : undefined;
+    const saved = ProjectStore.save({
+      ...(addrPayload ? { address: addrPayload } : {}),
+      plotAreaSqm: activeLot.lotArea,
+      scenario: activeMode,
+      profileId: activeLot.coastalZone ? 'kyst' : cur.profileId,
+      existingByaSqm: activeMode === 'tilbygg' ? activeLot.existingHouseBya : 0,
+      maxByaPct: activeLot.maxByaPct,
+      parkingSpaces: Math.round((activeLot.parkingBya || 36) / 18),
+      maxGesims: activeLot.maxGesims,
+      maxMone: activeLot.maxMone,
+      habitable: u.habitable,
+      building: {
+        modCount,
+        modLen,
+        modWidth: modW,
+        floors: u.floors,
+        roof
+      },
+      jevSummary: lastComputed ? {
+        mode: activeMode,
+        bya: u.bya,
+        floors: u.floors,
+        gesims: u.gesims,
+        mone: u.mone,
+        dist: u.dist,
+        roof: u.roof,
+        habitable: u.habitable,
+        confidence: lastComputed.jev.confidence,
+        dispRisk: lastComputed.jev.dispRisk,
+        permit: lastComputed.jev.permit,
+        delivery: lastComputed.jev.delivery
+      } : undefined
+    }, { sourcePage: 'jev', userModified: true, silent: Boolean(opts.silent) });
+    refreshProjectSyncBar();
+    return saved;
+  }
+
+  function applyProjectStoreState(shared, opts = {}) {
+    if (!shared) return false;
+    applyingStore = true;
+    try {
+      els.caseBtns.forEach(b => b.classList.remove('active'));
+      const modCount = shared.building?.modCount || 3;
+      const modW = shared.building?.modWidth || 3.9;
+      const modLen = shared.building?.modLen || 10.2;
+      const floors = clamp(shared.building?.floors || 2, 1, 3);
+      const calcBya = clamp(Math.round(modCount * modW * modLen), 10, 240);
+      const gesims = round1(clamp(floors * 2.9 + 0.6, 2.2, 9.5));
+      const mone = round1(clamp(gesims + 1.9, gesims, 11.5));
+      if (els.inpModW) els.inpModW.value = String(clamp(modW, 2.4, 4.5));
+
+      const addrLabel = shared.projectName || (shared.address?.text ? `${shared.address.text}${shared.address.kommune ? ', ' + shared.address.kommune : ''}` : 'Prosjekt fra ProjectStore');
+      applyLot({
+        id: 'project-store',
+        label: addrLabel,
+        source: opts.sourceLabel || 'Delt prosjekt (ProjectStore)',
+        gnrBnr: shared.address?.gnrBnr || '–',
+        planYear: 2020,
+        planNote: 'Hentet fra delt ProjectStore-tilstand.',
+        lotArea: shared.plotAreaSqm || 820,
+        maxByaPct: shared.maxByaPct || 25,
+        existingHouseBya: shared.scenario === 'tilbygg' ? (shared.existingByaSqm ?? 115) : 0,
+        parkingBya: (shared.parkingSpaces ?? 2) * 18,
+        maxGesims: shared.maxGesims || 6.5,
+        maxMone: shared.maxMone || 8.5,
+        maxFloors: 2,
+        allowedRoofs: ['saltak', 'pulttak', 'flatt'],
+        roadDist: 12.0,
+        terrainDrop: 1.5,
+        coastalZone: shared.profileId === 'kyst',
+        outdatedUGrad: false,
+        modLen,
+        addressMeta: shared.address ? { ...shared.address } : null,
+        defaultMode: shared.scenario || 'tilbygg',
+        defaults: {
+          bya: calcBya,
+          floors,
+          gesims,
+          mone,
+          dist: 4.5,
+          roof: shared.building?.roof === 'pult' ? 'pulttak' : (shared.building?.roof || 'saltak'),
+          habitable: shared.habitable !== false
+        }
+      });
+      return true;
+    } finally {
+      applyingStore = false;
+      refreshProjectSyncBar();
+    }
+  }
+
   function updateAll() {
     const u = getUserInput();
     syncLabels(u);
     const det = computeDeterministic(activeLot, u);
     const jev = simulateJev(activeLot, u, det);
+    lastComputed = { u, det, jev };
     renderPanelA(activeLot, u, det);
     renderPanelB(det, jev);
     renderProTools(activeLot, u, det);
     els.apiReqPre.textContent = JSON.stringify(jev.requestJson, null, 2);
     els.apiResPre.textContent = JSON.stringify(jev.responseJson, null, 2);
     renderBrief(activeLot, u, det, jev);
+    if (jevUserInteracted && !applyingStore) {
+      saveToProjectStore({ silent: true });
+    } else {
+      refreshProjectSyncBar();
+    }
   }
 
   function applyLot(lot) {
@@ -448,6 +578,7 @@
 
   els.caseBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      jevUserInteracted = true;
       els.caseBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       applyLot(CASES[btn.dataset.case]);
@@ -456,6 +587,7 @@
 
   els.modeBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      jevUserInteracted = true;
       activeMode = btn.dataset.mode;
       els.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === activeMode));
       updateAll();
@@ -464,6 +596,7 @@
 
   [els.inpBya, els.inpFloors, els.inpGesims, els.inpMone, els.inpDist, els.inpRoof, els.inpHabitable]
     .forEach(el => el.addEventListener('input', (e) => {
+      jevUserInteracted = true;
       if (e.target === els.inpGesims && Number(els.inpMone.value) < Number(els.inpGesims.value)) {
         els.inpMone.value = els.inpGesims.value;
       } else if (e.target === els.inpMone && Number(els.inpMone.value) < Number(els.inpGesims.value)) {
@@ -596,6 +729,7 @@
     }
 
     const isTilbygg = existingHouseBya > 20 && existingHouseBya < lotArea * 0.45;
+    jevUserInteracted = true;
     applyLot({
       id: 'kartverket-live',
       label: `${hit.text}, ${hit.kommune}`,
@@ -615,6 +749,14 @@
       terrainDrop,
       coastalZone: false,
       outdatedUGrad: false,
+      addressMeta: {
+        text: hit.text || '',
+        sted: hit.sted || '',
+        kommune: hit.kommune || '',
+        lat: hit.lat,
+        lon: hit.lon,
+        gnrBnr: `${hit.gnr}/${hit.bnr}`
+      },
       defaultMode: isTilbygg ? 'tilbygg' : 'nybygg',
       defaults: isTilbygg
         ? { bya: 35, floors: 1, gesims: 3.2, mone: 4.4, dist: 4.5, roof: 'saltak', habitable: true }
@@ -635,7 +777,10 @@
   });
 
   if (els.inpModW) {
-    els.inpModW.addEventListener('input', updateAll);
+    els.inpModW.addEventListener('input', () => {
+      jevUserInteracted = true;
+      updateAll();
+    });
   }
   if (els.copyNeighborDocBtn && els.neighborDocPreview) {
     els.copyNeighborDocBtn.addEventListener('click', async () => {
@@ -652,40 +797,50 @@
     });
   }
 
+  if (els.btnLoadStore) {
+    els.btnLoadStore.addEventListener('click', () => {
+      if (typeof ProjectStore === 'undefined') return;
+      const loaded = ProjectStore.load({ hash: '' });
+      if (applyProjectStoreState(loaded, { sourceLabel: 'Hentet fra ProjectStore (localStorage)' })) {
+        jevUserInteracted = true;
+        els.addrStatus.textContent = `Hentet fra ProjectStore: ${activeLot.label}`;
+      }
+    });
+  }
+
+  if (els.btnSaveStore) {
+    els.btnSaveStore.addEventListener('click', () => {
+      jevUserInteracted = true;
+      const saved = saveToProjectStore();
+      if (saved && els.addrStatus) {
+        els.addrStatus.textContent = `Lagret til ProjectStore: ${activeLot.label} ✓`;
+      }
+    });
+  }
+
+  if (typeof ProjectStore !== 'undefined' && typeof ProjectStore.subscribe === 'function') {
+    ProjectStore.subscribe((nextState, meta) => {
+      refreshProjectSyncBar();
+      if (meta && meta.source === 'storage' && nextState && nextState.userModified) {
+        applyProjectStoreState(nextState, { sourceLabel: 'Synkronisert fra annet vindu' });
+      }
+    });
+  }
+
+  window.LindalJev = {
+    pullFromProjectStore: () => {
+      if (typeof ProjectStore === 'undefined') return false;
+      return applyProjectStoreState(ProjectStore.load({ hash: '' }));
+    },
+    pushToProjectStore: () => saveToProjectStore()
+  };
+
   const sharedFromHash = (typeof ProjectStore !== 'undefined' && location.hash.includes('#p='))
     ? ProjectStore.decodeShareHash(location.hash)
     : null;
   if (sharedFromHash && sharedFromHash.address) {
-    applyLot({
-      id: 'shared-link',
-      label: `${sharedFromHash.address.text}${sharedFromHash.address.kommune ? ', ' + sharedFromHash.address.kommune : ''}`,
-      source: 'Delt prosjektlenke (ProjectStore)',
-      gnrBnr: sharedFromHash.address.gnrBnr || '–',
-      planYear: 2020,
-      planNote: 'Hentet fra delt tomtelenke.',
-      lotArea: sharedFromHash.plotAreaSqm || 820,
-      maxByaPct: sharedFromHash.maxByaPct || 25,
-      existingHouseBya: sharedFromHash.scenario === 'tilbygg' ? (sharedFromHash.existingByaSqm || 115) : 0,
-      parkingBya: (sharedFromHash.parkingSpaces ?? 2) * 18,
-      maxGesims: sharedFromHash.maxGesims || 6.5,
-      maxMone: sharedFromHash.maxMone || 8.5,
-      maxFloors: 2,
-      allowedRoofs: ['saltak', 'pulttak', 'flatt'],
-      roadDist: 12.0,
-      terrainDrop: 1.5,
-      coastalZone: sharedFromHash.profileId === 'kyst',
-      outdatedUGrad: false,
-      defaultMode: sharedFromHash.scenario || 'tilbygg',
-      defaults: {
-        bya: Math.round((sharedFromHash.building?.modCount || 3) * (sharedFromHash.building?.modWidth || 3.9) * (sharedFromHash.building?.modLen || 10.2)),
-        floors: sharedFromHash.building?.floors || 2,
-        gesims: (sharedFromHash.building?.floors || 2) * 2.9 + 0.6,
-        mone: (sharedFromHash.building?.floors || 2) * 2.9 + 2.5,
-        dist: 4.5,
-        roof: sharedFromHash.building?.roof === 'pult' ? 'pulttak' : (sharedFromHash.building?.roof || 'saltak'),
-        habitable: true
-      }
-    });
+    jevUserInteracted = true;
+    applyProjectStoreState(sharedFromHash, { sourceLabel: 'Delt prosjektlenke (ProjectStore)' });
   } else {
     applyLot(CASES.grimstad);
   }

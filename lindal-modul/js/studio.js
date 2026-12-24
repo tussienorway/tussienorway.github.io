@@ -103,6 +103,106 @@
   state.rotationDeg = 42;
   state.explodePct = 0;
   state.aiConnected = false;
+  state.addressMeta = null;
+
+  let studioUserTouched = false;
+  let applyingProjectStore = false;
+
+  function refreshProjectStoreBar() {
+    const sumEl = document.getElementById('studioProjectSyncSummary');
+    const linkEl = document.getElementById('linkStudioToPlanner');
+    if (typeof ProjectStore === 'undefined') return;
+    const saved = ProjectStore.hasSaved();
+    const activeData = saved.exists && saved.data ? saved.data : null;
+    if (sumEl) {
+      if (activeData && (saved.userModified || activeData.updatedAt)) {
+        sumEl.textContent = 'Aktivt prosjekt: ' + ProjectStore.formatSummary(activeData) +
+          (activeData.sourcePage ? ' (fra ' + activeData.sourcePage + ')' : '');
+      } else {
+        sumEl.textContent = 'Ingen aktiv tomt i ProjectStore ennå — endringer lagres automatisk når du redigerer.';
+      }
+    }
+    if (linkEl) {
+      linkEl.href = activeData ? ProjectStore.encodeShareUrl(activeData, 'index.html') : 'index.html';
+    }
+  }
+
+  function applyFromProjectStore(shared) {
+    if (!shared || !shared.building) return false;
+    applyingProjectStore = true;
+    try {
+      if (shared.projectName) {
+        state.projectName = shared.projectName;
+      } else if (shared.address && shared.address.text) {
+        state.projectName = shared.address.text + (shared.address.gnrBnr ? ' (' + shared.address.gnrBnr + ')' : '');
+      }
+      if (shared.address) state.addressMeta = JSON.parse(JSON.stringify(shared.address));
+      if (shared.deliveryLevel && ALLOWED_DELIVERIES.includes(shared.deliveryLevel)) {
+        state.deliveryLevel = shared.deliveryLevel;
+      } else if (shared.building.level && typeof ProjectStore !== 'undefined' && ProjectStore.LEVEL_TO_DELIVERY[shared.building.level]) {
+        state.deliveryLevel = ProjectStore.LEVEL_TO_DELIVERY[shared.building.level];
+      }
+      state.plotArea = clamp(round1(toSafeNum(shared.plotAreaSqm, state.plotArea)), 50, 50000);
+      state.maxUtilizationPct = clamp(round1(toSafeNum(shared.maxByaPct, state.maxUtilizationPct)), 5, 100);
+      state.moduleCount = clamp(Math.round(toSafeNum(shared.building.modCount, state.moduleCount)), 1, 8);
+      state.moduleWidth = clamp(round1(toSafeNum(shared.building.modWidth, state.moduleWidth)), 3.0, 4.5);
+      state.moduleLength = clamp(round1(toSafeNum(shared.building.modLen, state.moduleLength)), 6.0, 12.6);
+      state.floors = clamp(Math.round(toSafeNum(shared.building.floors, state.floors)), 1, 2);
+      state.roofType = shared.building.roof === 'pult' ? 'pulttak' : (ALLOWED_ROOFS.includes(shared.building.roof) ? shared.building.roof : state.roofType);
+      if (shared.building.cladding && typeof ProjectStore !== 'undefined') {
+        state.cladding = ProjectStore.normalizeCladdingStudio(shared.building.cladding);
+      }
+      if (Number.isFinite(Number(shared.userRateLow))) state.userRateLow = Math.max(0, Math.round(Number(shared.userRateLow)));
+      if (Number.isFinite(Number(shared.userRateHigh))) state.userRateHigh = Math.max(state.userRateLow, Math.round(Number(shared.userRateHigh)));
+      if (Number.isFinite(Number(shared.userSiteCost))) state.userSiteCost = Math.max(0, Math.round(Number(shared.userSiteCost)));
+      if (Array.isArray(shared.rooms) && shared.rooms.length > 0) {
+        state.rooms = shared.rooms.map((r, i) => ({
+          id: r.id || ('rm_' + i),
+          name: String(r.name || ('Rom ' + (i + 1))).slice(0, 40),
+          area: clamp(round1(toSafeNum(r.area, 12)), 1, 300),
+          floor: state.floors === 2 && Number(r.floor) === 2 ? 2 : 1,
+          windowAreaM2: Number.isFinite(Number(r.windowAreaM2)) ? clamp(round1(Number(r.windowAreaM2)), 0, 40) : undefined
+        }));
+      }
+      return true;
+    } finally {
+      applyingProjectStore = false;
+    }
+  }
+
+  function pushToProjectStore(opts = {}) {
+    if (applyingProjectStore || typeof ProjectStore === 'undefined') return null;
+    const level = ProjectStore.DELIVERY_TO_LEVEL[state.deliveryLevel] || 'modul';
+    const roof = state.roofType === 'pulttak' ? 'pult' : state.roofType;
+    const saved = ProjectStore.save({
+      projectName: state.projectName,
+      deliveryLevel: state.deliveryLevel,
+      ...(state.addressMeta ? { address: state.addressMeta } : {}),
+      plotAreaSqm: state.plotArea,
+      maxByaPct: state.maxUtilizationPct,
+      building: {
+        modCount: state.moduleCount,
+        modLen: state.moduleLength,
+        modWidth: state.moduleWidth,
+        floors: state.floors,
+        roof,
+        level,
+        cladding: state.cladding
+      },
+      rooms: state.rooms.map(r => ({
+        id: r.id,
+        name: r.name,
+        area: r.area,
+        floor: r.floor,
+        windowAreaM2: Number.isFinite(Number(r.windowAreaM2)) ? r.windowAreaM2 : 2.0
+      })),
+      userRateLow: state.userRateLow,
+      userRateHigh: state.userRateHigh,
+      userSiteCost: state.userSiteCost
+    }, { sourcePage: 'studio', userModified: true, silent: Boolean(opts.silent) });
+    refreshProjectStoreBar();
+    return saved;
+  }
 
   /* ------------------------------------------------------------------------
      2. HJELPEFUNKSJONER FOR TALLSIKKERHET OG FORMAT
@@ -790,6 +890,8 @@
           room.name = val.slice(0, 40);
           renderFloorplanSvg();
           updateAdvisorContext();
+          studioUserTouched = true;
+          pushToProjectStore({ silent: true });
         }
       });
 
@@ -808,6 +910,7 @@
         const parsed = toSafeNum(areaInp.value, room.area);
         room.area = clamp(round1(parsed), 1, 300);
         areaInp.value = String(room.area);
+        studioUserTouched = true;
         syncAllViews();
       });
 
@@ -834,6 +937,7 @@
       floorSel.disabled = state.floors === 1;
       floorSel.addEventListener('change', () => {
         room.floor = Number(floorSel.value) === 2 ? 2 : 1;
+        studioUserTouched = true;
         syncAllViews();
       });
 
@@ -851,6 +955,7 @@
       winInp.setAttribute('aria-label', 'Glassareal i m² for ' + room.name);
       winInp.addEventListener('change', () => {
         room.windowAreaM2 = clamp(round1(toSafeNum(winInp.value, room.windowAreaM2)), 0, 40);
+        studioUserTouched = true;
         syncAllViews();
       });
 
@@ -870,6 +975,7 @@
           return;
         }
         state.rooms.splice(idx, 1);
+        studioUserTouched = true;
         syncAllViews();
       });
 
@@ -1112,7 +1218,7 @@
     setVal('inpExplode', state.explodePct);
   }
 
-  function syncAllViews() {
+  function syncAllViews(opts = {}) {
     /* Sørg for at ingen rom ligger i 2. etasje hvis bruker bytter til 1 etasje */
     if (state.floors === 1) {
       state.rooms.forEach((r) => { r.floor = 1; });
@@ -1191,6 +1297,11 @@
     renderIsometricCanvas(m);
     renderFloorplanSvg();
     updateAdvisorContext();
+    if (studioUserTouched && !applyingProjectStore && !opts.skipStorePush) {
+      pushToProjectStore({ silent: true });
+    } else {
+      refreshProjectStoreBar();
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1261,6 +1372,7 @@
           return;
         }
         Object.assign(state, check.sanitized);
+        studioUserTouched = true;
         syncInputsFromState();
         syncAllViews();
         showFeedback('Lastet inn prosjektet «' + state.projectName + '».', false);
@@ -1301,7 +1413,9 @@
       list.unshift(copy);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 15)));
       renderSavedProjectsList();
-      showFeedback('Prosjektet «' + state.projectName + '» er lagret lokalt i nettleseren.', false);
+      studioUserTouched = true;
+      pushToProjectStore({ silent: true });
+      showFeedback('Prosjektet «' + state.projectName + '» er lagret lokalt og synkronisert til ProjectStore.', false);
     } catch (e) {
       showFeedback('Kunne ikke lagre til localStorage.', true);
     }
@@ -1592,6 +1706,7 @@
         const deliv = btn.getAttribute('data-delivery');
         if (deliv && ALLOWED_DELIVERIES.includes(deliv)) {
           state.deliveryLevel = deliv;
+          studioUserTouched = true;
           syncInputsFromState();
           syncAllViews();
           jumpToStudio();
@@ -1607,6 +1722,7 @@
         if (key && PRESET_CONCEPTS[key]) {
           const copy = JSON.parse(JSON.stringify(PRESET_CONCEPTS[key]));
           Object.assign(state, copy);
+          studioUserTouched = true;
           syncInputsFromState();
           syncAllViews();
           showFeedback('Lastet inn konseptløsning: «' + state.projectName + '».', false);
@@ -1640,8 +1756,9 @@
     });
     document.getElementById('btnConfirmResetYes')?.addEventListener('click', () => {
       const fresh = JSON.parse(JSON.stringify(PRESET_CONCEPTS.grenstol));
-      Object.assign(state, fresh, { rotationDeg: 42, explodePct: 0 });
+      Object.assign(state, fresh, { rotationDeg: 42, explodePct: 0, addressMeta: null });
       resetPanel?.classList.add('hidden');
+      studioUserTouched = true;
       syncInputsFromState();
       syncAllViews();
       showFeedback('Arbeidsflaten ble tilbakestilt til standardkonseptet.', false);
@@ -1651,11 +1768,14 @@
     document.getElementById('inpProjectName')?.addEventListener('input', (e) => {
       const val = e.target.value.trim();
       state.projectName = val || 'Uten prosjektnavn';
+      studioUserTouched = true;
+      pushToProjectStore({ silent: true });
     });
 
     document.getElementById('selDeliveryLevel')?.addEventListener('change', (e) => {
       if (ALLOWED_DELIVERIES.includes(e.target.value)) {
         state.deliveryLevel = e.target.value;
+        studioUserTouched = true;
         syncAllViews();
       }
     });
@@ -1667,6 +1787,7 @@
       }
       state.plotArea = clamp(round1(v), 50, 50000);
       e.target.value = String(state.plotArea);
+      studioUserTouched = true;
       syncAllViews();
     });
 
@@ -1674,32 +1795,38 @@
       const v = toSafeNum(e.target.value, state.maxUtilizationPct);
       state.maxUtilizationPct = clamp(round1(v), 5, 100);
       e.target.value = String(state.maxUtilizationPct);
+      studioUserTouched = true;
       syncAllViews();
     });
 
     document.getElementById('inpModuleCount')?.addEventListener('input', (e) => {
-      state.moduleCount = clamp(Math.round(toSafeNum(e.target.value, 3)), 1, 6);
+      state.moduleCount = clamp(Math.round(toSafeNum(e.target.value, 3)), 1, 8);
+      studioUserTouched = true;
       syncAllViews();
     });
 
     document.getElementById('selFloors')?.addEventListener('change', (e) => {
       state.floors = Number(e.target.value) === 2 ? 2 : 1;
+      studioUserTouched = true;
       syncAllViews();
     });
 
     document.getElementById('inpModuleWidth')?.addEventListener('input', (e) => {
-      state.moduleWidth = clamp(round1(toSafeNum(e.target.value, 3.6)), 3.0, 4.2);
+      state.moduleWidth = clamp(round1(toSafeNum(e.target.value, 3.6)), 3.0, 4.5);
+      studioUserTouched = true;
       syncAllViews();
     });
 
     document.getElementById('inpModuleLength')?.addEventListener('input', (e) => {
       state.moduleLength = clamp(round1(toSafeNum(e.target.value, 10.2)), 6.0, 12.6);
+      studioUserTouched = true;
       syncAllViews();
     });
 
     document.getElementById('selRoofType')?.addEventListener('change', (e) => {
       if (ALLOWED_ROOFS.includes(e.target.value)) {
         state.roofType = e.target.value;
+        studioUserTouched = true;
         syncAllViews();
       }
     });
@@ -1707,6 +1834,7 @@
     document.getElementById('selCladding')?.addEventListener('change', (e) => {
       if (ALLOWED_CLADDINGS.includes(e.target.value)) {
         state.cladding = e.target.value;
+        studioUserTouched = true;
         syncAllViews();
       }
     });
@@ -1729,6 +1857,7 @@
       });
 
       if (nameInp) nameInp.value = '';
+      studioUserTouched = true;
       syncAllViews();
       showFeedback('La til rommet «' + rName + '» (' + rArea + ' m²).', false);
     });
@@ -1751,6 +1880,7 @@
       state.userRateLow = low;
       state.userRateHigh = high;
       state.userSiteCost = site;
+      studioUserTouched = true;
       syncAllViews();
     };
 
@@ -1851,6 +1981,7 @@
             return;
           }
           Object.assign(state, check.sanitized);
+          studioUserTouched = true;
           syncInputsFromState();
           syncAllViews();
           showFeedback('Importerte prosjektet «' + state.projectName + '» fra JSON.', false);
@@ -1930,6 +2061,51 @@
 
     document.getElementById('btnTestServerAi')?.addEventListener('click', checkSameOriginArchitectEndpoint);
     document.getElementById('btnRunTestsNow')?.addEventListener('click', runTests);
+
+    document.getElementById('btnPullProjectStore')?.addEventListener('click', () => {
+      if (typeof ProjectStore === 'undefined') return;
+      const loaded = ProjectStore.load({ hash: '' });
+      if (applyFromProjectStore(loaded)) {
+        syncInputsFromState();
+        syncAllViews({ skipStorePush: true });
+        showFeedback('Hentet prosjektdata fra ProjectStore («' + state.projectName + '»).', false);
+      }
+    });
+
+    document.getElementById('btnPushProjectStore')?.addEventListener('click', () => {
+      studioUserTouched = true;
+      const saved = pushToProjectStore();
+      if (saved) {
+        showFeedback('Lagret «' + state.projectName + '» til ProjectStore for Tomteplanlegger, Jev og IFC-vask.', false);
+      }
+    });
+
+    document.getElementById('btnCopyStudioShareUrl')?.addEventListener('click', async () => {
+      if (typeof ProjectStore === 'undefined') return;
+      studioUserTouched = true;
+      const snap = pushToProjectStore();
+      const base = location.href.split('#')[0].replace(/studio\.html$/i, 'index.html');
+      const url = ProjectStore.encodeShareUrl(snap, base);
+      try {
+        await navigator.clipboard.writeText(url);
+        showFeedback('Delbar tomtelenke kopiert til utklippstavlen.', false);
+      } catch {
+        showFeedback('Delbar tomtelenke klar i ProjectStore.', false);
+      }
+    });
+
+    if (typeof ProjectStore !== 'undefined' && typeof ProjectStore.subscribe === 'function') {
+      ProjectStore.subscribe((nextState, meta) => {
+        refreshProjectStoreBar();
+        if (meta && meta.source === 'storage' && nextState && nextState.userModified) {
+          if (applyFromProjectStore(nextState)) {
+            syncInputsFromState();
+            syncAllViews({ skipStorePush: true });
+            showFeedback('Synkroniserte oppdatering fra annet vindu («' + state.projectName + '»).', false);
+          }
+        }
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1939,29 +2115,31 @@
     state: state,
     calculate: calculate,
     validateProject: validateProject,
-    runTests: runTests
+    runTests: runTests,
+    pullFromProjectStore: () => {
+      if (typeof ProjectStore === 'undefined') return false;
+      const loaded = ProjectStore.load({ hash: '' });
+      const ok = applyFromProjectStore(loaded);
+      if (ok) { syncInputsFromState(); syncAllViews({ skipStorePush: true }); }
+      return ok;
+    },
+    pushToProjectStore: () => pushToProjectStore()
   };
 
   window.addEventListener('DOMContentLoaded', () => {
+    let loadedFromHash = false;
     if (typeof ProjectStore !== 'undefined' && location.hash.includes('#p=')) {
       const shared = ProjectStore.decodeShareHash(location.hash);
       if (shared && shared.building) {
-        if (shared.address && shared.address.text) {
-          state.projectName = shared.address.text + (shared.address.gnrBnr ? ' (' + shared.address.gnrBnr + ')' : '');
-        }
-        state.plotArea = clamp(toSafeNum(shared.plotAreaSqm, state.plotArea), 100, 10000);
-        state.maxUtilizationPct = clamp(toSafeNum(shared.maxByaPct, state.maxUtilizationPct), 5, 100);
-        state.moduleCount = clamp(Math.round(toSafeNum(shared.building.modCount, state.moduleCount)), 1, 8);
-        state.moduleWidth = clamp(toSafeNum(shared.building.modWidth, state.moduleWidth), 3.0, 4.5);
-        state.moduleLength = clamp(toSafeNum(shared.building.modLen, state.moduleLength), 6.0, 12.6);
-        state.floors = clamp(Math.round(toSafeNum(shared.building.floors, state.floors)), 1, 2);
-        state.roofType = shared.building.roof === 'pult' ? 'pulttak' : (shared.building.roof || state.roofType);
+        applyFromProjectStore(shared);
+        loadedFromHash = true;
       }
     }
     initEvents();
     syncInputsFromState();
     renderSavedProjectsList();
-    syncAllViews();
+    syncAllViews({ skipStorePush: loadedFromHash });
+    refreshProjectStoreBar();
     runTests();
   });
 })();

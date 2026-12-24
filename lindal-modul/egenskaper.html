@@ -408,7 +408,7 @@
       id: 'osm', name: 'OpenStreetMap-omriss', api: 'Overpass (speil)',
       run: function () {
         if (!pt) throw new Error('venter på koordinat');
-        var q = '[out:json][timeout:12];(way["building"](around:150,' + pt.lat.toFixed(6) + ',' + pt.lon.toFixed(6) + '););out count;';
+        var q = '[out:json][timeout:6];(way["building"](around:150,' + pt.lat.toFixed(6) + ',' + pt.lon.toFixed(6) + '););out count;';
         var mirrors = [
           'https://overpass.kumi.systems/api/interpreter',
           'https://overpass.private.coffee/api/interpreter',
@@ -417,7 +417,7 @@
         var t0 = performance.now();
         function attempt(i) {
           if (i >= mirrors.length) return Promise.resolve(null);
-          return get(mirrors[i] + '?data=' + encodeURIComponent(q), 13000).then(function (r) {
+          return get(mirrors[i] + '?data=' + encodeURIComponent(q), 6500).then(function (r) {
             if (!r.ok) return attempt(i + 1);
             var j;
             try { j = JSON.parse(r.txt); } catch (e) { return attempt(i + 1); }
@@ -504,35 +504,34 @@
     btn.disabled = true;
     sumEl.textContent = 'Kjører …';
     var ok = 0, fail = 0, warn = 0, total = 0;
-    var chain = Promise.resolve();
-    CHECKS.forEach(function (c) {
-      chain = chain.then(function () {
-        var el = document.getElementById('lv-' + c.id);
-        return Promise.resolve().then(c.run).then(function (res) {
-          if (res.warn) {
-            warn++;
-            el.className = 'lv warn';
-            el.querySelector('.lv-ms').textContent = (res.ms || 0) + ' ms';
-            el.querySelector('.lv-val').textContent = res.val;
-            el.querySelector('.lv-sub').textContent = res.sub + ' · ' + res.proof;
-            return;
-          }
-          ok++;
-          el.className = 'lv ok';
+    function runOne(c) {
+      var el = document.getElementById('lv-' + c.id);
+      return Promise.resolve().then(c.run).then(function (res) {
+        if (res.warn) {
+          warn++;
+          el.className = 'lv warn';
           el.querySelector('.lv-ms').textContent = (res.ms || 0) + ' ms';
           el.querySelector('.lv-val').textContent = res.val;
           el.querySelector('.lv-sub').textContent = res.sub + ' · ' + res.proof;
-          total += res.ms || 0;
-        }).catch(function (e) {
-          fail++;
-          el.className = 'lv fail';
-          el.querySelector('.lv-ms').textContent = '—';
-          el.querySelector('.lv-val').textContent = 'svarte ikke';
-          el.querySelector('.lv-sub').textContent = String(e.message || e);
-        });
+          return;
+        }
+        ok++;
+        el.className = 'lv ok';
+        el.querySelector('.lv-ms').textContent = (res.ms || 0) + ' ms';
+        el.querySelector('.lv-val').textContent = res.val;
+        el.querySelector('.lv-sub').textContent = res.sub + ' · ' + res.proof;
+        total += res.ms || 0;
+      }).catch(function (e) {
+        fail++;
+        el.className = 'lv fail';
+        el.querySelector('.lv-ms').textContent = '—';
+        el.querySelector('.lv-val').textContent = 'svarte ikke';
+        el.querySelector('.lv-sub').textContent = String(e.message || e);
       });
-    });
-    chain.then(function () {
+    }
+    runOne(CHECKS[0]).then(function () {
+      return Promise.all(CHECKS.slice(1).map(runOne));
+    }).then(function () {
       sumEl.innerHTML = '<b>' + ok + ' av ' + CHECKS.length + '</b> kilder svarte' +
         (warn ? ' · ' + warn + ' utilgjengelig' : '') +
         (fail ? ' · ' + fail + ' feilet' : '') +

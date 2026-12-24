@@ -98,6 +98,10 @@ const Terrain3D = (() => {
       scene.add(houseGroup);
 
       window.addEventListener('resize', resize);
+      renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        triggerFallback('WebGL context lost');
+      });
       resize();
       return true;
     } catch (err) {
@@ -105,6 +109,15 @@ const Terrain3D = (() => {
       renderer = null;
       supported = false;
       return false;
+    }
+  }
+
+  function triggerFallback(reason) {
+    console.warn('Terrain3D fallback to 2D:', reason);
+    setActive(false);
+    supported = false;
+    if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('terrain3d-fallback', { detail: { reason: String(reason || '') } }));
     }
   }
 
@@ -118,13 +131,22 @@ const Terrain3D = (() => {
     renderer.setSize(w, h, false);
   }
 
+  function safeRender() {
+    if (!renderer || !scene || !camera) return;
+    try {
+      renderer.render(scene, camera);
+    } catch (err) {
+      triggerFallback(err?.message || err);
+    }
+  }
+
   function startLoop() {
     if (animId || !renderer) return;
     const tick = () => {
       if (!active) { animId = null; return; }
       animId = requestAnimationFrame(tick);
       if (controls) controls.update();
-      renderer.render(scene, camera);
+      safeRender();
     };
     tick();
   }
@@ -411,17 +433,21 @@ const Terrain3D = (() => {
 
   function sync(state) {
     if (!renderer || !state || !state.plot) return;
-    const gnr = state.plot.props?.matrikkelnummertekst || '';
-    const bb = state.plot.bbox;
-    const sig = `${gnr}|${bb ? bb.x0.toFixed(1) + ',' + bb.y0.toFixed(1) : ''}|${state.plot.area}|${state.terrain ? state.terrain.zmin + ':' + state.terrain.zmax : 'none'}|${(state.env?.buildings || []).length}|${state.clearPlot}|${state.reqSetback}`;
-    let baseZ = state.terrain && Number.isFinite(state.terrain.zmin) ? state.terrain.zmin : 0;
-    if (sig !== lastTerrainSig) {
-      baseZ = buildWorld(state.plot, state.terrain, state.env, state.reqSetback, state.clearPlot);
-      lastTerrainSig = sig;
+    try {
+      const gnr = state.plot.props?.matrikkelnummertekst || '';
+      const bb = state.plot.bbox;
+      const sig = `${gnr}|${bb ? bb.x0.toFixed(1) + ',' + bb.y0.toFixed(1) : ''}|${state.plot.area}|${state.terrain ? state.terrain.zmin + ':' + state.terrain.zmax : 'none'}|${(state.env?.buildings || []).length}|${state.clearPlot}|${state.reqSetback}`;
+      let baseZ = state.terrain && Number.isFinite(state.terrain.zmin) ? state.terrain.zmin : 0;
+      if (sig !== lastTerrainSig) {
+        baseZ = buildWorld(state.plot, state.terrain, state.env, state.reqSetback, state.clearPlot);
+        lastTerrainSig = sig;
+      }
+      buildHouse(state.houseSpec, state.house, state.terrain, baseZ, state.claddingKey || 'furu');
+      updateSun(state.sun, { x: state.house.cx, y: state.house.cy });
+      if (active) safeRender();
+    } catch (err) {
+      triggerFallback(err?.message || err);
     }
-    buildHouse(state.houseSpec, state.house, state.terrain, baseZ, state.claddingKey || 'furu');
-    updateSun(state.sun, { x: state.house.cx, y: state.house.cy });
-    if (active) renderer.render(scene, camera);
   }
 
   function resetCamera(cx = 0, cy = 0) {
@@ -429,7 +455,7 @@ const Terrain3D = (() => {
     camera.position.set(cx + 26, 24, -cy + 34);
     controls.target.set(cx, 2, -cy);
     controls.update();
-    if (active && renderer) renderer.render(scene, camera);
+    if (active && renderer) safeRender();
   }
 
   return { isAvailable, init, resize, setActive, sync, resetCamera };

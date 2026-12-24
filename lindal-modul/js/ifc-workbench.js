@@ -212,6 +212,90 @@
     renderPreviewCanvas(currentAudit, rows);
   }
 
+  function refreshProjectSyncBar() {
+    const sumEl = $('ifcProjectSyncSummary');
+    const linkEl = $('linkIfcToStudio');
+    if (typeof ProjectStore === 'undefined') return;
+    const saved = ProjectStore.hasSaved();
+    const activeData = saved.exists && saved.data ? saved.data : null;
+    if (sumEl) {
+      if (activeData && (saved.userModified || activeData.updatedAt)) {
+        const auditInfo = activeData.ifcAudit ? ` · Sist vasket BIM: ${activeData.ifcAudit.score}/100 (${activeData.ifcAudit.schema})` : '';
+        sumEl.textContent = `Aktivt prosjekt: ${ProjectStore.formatSummary(activeData)}${auditInfo}`;
+      } else {
+        sumEl.textContent = 'Ingen aktiv tomt i ProjectStore ennå — kjør AI IFC-vask eller generer fra Studio/Tomteplanlegger.';
+      }
+    }
+    if (linkEl) {
+      linkEl.href = activeData ? ProjectStore.encodeShareUrl(activeData, 'studio.html') : 'studio.html';
+    }
+  }
+
+  function extractModelGeometryFromIfc() {
+    const c = currentAudit?.counts || {};
+    const floorsFromIfc = Math.max(1, Math.min(3, (c.storeys || 2) > 1 && currentIfcText.includes('Fundament') ? c.storeys - 1 : (c.storeys || 2)));
+    const modsPerFloor = c.assemblies > 0 ? Math.max(1, Math.min(12, Math.round(c.assemblies / floorsFromIfc))) : 3;
+    const roofType = /SHED_ROOF|pulttak/i.test(currentIfcText) ? 'pult' : (/FLAT_ROOF|flatt/i.test(currentIfcText) ? 'flatt' : 'saltak');
+    return { floors: floorsFromIfc, modCount: modsPerFloor, roof: roofType };
+  }
+
+  function syncActiveModelToProjectStore(includeBuilding = false) {
+    if (typeof ProjectStore === 'undefined' || !currentAudit) return null;
+    const auditPayload = {
+      score: currentAudit.score,
+      schema: currentAudit.schema || 'IFC2X3',
+      fileName: currentFileName,
+      proxies: currentAudit.counts?.proxies ?? 0,
+      walls: currentAudit.counts?.walls ?? 0,
+      updatedAt: new Date().toISOString()
+    };
+    const partial = { ifcAudit: auditPayload };
+    if (includeBuilding) {
+      const geom = extractModelGeometryFromIfc();
+      partial.building = {
+        modCount: geom.modCount,
+        floors: geom.floors,
+        roof: geom.roof
+      };
+    }
+    const saved = ProjectStore.save(partial, { sourcePage: 'ifc', userModified: true });
+    refreshProjectSyncBar();
+    return saved;
+  }
+
+  function loadFromProjectStore(sharedInput) {
+    if (typeof ProjectStore === 'undefined') return false;
+    const s = sharedInput || ProjectStore.load({ hash: '' });
+    if (!s || !s.building) return false;
+    const schema = $('selTargetSchema')?.value || 'IFC2X3';
+    const b = s.building;
+    const projName = s.projectName || s.address?.text || 'Lindal_Prosjekt';
+    const roofType = b.roof === 'pult' ? 'pulttak' : (b.roof || 'saltak');
+    lastBeforeScore = null;
+    lastChangelog = [];
+    const gen = IfcEngine.generateModularBuildingIFC({
+      schema,
+      projectName: projName,
+      moduleCount: b.modCount || 3,
+      moduleWidth: b.modWidth || 3.9,
+      moduleLength: b.modLen || 10.2,
+      floors: b.floors || 2,
+      roofType,
+      cladding: b.cladding || 'Malmfuru',
+      deliveryLevel: s.deliveryLevel || undefined,
+      lat: s.address?.lat,
+      lon: s.address?.lon,
+      rooms: Array.isArray(s.rooms) ? s.rooms : undefined
+    });
+    currentIfcText = gen.ifcContent;
+    currentFileName = gen.fileName;
+    document.querySelectorAll('.sample-btn').forEach(btn => btn.classList.remove('active'));
+    renderWorkspace();
+    syncActiveModelToProjectStore(false);
+    showStatus(`Genererte 3D IFC fra ProjectStore (${b.modCount} mod × ${b.floors} etg, ${roofType}) — ${currentAudit?.score}/100 ✔`);
+    return true;
+  }
+
   function loadSample(kind) {
     lastBeforeScore = null;
     lastChangelog = [];
@@ -238,12 +322,12 @@
 
   function runAiClean() {
     const targetSchema = $('selTargetSchema')?.value || 'IFC2X3';
-    const saved = typeof ProjectStore !== 'undefined' ? ProjectStore.load() : null;
+    const saved = typeof ProjectStore !== 'undefined' ? ProjectStore.load({ hash: '' }) : null;
     const res = IfcEngine.enhanceIFC(currentIfcText, {
       targetSchema,
       lat: saved?.address?.lat,
       lon: saved?.address?.lon,
-      projectName: saved?.address?.text || undefined
+      projectName: saved?.projectName || saved?.address?.text || undefined
     });
     if (!res.valid) {
       showStatus('Kunne ikke vaske filen: ' + (res.error || 'Ugyldig STEP-format'));
@@ -254,6 +338,7 @@
     currentIfcText = res.ifcContent;
     currentFileName = res.fileName;
     renderWorkspace();
+    syncActiveModelToProjectStore(false);
     showStatus(`AI-vask ferdig: BIM-score økte til ${res.afterAudit.score}/100!`);
   }
 
@@ -369,9 +454,39 @@
     });
   });
 
-  // Init default view
+  $('btnIfcLoadFromStore')?.addEventListener('click', () => {
+    loadFromProjectStore();
+  });
+
+  $('btnIfcSaveToStore')?.addEventListener('click', () => {
+    const saved = syncActiveModelToProjectStore(true);
+    if (saved) {
+      showStatus(`Synkroniserte BIM-data (${saved.building.modCount} mod × ${saved.building.floors} etg, ${saved.ifcAudit?.score ?? 0}/100) til ProjectStore ✔`);
+    }
+  });
+
+  if (typeof ProjectStore !== 'undefined' && typeof ProjectStore.subscribe === 'function') {
+    ProjectStore.subscribe(() => refreshProjectSyncBar());
+  }
+
+  window.LindalIfcWorkbench = {
+    loadFromProjectStore: () => loadFromProjectStore(),
+    syncToProjectStore: (includeBuilding = true) => syncActiveModelToProjectStore(includeBuilding),
+    getAudit: () => currentAudit,
+    getIfcText: () => currentIfcText
+  };
+
+  // Init default view (beholder Raa Archicad 16/100 med mindre #p= er eksplisitt oppgitt)
   renderCadGuide('archicad');
-  loadSample('archicad');
+  const sharedHash = (typeof ProjectStore !== 'undefined' && typeof location !== 'undefined' && location.hash.includes('#p='))
+    ? ProjectStore.decodeShareHash(location.hash)
+    : null;
+  if (sharedHash && sharedHash.building) {
+    loadFromProjectStore(sharedHash);
+  } else {
+    loadSample('archicad');
+  }
+  refreshProjectSyncBar();
   window.addEventListener('resize', () => {
     if (currentAudit) {
       renderPreviewCanvas(currentAudit, IfcEngine.extractElementsSummary(currentIfcText));

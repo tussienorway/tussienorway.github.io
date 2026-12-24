@@ -358,6 +358,20 @@
         </div>
       </div>
 
+      <!-- PROJECTSTORE SYNKRONISERINGSBAR (TOVEIS LOCALSTORAGE + DELBAR LENKE) -->
+      <div id="studioProjectSyncBar" class="inline-notice no-print" style="background-color: var(--bg-panel); border-color: var(--hairline-dark); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem;" role="region" aria-label="Synkronisering med ProjectStore">
+        <div style="min-width: 0; flex: 1 1 280px;">
+          <span class="mono-label" style="color: var(--forest-deep); font-weight: 700;">PROJECTSTORE // DELT PROSJEKTTILSTAND</span>
+          <div id="studioProjectSyncSummary" style="font-size: 0.82rem; color: var(--ink-black); margin-top: 0.15rem; overflow-wrap: anywhere;">Ingen aktiv tomt i ProjectStore ennå — endringer lagres automatisk når du redigerer.</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;">
+          <button type="button" id="btnPullProjectStore" class="btn btn-sm" title="Last inn tomt, moduler og romprogram fra ProjectStore (localStorage)">⬇ Hent fra ProjectStore</button>
+          <button type="button" id="btnPushProjectStore" class="btn btn-sm btn-primary" title="Lagre nåværende Studio-oppsett til ProjectStore for alle sider">⬆ Lagre til ProjectStore</button>
+          <button type="button" id="btnCopyStudioShareUrl" class="btn btn-sm" title="Kopier delbar tomtelenke (#p=...)">🔗 Delbar lenke</button>
+          <a id="linkStudioToPlanner" href="index.html" class="btn btn-sm" style="text-decoration: none;">📍 Tomteplanlegger ↗</a>
+        </div>
+      </div>
+
       <!-- MELDINGSFELT FOR VALIDERING / HANDLINGER (INGEN ALERT) -->
       <div id="studioFeedbackBanner" class="inline-notice hidden no-print" role="status" aria-live="polite">
         <span id="studioFeedbackText">Statusmelding</span>

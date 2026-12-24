@@ -197,6 +197,27 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    let userInteracted = false;
+    let applyingExternalStore = false;
+    let preserveRestoredReg = false;
+    let pendingPlacement = null;
+
+    function getCurrentCladdingKey() {
+      return document.querySelector('.mat-btn.active')?.dataset?.mat || 'furu';
+    }
+
+    function setCladdingKey(key) {
+      const targetKey = typeof ProjectStore !== 'undefined' ? ProjectStore.normalizeCladdingKey(key) : key;
+      const btn = document.querySelector(`.mat-btn[data-mat="${targetKey}"]`);
+      if (!btn) return;
+      document.querySelectorAll('.mat-btn').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (typeof Viewer3D !== 'undefined' && Viewer3D.setMaterial) Viewer3D.setMaterial(targetKey);
+    }
+
     Planner.init();
     AI.init();
     refs();
@@ -209,21 +230,24 @@
       document.querySelectorAll('.mat-btn').forEach(btn => {
         btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
         btn.onclick = () => {
-          document.querySelectorAll('.mat-btn').forEach(b => {
-            b.classList.remove('active');
-            b.setAttribute('aria-pressed', 'false');
-          });
-          btn.classList.add('active');
-          btn.setAttribute('aria-pressed', 'true');
-          Viewer3D.setMaterial(btn.dataset.mat);
+          setCladdingKey(btn.dataset.mat);
           if (Planner.refresh) Planner.refresh();
-          if (typeof ProjectStore !== 'undefined') ProjectStore.save({ cladding: btn.dataset.mat });
+          userInteracted = true;
+          saveIndexProject(true);
         };
       });
     }
-    autocomplete($('address'), $('suggest'), pick);
+    autocomplete($('address'), $('suggest'), (a, typed) => {
+      userInteracted = true;
+      preserveRestoredReg = false;
+      pendingPlacement = null;
+      pick(a, typed);
+    });
     $('heroSearch').addEventListener('submit', async e => {
       e.preventDefault();
+      userInteracted = true;
+      preserveRestoredReg = false;
+      pendingPlacement = null;
       const q = $('heroAddress').value;
       document.getElementById('planlegger').scrollIntoView();
       let r = [];
@@ -238,44 +262,94 @@
         setPlotNotice(msg);
       }
     });
-    const onPlotProgress = () => {
+
+    function saveIndexProject(isUserAction) {
+      if (applyingExternalStore || typeof ProjectStore === 'undefined') return null;
+      const S = Planner.state || {};
+      const addrObj = S.address ? {
+        text: S.address.text || '',
+        sted: S.address.sted || '',
+        kommune: S.address.kommune || '',
+        lat: S.address.lat,
+        lon: S.address.lon,
+        gnrBnr: S.plot?.props?.matrikkelnummertekst || ''
+      } : undefined;
+      return ProjectStore.save({
+        ...(addrObj ? { address: addrObj } : {}),
+        plotAreaSqm: Number($('regPlotArea')?.value || S.plot?.area || 820),
+        scenario: regScenario,
+        profileId: $('regProfile')?.value || 'smahus',
+        existingByaSqm: Number($('regExistingBya')?.value || 115),
+        maxByaPct: Number($('regMaxByaPct')?.value || 25),
+        parkingSpaces: Number($('regParking')?.value ?? 2),
+        maxGesims: Number($('regMaxGesims')?.value || 6.5),
+        maxMone: Number($('regMaxMone')?.value || 8.5),
+        habitable: $('regHabitable') ? $('regHabitable').checked : true,
+        building: {
+          modCount: Number($('modCount')?.value || 3),
+          modLen: Number($('modLen')?.value || 10.2),
+          modWidth: Number($('modWidth')?.value || 3.9),
+          floors: Number($('floors')?.value || 2),
+          roof: $('roof')?.value || 'saltak',
+          level: $('level')?.value || 'modul',
+          cladding: getCurrentCladdingKey()
+        },
+        cladding: getCurrentCladdingKey(),
+        placement: S.house ? { ...S.house } : undefined
+      }, { sourcePage: 'index', userModified: Boolean(isUserAction), silent: true });
+    }
+
+    const onPlotProgress = (ev) => {
+      if (pendingPlacement && ev && ev.type === 'plot-basic-loaded' && typeof Planner.setHousePlacement === 'function') {
+        const pl = pendingPlacement;
+        pendingPlacement = null;
+        Planner.setHousePlacement(pl);
+      }
       const c = Planner.context();
       if (c && c.adresse && $('cfWhere')) $('cfWhere').value = `${c.adresse} (gnr/bnr ${c.gnrbnr || '–'})`;
       fillLive();
-      syncRegFromPlot();
-      if (typeof ProjectStore !== 'undefined' && Planner.state?.address) {
-        const S = Planner.state;
-        ProjectStore.save({
-          address: {
-            text: S.address.text || '',
-            sted: S.address.sted || '',
-            kommune: S.address.kommune || '',
-            lat: S.address.lat,
-            lon: S.address.lon,
-            gnrBnr: S.plot?.props?.matrikkelnummertekst || ''
-          },
-          plotAreaSqm: S.plot?.area || 820,
-          building: {
-            modCount: Number($('modCount')?.value || 3),
-            modLen: Number($('modLen')?.value || 10.2),
-            modWidth: Number($('modWidth')?.value || 3.9),
-            floors: Number($('floors')?.value || 2),
-            roof: $('roof')?.value || 'saltak',
-            level: $('level')?.value || 'modul'
-          },
-          cladding: document.querySelector('.mat-btn.active')?.dataset?.mat || 'furu',
-          placement: { ...S.house }
-        });
+      if (preserveRestoredReg) renderRegulationCard();
+      else syncRegFromPlot();
+      if (Planner.state?.address) {
+        saveIndexProject(userInteracted);
       }
     };
     document.addEventListener('plot-basic-loaded', onPlotProgress);
     document.addEventListener('plot-terrain-loaded', onPlotProgress);
     document.addEventListener('plot-matrikkel-loaded', onPlotProgress);
     document.addEventListener('plot-loaded', onPlotProgress);
+    document.addEventListener('user-plot-selected', () => {
+      userInteracted = true;
+      preserveRestoredReg = false;
+      pendingPlacement = null;
+    });
+    document.addEventListener('house-placement-changed', () => {
+      userInteracted = true;
+      saveIndexProject(true);
+    });
+
+    ['modCount', 'modLen', 'modWidth', 'floors', 'roof', 'level', 'setback', 'maxBya', 'rotSlider'].forEach(id => {
+      $(id)?.addEventListener('change', () => {
+        userInteracted = true;
+        saveIndexProject(true);
+      });
+    });
+    document.querySelectorAll('.preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        userInteracted = true;
+        saveIndexProject(true);
+      });
+    });
+    $('btnOptimize')?.addEventListener('click', () => {
+      userInteracted = true;
+    });
 
     document.querySelectorAll('.live-preset-btn').forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
       btn.addEventListener('click', async () => {
+        userInteracted = true;
+        preserveRestoredReg = false;
+        pendingPlacement = null;
         document.querySelectorAll('.live-preset-btn').forEach(b => {
           b.classList.remove('active');
           b.setAttribute('aria-pressed', 'false');
@@ -429,6 +503,8 @@
             $('regExistingBya').value = '115';
           }
           renderRegulationCard();
+          userInteracted = true;
+          saveIndexProject(true);
         });
       });
       $('regProfile')?.addEventListener('change', (e) => {
@@ -440,10 +516,16 @@
           if ($('regParking')) $('regParking').value = String(prof.parkingSpaces);
         }
         renderRegulationCard();
+        userInteracted = true;
+        saveIndexProject(true);
       });
       ['regPlotArea', 'regExistingBya', 'regMaxByaPct', 'regParking', 'regMaxGesims', 'regMaxMone', 'regHabitable'].forEach(id => {
         $(id)?.addEventListener('input', renderRegulationCard);
-        $(id)?.addEventListener('change', renderRegulationCard);
+        $(id)?.addEventListener('change', () => {
+          renderRegulationCard();
+          userInteracted = true;
+          saveIndexProject(true);
+        });
       });
       $('btnApplyRegToPlanner')?.addEventListener('click', () => {
         if (lastRegEval && lastRegEval.valid && lastRegEval.suggestedConfig) {
@@ -453,6 +535,7 @@
           if ($('modWidth')) $('modWidth').value = String(cfg.modWidth);
           if ($('floors')) $('floors').value = String(cfg.floors);
           if ($('maxBya')) $('maxBya').value = String(lastRegEval.maxByaPct);
+          userInteracted = true;
           $('modCount')?.dispatchEvent(new Event('change'));
           Planner.goStep(2);
           document.getElementById('planlegger')?.scrollIntoView({ behavior: 'smooth' });
@@ -467,31 +550,10 @@
         document.getElementById('kontakt')?.scrollIntoView();
         return;
       }
+      userInteracted = true;
       const c = Planner.context();
       const brief = (typeof AI !== 'undefined' && AI.describe) ? AI.describe() : '';
-      const S = Planner.state || {};
-      const snap = (typeof ProjectStore !== 'undefined')
-        ? ProjectStore.save({
-            address: S.address ? {
-              text: S.address.text || '',
-              sted: S.address.sted || '',
-              kommune: S.address.kommune || '',
-              lat: S.address.lat,
-              lon: S.address.lon,
-              gnrBnr: c?.gnrbnr || ''
-            } : undefined,
-            plotAreaSqm: c?.tomteareal_m2 || 820,
-            building: {
-              modCount: Number($('modCount')?.value || 3),
-              modLen: Number($('modLen')?.value || 10.2),
-              modWidth: Number($('modWidth')?.value || 3.9),
-              floors: Number($('floors')?.value || 2),
-              roof: $('roof')?.value || 'saltak',
-              level: $('level')?.value || 'modul'
-            },
-            placement: S.house ? { ...S.house } : undefined
-          })
-        : null;
+      const snap = saveIndexProject(true);
       const shareUrl = (typeof ProjectStore !== 'undefined' && snap)
         ? ProjectStore.encodeShareUrl(snap, location.href.split('#')[0])
         : location.href;
@@ -551,33 +613,83 @@
       location.href = `mailto:post@lindalgruppen.no?subject=${encodeURIComponent('Arkitekthjelp – ' + (f.get('hvor') || f.get('type')))}&body=${encodeURIComponent(body)}`;
     });
 
-    // Forhåndslast delt lenke (#p=...) eller Lindal Modul sitt eget fabrikkområde
-    setTimeout(() => {
-      const shared = (typeof ProjectStore !== 'undefined' && location.hash.includes('#p='))
-        ? ProjectStore.decodeShareHash(location.hash)
-        : null;
-      if (shared && shared.building) {
+    function applyStoreToIndex(shared, opts = {}) {
+      if (!shared || !shared.building) return;
+      applyingExternalStore = true;
+      try {
         if ($('modCount')) $('modCount').value = String(shared.building.modCount);
         if ($('modLen')) $('modLen').value = String(shared.building.modLen);
         if ($('modWidth')) $('modWidth').value = String(shared.building.modWidth);
         if ($('floors')) $('floors').value = String(shared.building.floors);
         if ($('roof')) $('roof').value = shared.building.roof;
         if ($('level')) $('level').value = shared.building.level;
-        if (shared.cladding && document.querySelector(`.mat-btn[data-mat="${shared.cladding}"]`)) {
-          document.querySelector(`.mat-btn[data-mat="${shared.cladding}"]`).click();
-        }
+        setCladdingKey(shared.building.cladding);
         if ($('regPlotArea')) $('regPlotArea').value = String(shared.plotAreaSqm);
+        if ($('regExistingBya')) $('regExistingBya').value = String(shared.existingByaSqm ?? 115);
         if ($('regMaxByaPct')) $('regMaxByaPct').value = String(shared.maxByaPct);
+        if ($('regParking')) $('regParking').value = String(shared.parkingSpaces ?? 2);
+        if ($('regMaxGesims')) $('regMaxGesims').value = String(shared.maxGesims ?? 6.5);
+        if ($('regMaxMone')) $('regMaxMone').value = String(shared.maxMone ?? 8.5);
+        if ($('regHabitable')) $('regHabitable').checked = shared.habitable !== false;
         if ($('regProfile')) $('regProfile').value = shared.profileId;
+        if ($('maxBya')) $('maxBya').value = String(shared.maxByaPct);
         regScenario = shared.scenario || 'tilbygg';
+        document.querySelectorAll('#regScenarioTabs .reg-tab').forEach(b => {
+          const active = b.dataset.scen === regScenario;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
         renderRegulationCard();
-        if (shared.address && Number.isFinite(shared.address.lat) && Number.isFinite(shared.address.lon)) {
+        if (Planner.refresh) Planner.refresh();
+        if (opts.loadPlot && shared.address && Number.isFinite(shared.address.lat) && Number.isFinite(shared.address.lon)) {
+          preserveRestoredReg = true;
+          if (shared.placement && (shared.placement.cx !== 0 || shared.placement.cy !== 0 || shared.placement.facing !== 180)) {
+            pendingPlacement = { ...shared.placement };
+          }
           pick(shared.address);
-          return;
+        } else if (!opts.loadPlot && shared.placement && typeof Planner.setHousePlacement === 'function') {
+          if (shared.placement.cx !== 0 || shared.placement.cy !== 0 || shared.placement.facing !== 180) {
+            Planner.setHousePlacement(shared.placement);
+          }
         }
+      } finally {
+        applyingExternalStore = false;
       }
-      if (!Planner.state.plot) {
-        pick({ text: 'Vennevannsveien 5', sted: '4900 Tvedestrand', kommune: 'Tvedestrand', lat: 58.6128, lon: 8.901 });
+    }
+
+    if (typeof ProjectStore !== 'undefined' && typeof ProjectStore.subscribe === 'function') {
+      ProjectStore.subscribe((nextState, meta) => {
+        if (meta && meta.source === 'storage' && nextState && nextState.userModified) {
+          const curAddr = Planner.state?.address;
+          const nxtAddr = nextState.address;
+          const addrChanged = Boolean(
+            nxtAddr && Number.isFinite(nxtAddr.lat) && Number.isFinite(nxtAddr.lon) &&
+            (!curAddr || Math.abs((curAddr.lat || 0) - nxtAddr.lat) > 0.0001 || Math.abs((curAddr.lon || 0) - nxtAddr.lon) > 0.0001)
+          );
+          applyStoreToIndex(nextState, { loadPlot: addrChanged });
+          Planner.toast('Prosjekttilstand synkronisert fra annet vindu ✔', 2500);
+        }
+      });
+    }
+
+    // Forhåndslast delt lenke (#p=...), lagret ProjectStore eller Lindal Modul sitt eget fabrikkområde
+    setTimeout(() => {
+      const shared = (typeof ProjectStore !== 'undefined' && location.hash.includes('#p='))
+        ? ProjectStore.decodeShareHash(location.hash)
+        : null;
+      if (shared && shared.building) {
+        userInteracted = true;
+        applyStoreToIndex(shared, { loadPlot: true });
+      } else {
+        const saved = (typeof ProjectStore !== 'undefined' && typeof ProjectStore.hasSaved === 'function')
+          ? ProjectStore.hasSaved()
+          : null;
+        if (saved && saved.userModified && saved.data) {
+          userInteracted = true;
+          applyStoreToIndex(saved.data, { loadPlot: true });
+        } else if (!Planner.state.plot) {
+          pick({ text: 'Vennevannsveien 5', sted: '4900 Tvedestrand', kommune: 'Tvedestrand', lat: 58.6128, lon: 8.901 });
+        }
       }
       if (location.hash === '#prosjektpakke') {
         if (Planner.state.plot) openProsjektpakke();

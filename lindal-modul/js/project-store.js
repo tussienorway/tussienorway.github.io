@@ -15,8 +15,57 @@
   const STORAGE_KEY = 'lindal_project_v2';
   const HASH_PREFIX = '#p=';
 
+  const CLADDING_KEY_TO_STUDIO = {
+    furu: 'Stående malmfuru',
+    mork: 'Brent treverk',
+    rod: 'Grankledning i skoggrønn',
+    eik: 'Ubehandlet kjerneved'
+  };
+
+  function normalizeCladdingKey(val) {
+    const s = String(val || '').toLowerCase();
+    if (s === 'mork' || s.includes('brent')) return 'mork';
+    if (s === 'rod' || s.includes('falu') || s.includes('rød') || s.includes('skoggrønn') || s.includes('gran')) return 'rod';
+    if (s === 'eik' || s.includes('kjerneved') || s.includes('lys')) return 'eik';
+    return 'furu';
+  }
+
+  function normalizeCladdingStudio(val) {
+    const s = String(val || '');
+    if (Object.values(CLADDING_KEY_TO_STUDIO).includes(s)) return s;
+    const low = s.toLowerCase();
+    if (low === 'furu' || low.includes('malmfuru')) return CLADDING_KEY_TO_STUDIO.furu;
+    if (low === 'mork' || low.includes('brent')) return CLADDING_KEY_TO_STUDIO.mork;
+    if (low === 'rod' || low.includes('skoggrønn') || low.includes('gran') || low.includes('falu') || low.includes('rød')) return CLADDING_KEY_TO_STUDIO.rod;
+    if (low === 'eik' || low.includes('kjerneved') || low.includes('lys')) return CLADDING_KEY_TO_STUDIO.eik;
+    return CLADDING_KEY_TO_STUDIO.furu;
+  }
+
+  const ALLOWED_DELIVERIES = [
+    'Prefabrikkerte boligmoduler',
+    'Prefabrikkerte bygningselementer',
+    'Precut konstruksjonspakke',
+    'Kombinert arkitektur og modul'
+  ];
+
+  const LEVEL_TO_DELIVERY = {
+    modul: 'Prefabrikkerte boligmoduler',
+    kledd: 'Prefabrikkerte bygningselementer',
+    ukledd: 'Prefabrikkerte bygningselementer',
+    precut: 'Precut konstruksjonspakke'
+  };
+
+  const DELIVERY_TO_LEVEL = {
+    'Prefabrikkerte boligmoduler': 'modul',
+    'Prefabrikkerte bygningselementer': 'kledd',
+    'Precut konstruksjonspakke': 'precut',
+    'Kombinert arkitektur og modul': 'modul'
+  };
+
   const DEFAULTS = {
     version: 2,
+    projectName: '',
+    deliveryLevel: 'Prefabrikkerte boligmoduler',
     address: {
       text: 'Vennevannsveien 5',
       sted: '4900 Tvedestrand',
@@ -52,6 +101,13 @@
       { id: 'r1', name: 'Allrom / Kjøkken', area: 42, floor: 1, windowAreaM2: 6.5 },
       { id: 'r2', name: 'Hovedsoverom', area: 16, floor: 2, windowAreaM2: 2.4 }
     ],
+    userRateLow: 32000,
+    userRateHigh: 44000,
+    userSiteCost: 850000,
+    sourcePage: '',
+    userModified: false,
+    ifcAudit: null,
+    jevSummary: null,
     updatedAt: null
   };
 
@@ -92,6 +148,13 @@
     const d = clone(base || DEFAULTS);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
 
+    if (typeof raw.projectName === 'string') {
+      d.projectName = raw.projectName.trim().slice(0, 100);
+    }
+    if (typeof raw.deliveryLevel === 'string' && ALLOWED_DELIVERIES.includes(raw.deliveryLevel)) {
+      d.deliveryLevel = raw.deliveryLevel;
+    }
+
     if (raw.address && typeof raw.address === 'object') {
       d.address = {
         text: String(raw.address.text ?? d.address.text).slice(0, 140),
@@ -116,15 +179,25 @@
     if (raw.building && typeof raw.building === 'object') {
       const roofRaw = String(raw.building.roof ?? d.building.roof).toLowerCase();
       const roof = roofRaw.startsWith('pult') ? 'pult' : (roofRaw === 'flatt' ? 'flatt' : 'saltak');
+      const level = ['modul', 'kledd', 'ukledd', 'precut'].includes(raw.building.level) ? raw.building.level : d.building.level;
       d.building = {
         modCount: Math.round(safeNum(raw.building.modCount, 1, 12, d.building.modCount)),
         modLen: Math.round(safeNum(raw.building.modLen, 4, 16, d.building.modLen) * 10) / 10,
         modWidth: Math.round(safeNum(raw.building.modWidth, 2.4, 5, d.building.modWidth) * 10) / 10,
         floors: Math.round(safeNum(raw.building.floors, 1, 3, d.building.floors)),
         roof,
-        level: ['modul', 'kledd', 'ukledd', 'precut'].includes(raw.building.level) ? raw.building.level : d.building.level,
+        level,
         cladding: String(raw.building.cladding ?? d.building.cladding).slice(0, 60)
       };
+      if (typeof raw.deliveryLevel !== 'string' && raw.building.level && LEVEL_TO_DELIVERY[level]) {
+        d.deliveryLevel = LEVEL_TO_DELIVERY[level];
+      }
+    }
+    if (typeof raw.cladding === 'string' && raw.cladding.trim() && (!raw.building || raw.building.cladding === undefined)) {
+      d.building.cladding = String(raw.cladding).trim().slice(0, 60);
+    }
+    if (typeof raw.deliveryLevel === 'string' && ALLOWED_DELIVERIES.includes(raw.deliveryLevel) && (!raw.building || raw.building.level === undefined)) {
+      d.building.level = DELIVERY_TO_LEVEL[raw.deliveryLevel] || d.building.level;
     }
 
     if (raw.placement && typeof raw.placement === 'object') {
@@ -145,6 +218,40 @@
       }));
     }
 
+    d.userRateLow = Math.round(safeNum(raw.userRateLow, 0, 250000, d.userRateLow));
+    d.userRateHigh = Math.max(d.userRateLow, Math.round(safeNum(raw.userRateHigh, 0, 250000, d.userRateHigh)));
+    d.userSiteCost = Math.round(safeNum(raw.userSiteCost, 0, 50000000, d.userSiteCost));
+    d.sourcePage = ['index', 'studio', 'jev', 'ifc', ''].includes(raw.sourcePage) ? raw.sourcePage : d.sourcePage;
+    d.userModified = typeof raw.userModified === 'boolean' ? raw.userModified : d.userModified;
+
+    if (raw.ifcAudit && typeof raw.ifcAudit === 'object' && !Array.isArray(raw.ifcAudit)) {
+      d.ifcAudit = {
+        score: Math.round(safeNum(raw.ifcAudit.score, 0, 100, 0)),
+        schema: raw.ifcAudit.schema === 'IFC4' ? 'IFC4' : 'IFC2X3',
+        fileName: String(raw.ifcAudit.fileName || '').slice(0, 120),
+        proxies: Math.round(safeNum(raw.ifcAudit.proxies, 0, 9999, 0)),
+        walls: Math.round(safeNum(raw.ifcAudit.walls, 0, 9999, 0)),
+        updatedAt: String(raw.ifcAudit.updatedAt || '').slice(0, 40)
+      };
+    }
+
+    if (raw.jevSummary && typeof raw.jevSummary === 'object' && !Array.isArray(raw.jevSummary)) {
+      d.jevSummary = {
+        mode: raw.jevSummary.mode === 'nybygg' ? 'nybygg' : 'tilbygg',
+        bya: Math.round(safeNum(raw.jevSummary.bya, 5, 1000, 35)),
+        floors: Math.round(safeNum(raw.jevSummary.floors, 1, 3, 1)),
+        gesims: Math.round(safeNum(raw.jevSummary.gesims, 2, 15, 3.2) * 10) / 10,
+        mone: Math.round(safeNum(raw.jevSummary.mone, 2, 18, 4.4) * 10) / 10,
+        dist: Math.round(safeNum(raw.jevSummary.dist, 0.5, 50, 4.5) * 10) / 10,
+        roof: String(raw.jevSummary.roof || 'saltak').slice(0, 20),
+        habitable: typeof raw.jevSummary.habitable === 'boolean' ? raw.jevSummary.habitable : true,
+        confidence: Math.round(safeNum(raw.jevSummary.confidence, 0, 1, 0.91) * 100) / 100,
+        dispRisk: Math.round(safeNum(raw.jevSummary.dispRisk, 0, 100, 8)),
+        permit: String(raw.jevSummary.permit || '').slice(0, 60),
+        delivery: String(raw.jevSummary.delivery || '').slice(0, 60)
+      };
+    }
+
     d.updatedAt = raw.updatedAt || new Date().toISOString();
     return d;
   }
@@ -163,7 +270,9 @@
       if (!encoded || encoded.length > 16000) return null;
       const json = base64UrlToUtf8(encoded);
       const parsed = JSON.parse(json);
-      return sanitize(parsed, DEFAULTS);
+      const clean = sanitize(parsed, DEFAULTS);
+      clean.userModified = true;
+      return clean;
     } catch {
       return null;
     }
@@ -174,6 +283,20 @@
     const payload = utf8ToBase64Url(JSON.stringify(clean));
     const base = String(baseUrl || (typeof location !== 'undefined' ? location.href.split('#')[0] : 'index.html')).split('#')[0];
     return `${base}${HASH_PREFIX}${payload}`;
+  }
+
+  function hasSaved(opts = {}) {
+    const st = getStorage(opts);
+    if (!st) return { exists: false, userModified: false, data: null };
+    try {
+      const raw = st.getItem(STORAGE_KEY);
+      if (!raw) return { exists: false, userModified: false, data: null };
+      const parsed = JSON.parse(raw);
+      const clean = sanitize(parsed, DEFAULTS);
+      return { exists: true, userModified: Boolean(clean.userModified), data: clean };
+    } catch {
+      return { exists: false, userModified: false, data: null };
+    }
   }
 
   function load(opts = {}) {
@@ -198,13 +321,29 @@
 
   function save(partial, opts = {}) {
     const cur = load({ storage: getStorage(opts), hash: '' });
+    const nextUserModified = opts.userModified !== undefined
+      ? (opts.userModified ? true : Boolean(cur.userModified && !opts.resetUserModified))
+      : true;
+    const nextBuilding = partial?.building ? { ...cur.building, ...partial.building } : { ...cur.building };
+    if (typeof partial?.cladding === 'string' && partial.cladding.trim() && (!partial?.building || partial.building.cladding === undefined)) {
+      nextBuilding.cladding = partial.cladding;
+    }
+    let nextDeliveryLevel = partial?.deliveryLevel !== undefined ? partial.deliveryLevel : cur.deliveryLevel;
+    if (typeof partial?.deliveryLevel === 'string' && ALLOWED_DELIVERIES.includes(partial.deliveryLevel) && (!partial?.building || partial.building.level === undefined)) {
+      nextBuilding.level = DELIVERY_TO_LEVEL[partial.deliveryLevel] || nextBuilding.level;
+    } else if (partial?.building?.level && partial?.deliveryLevel === undefined && LEVEL_TO_DELIVERY[partial.building.level]) {
+      nextDeliveryLevel = LEVEL_TO_DELIVERY[partial.building.level];
+    }
     const merged = {
       ...cur,
       ...partial,
+      deliveryLevel: nextDeliveryLevel,
       address: partial?.address ? { ...cur.address, ...partial.address } : cur.address,
-      building: partial?.building ? { ...cur.building, ...partial.building } : cur.building,
+      building: nextBuilding,
       placement: partial?.placement ? { ...cur.placement, ...partial.placement } : cur.placement,
       rooms: Array.isArray(partial?.rooms) ? partial.rooms : cur.rooms,
+      sourcePage: opts.sourcePage || partial?.sourcePage || cur.sourcePage,
+      userModified: nextUserModified,
       updatedAt: new Date().toISOString()
     };
     const clean = sanitize(merged, cur);
@@ -212,17 +351,59 @@
     if (st) {
       try { st.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch {}
     }
-    if (typeof document !== 'undefined' && typeof CustomEvent === 'function') {
-      document.dispatchEvent(new CustomEvent('lindal-project-updated', { detail: clean }));
+    if (typeof document !== 'undefined' && typeof CustomEvent === 'function' && !opts.silent) {
+      document.dispatchEvent(new CustomEvent('lindal-project-updated', { detail: { state: clean, sourcePage: clean.sourcePage } }));
     }
     return clean;
+  }
+
+  function clear(opts = {}) {
+    const st = getStorage(opts);
+    if (st) {
+      try { st.removeItem(STORAGE_KEY); } catch {}
+    }
+  }
+
+  function subscribe(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const onCustom = (ev) => {
+      const detail = ev?.detail;
+      const state = detail?.state || detail || load({ hash: '' });
+      callback(state, { source: 'event', sourcePage: detail?.sourcePage || state?.sourcePage || '' });
+    };
+    const onStorage = (ev) => {
+      if (ev && ev.key && ev.key !== STORAGE_KEY) return;
+      callback(load({ hash: '' }), { source: 'storage', sourcePage: '' });
+    };
+    if (typeof document !== 'undefined') document.addEventListener('lindal-project-updated', onCustom);
+    if (typeof window !== 'undefined') window.addEventListener('storage', onStorage);
+    return () => {
+      if (typeof document !== 'undefined') document.removeEventListener('lindal-project-updated', onCustom);
+      if (typeof window !== 'undefined') window.removeEventListener('storage', onStorage);
+    };
+  }
+
+  function formatSummary(state) {
+    const s = sanitize(state, DEFAULTS);
+    const title = s.projectName || (s.address?.text ? `${s.address.text}${s.address.kommune ? ', ' + s.address.kommune : ''}` : 'Aktivt prosjekt');
+    const b = s.building;
+    const bya = Math.round(b.modCount * b.modWidth * b.modLen);
+    return `${title} · ${s.plotAreaSqm} m² tomt · ${b.modCount} mod × ${b.floors} etg (${bya} m² BYA, ${b.roof})`;
   }
 
   return {
     STORAGE_KEY,
     DEFAULTS,
+    LEVEL_TO_DELIVERY,
+    DELIVERY_TO_LEVEL,
+    normalizeCladdingKey,
+    normalizeCladdingStudio,
+    hasSaved,
     load,
     save,
+    clear,
+    subscribe,
+    formatSummary,
     encodeShareUrl,
     decodeShareHash
   };

@@ -78,21 +78,36 @@ const Planner = (() => {
       $('view2D').onclick = () => setViewMode('2d');
       $('view3D').onclick = () => setViewMode('3d');
     }
+    if (typeof window !== 'undefined' && window.innerWidth > 900 && typeof Terrain3D !== 'undefined' && Terrain3D.isAvailable()) {
+      setViewMode('3d', { silent: true });
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('terrain3d-fallback', () => {
+        if (S.viewMode === '3d') setViewMode('2d', { silent: true });
+      });
+    }
   }
 
-  function setViewMode(mode) {
+  function setViewMode(mode, opts = {}) {
     const wrap = $('terrain3dWrap');
     if (mode === '3d') {
       if (typeof Terrain3D === 'undefined' || !Terrain3D.isAvailable()) {
-        toast('3D-tomt krever WebGL — viser 2D kartvisning.', 3500);
-        return;
+        S.viewMode = '2d';
+        if (wrap) wrap.classList.add('hidden');
+        $('view2D')?.classList.add('active');
+        $('view3D')?.classList.remove('active');
+        if (!opts.silent) toast('3D-tomt krever WebGL — viser 2D kartvisning.', 3500);
+        return false;
       }
       if (wrap) {
         wrap.classList.remove('hidden');
         if (!Terrain3D.init('terrain3dWrap')) {
           wrap.classList.add('hidden');
-          toast('Kunne ikke starte WebGL 3D — bruker 2D kartvisning.', 3500);
-          return;
+          S.viewMode = '2d';
+          $('view2D')?.classList.add('active');
+          $('view3D')?.classList.remove('active');
+          if (!opts.silent) toast('Kunne ikke starte WebGL 3D — bruker 2D kartvisning.', 3500);
+          return false;
         }
         S.viewMode = '3d';
         $('view3D')?.classList.add('active');
@@ -100,7 +115,9 @@ const Planner = (() => {
         Terrain3D.setActive(true);
         Terrain3D.resize();
         syncTerrain3D();
+        return true;
       }
+      return false;
     } else {
       S.viewMode = '2d';
       if (wrap) wrap.classList.add('hidden');
@@ -108,6 +125,7 @@ const Planner = (() => {
       $('view2D')?.classList.add('active');
       $('view3D')?.classList.remove('active');
       if (map) setTimeout(() => map.invalidateSize(), 40);
+      return true;
     }
   }
 
@@ -128,6 +146,9 @@ const Planner = (() => {
       sun,
       claddingKey: activeMat
     });
+    if (!Terrain3D.isAvailable()) {
+      setViewMode('2d', { silent: true });
+    }
   }
   function toast(msg, ms = 3500) {
     const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
@@ -143,7 +164,10 @@ const Planner = (() => {
       S.drawing.forEach(p => L.circleMarker(p, { radius: 4, color: '#4D87BD' }).addTo(L_plot));
       return;
     }
-    if (currentStep() === 1 || !S.plot) loadPlotAt(e.latlng.lat, e.latlng.lng, null);
+    if (currentStep() === 1 || !S.plot) {
+      document.dispatchEvent(new CustomEvent('user-plot-selected'));
+      loadPlotAt(e.latlng.lat, e.latlng.lng, null);
+    }
   }
 
   /* ---------- plot ---------- */
@@ -376,6 +400,7 @@ const Planner = (() => {
   }
 
   function startDraw() {
+    if (S.viewMode === '3d') setViewMode('2d', { silent: true });
     S.drawing = []; L_plot.clearLayers();
     $('btnFinishDraw').classList.remove('hidden');
     toast('Klikk hjørnene på tomta i kartet, trykk «Ferdig tegnet».', 6000);
@@ -681,6 +706,19 @@ const Planner = (() => {
     document.querySelectorAll('.sugg').forEach(el => el.classList.toggle('active', +el.dataset.i === i));
     $('rotSlider').value = Math.round(c.facing);
     refresh();
+    document.dispatchEvent(new CustomEvent('house-placement-changed'));
+  }
+
+  function setHousePlacement(pl) {
+    if (!pl || typeof pl !== 'object') return;
+    if (Number.isFinite(Number(pl.cx))) S.house.cx = Number(pl.cx);
+    if (Number.isFinite(Number(pl.cy))) S.house.cy = Number(pl.cy);
+    if (Number.isFinite(Number(pl.facing))) {
+      S.house.facing = ((Math.round(Number(pl.facing)) % 360) + 360) % 360;
+      if ($('rotSlider')) $('rotSlider').value = String(S.house.facing);
+    }
+    S.houseMoved = true;
+    refresh();
   }
 
   /* ---------- rendering ---------- */
@@ -721,6 +759,7 @@ const Planner = (() => {
     if (!handle) {
       handle = L.marker(ll([H.cx, H.cy]), { draggable: true, icon: L.divIcon({ className: 'house-handle', iconSize: [20, 20] }), zIndexOffset: 1000 }).addTo(map);
       handle.on('drag', e => { const p = Geo.toXY(e.latlng.lat, e.latlng.lng); S.house.cx = p[0]; S.house.cy = p[1]; S.houseMoved = true; S.activeSugg = -1; document.querySelectorAll('.sugg').forEach(el => el.classList.remove('active')); refresh(); });
+      handle.on('dragend', () => { document.dispatchEvent(new CustomEvent('house-placement-changed')); });
     } else handle.setLatLng(ll([H.cx, H.cy]));
     // sun ray
     L_sun.clearLayers();
@@ -1035,5 +1074,5 @@ const Planner = (() => {
     });
   }
 
-  return { init, loadPlotAt, goStep, refresh, setViewMode, exportDXF, exportGeoJSON, context, explain: () => S.current && explain(S.current), get state() { return S; }, LEVELS, toast };
+  return { init, loadPlotAt, goStep, refresh, setViewMode, setHousePlacement, exportDXF, exportGeoJSON, context, explain: () => S.current && explain(S.current), get state() { return S; }, LEVELS, toast };
 })();

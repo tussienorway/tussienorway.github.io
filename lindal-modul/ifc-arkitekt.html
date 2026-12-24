@@ -492,6 +492,18 @@
           <button type="button" class="btn btn-red" id="btnRunIfcClean">✨ Kjør AI IFC-Eksportvask &amp; NS 3451-oppgradering</button>
         </div>
       </div>
+
+      <div id="ifcProjectSyncBar" style="margin-top: 16px; padding: 12px 14px; background: #faf8f3; border: 1px solid #e2e4e9; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;" role="region" aria-label="Synkronisering med ProjectStore">
+        <div style="min-width: 0; flex: 1 1 260px;">
+          <span style="display:block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #1B3024;">ProjectStore // Delt prosjekttilstand</span>
+          <span id="ifcProjectSyncSummary" style="font-size: 13px; color: #27272a; overflow-wrap: anywhere;">Ingen aktiv tomt i ProjectStore ennå — vasket BIM-status lagres automatisk.</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <button type="button" class="btn btn-ghost small" id="btnIfcLoadFromStore">⬇ Generer BIM fra ProjectStore</button>
+          <button type="button" class="btn btn-ghost small" id="btnIfcSaveToStore">⬆ Synkroniser til ProjectStore</button>
+          <a id="linkIfcToStudio" href="studio.html" class="btn btn-ghost small">🏛️ Studio ↗</a>
+        </div>
+      </div>
     </section>
 
     <!-- STEG 2: DIAGNOSE, SCORE & ENDRINGSLOGG -->

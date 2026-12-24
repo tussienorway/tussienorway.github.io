@@ -143,10 +143,9 @@
       p.then(function (res) {
         var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
         logg(url, t1 - t0, res.ok, res.status + ' ' + (res.statusText || ''));
-      }, function (err) {
+      }, function () {
         var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
         logg(url, t1 - t0, false, 'nettverksfeil');
-        throw err;
       });
       return p;
     };

@@ -469,6 +469,18 @@
         </div>
         <span class="addr-status" id="jevAddrStatus" aria-live="polite">Aktivt case: Grimstad (syntetisk case)</span>
       </div>
+
+      <div id="jevProjectSyncBar" style="margin-top: 14px; padding: 12px 14px; background: #faf8f3; border: 1px solid #e2e2e6; border-radius: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;" role="region" aria-label="Synkronisering med ProjectStore">
+        <div style="min-width: 0; flex: 1 1 260px;">
+          <span style="display:block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #1B3024;">ProjectStore // Delt prosjekttilstand</span>
+          <span id="jevProjectSyncSummary" style="font-size: 13px; color: #27272a; overflow-wrap: anywhere;">Ingen lagret prosjektstatus i ProjectStore ennå.</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <button type="button" class="btn btn-ghost small" id="btnJevLoadProjectStore">⬇ Hent fra ProjectStore</button>
+          <button type="button" class="btn btn-red small" id="btnJevSaveProjectStore">⬆ Lagre til ProjectStore</button>
+          <a id="linkJevToStudio" href="studio.html" class="btn btn-ghost small">🏛️ Studio ↗</a>
+        </div>
+      </div>
     </section>
 
     <!-- STEG 2: MODUS & KUNDENS ØNSKER -->

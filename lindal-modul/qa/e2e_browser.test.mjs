@@ -85,7 +85,7 @@ function startBrowser(binPath) {
         const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
         const page = pages.find(p => p.type === 'page');
         const ws = new WebSocket(page.webSocketDebuggerUrl);
-        ws.addEventListener('open', () => resolve({ proc, profile, ws }));
+        ws.addEventListener('open', () => resolve({ proc, profile, ws, debugPort: port }));
         ws.addEventListener('error', reject);
       } catch (err) {
         reject(err);
@@ -186,7 +186,7 @@ const BROWSER = findBrowser();
 
 test('Real Browser E2E Suite (Headless Chromium/Edge via CDP)', { skip: !BROWSER, timeout: 120000 }, async (t) => {
   const { srv, port } = await startServer();
-  const { proc, profile, ws } = await startBrowser(BROWSER);
+  const { proc, profile, ws, debugPort } = await startBrowser(BROWSER);
   const cdp = new CDP(ws);
   const base = `http://127.0.0.1:${port}`;
 
@@ -581,6 +581,176 @@ test('Real Browser E2E Suite (Headless Chromium/Edge via CDP)', { skip: !BROWSER
       assert.equal(liveSummary.fails, 0, `Ingen påkrevde Kartverket-kilder skal feile: ${liveSummary.sum}`);
       assert.ok(liveSummary.oks >= 5, `Forventet >=5 OK kilder, fikk ${liveSummary.oks} (${liveSummary.sum})`);
       assert.ok(!liveSummary.hazTxt.includes('undefined'), `Faredata skal ikke vise undefined: ${liveSummary.hazTxt}`);
+    });
+
+    await t.test('8. Toveis ProjectStore-synk (studio <-> jev <-> ifc <-> index) og 3D-tomteviser desktop-standard m/ fallback', async () => {
+      // 8a. Sjekk at 3D-tomteviser er standard på desktop når WebGL er tilgjengelig, og faller tilbake til 2D uten feil
+      await cdp.js(`localStorage.clear()`);
+      await cdp.goto(`${base}/index.html`, 800);
+      const desktop3d = await cdp.js(`({
+        hasWebgl: typeof Terrain3D !== 'undefined' && Terrain3D.isAvailable(),
+        viewMode: Planner.state.viewMode,
+        view3dActive: document.getElementById('view3D').classList.contains('active'),
+        wrapHidden: document.getElementById('terrain3dWrap').classList.contains('hidden'),
+        runtimeErrs: window.__e2eErrors || []
+      })`);
+      assert.deepEqual(desktop3d.runtimeErrs, []);
+      if (desktop3d.hasWebgl) {
+        assert.equal(desktop3d.viewMode, '3d');
+        assert.equal(desktop3d.view3dActive, true);
+        assert.equal(desktop3d.wrapHidden, false);
+      } else {
+        assert.equal(desktop3d.viewMode, '2d');
+        assert.equal(desktop3d.wrapHidden, true);
+      }
+
+      // Simuler manglende WebGL og runtime fallback-event -> bekreft ren fallback til 2D uten feil
+      const fallbackRes = await cdp.js(`(() => {
+        document.dispatchEvent(new CustomEvent('terrain3d-fallback', { detail: { reason: 'test' } }));
+        const afterEventMode = Planner.state.viewMode;
+        Terrain3D.isAvailable = () => false;
+        const ok = Planner.setViewMode('3d');
+        return {
+          ok,
+          afterEventMode,
+          viewMode: Planner.state.viewMode,
+          wrapHidden: document.getElementById('terrain3dWrap').classList.contains('hidden'),
+          view2dActive: document.getElementById('view2D').classList.contains('active'),
+          runtimeErrs: window.__e2eErrors || []
+        };
+      })()`);
+      assert.equal(fallbackRes.ok, false);
+      assert.equal(fallbackRes.afterEventMode, '2d');
+      assert.equal(fallbackRes.viewMode, '2d');
+      assert.equal(fallbackRes.wrapHidden, true);
+      assert.equal(fallbackRes.view2dActive, true);
+      assert.deepEqual(fallbackRes.runtimeErrs, []);
+
+      // 8b. Toveis ProjectStore fra studio.html -> jev-arkitekt.html -> ifc-arkitekt.html -> index.html
+      await cdp.goto(`${base}/studio.html`, 600);
+      assert.equal(await cdp.js(`window.LindalStudio.state.projectName`), 'Grenstøl — Familiebolig');
+
+      await cdp.js(`(() => {
+        const pn = document.getElementById('inpProjectName');
+        pn.value = 'Toveis Testbolig';
+        pn.dispatchEvent(new Event('input', { bubbles: true }));
+        const pa = document.getElementById('inpPlotArea');
+        pa.value = '980';
+        pa.dispatchEvent(new Event('change', { bubbles: true }));
+        const mc = document.getElementById('inpModuleCount');
+        mc.value = '5';
+        mc.dispatchEvent(new Event('input', { bubbles: true }));
+        const rt = document.getElementById('selRoofType');
+        rt.value = 'pulttak';
+        rt.dispatchEvent(new Event('change', { bubbles: true }));
+        document.getElementById('btnPushProjectStore').click();
+      })()`);
+      const afterStudioStore = await cdp.js(`JSON.parse(localStorage.getItem('lindal_project_v2'))`);
+      assert.equal(afterStudioStore.projectName, 'Toveis Testbolig');
+      assert.equal(afterStudioStore.plotAreaSqm, 980);
+      assert.equal(afterStudioStore.building.modCount, 5);
+      assert.equal(afterStudioStore.building.roof, 'pult');
+      assert.equal(afterStudioStore.userModified, true);
+
+      // jev-arkitekt.html: beholder Case 1 Grimstad (41 m²) ved oppstart, og henter ProjectStore ved klikk
+      await cdp.goto(`${base}/jev-arkitekt.html`, 600);
+      assert.ok((await cdp.js(`document.getElementById('panelATable').innerText`)).includes('41 m²'));
+      await cdp.js(`document.getElementById('btnJevLoadProjectStore').click()`);
+      const jevPulled = await cdp.js(`({
+        bya: Number(document.getElementById('inpBya').value),
+        roof: document.getElementById('inpRoof').value,
+        modW: Number(document.getElementById('inpModW').value),
+        status: document.getElementById('jevAddrStatus').innerText
+      })`);
+      assert.equal(jevPulled.bya, 184); // 5 * 3.6 * 10.2 = 183.6 -> 184
+      assert.equal(jevPulled.roof, 'pulttak');
+      assert.equal(jevPulled.modW, 3.6);
+      assert.ok(jevPulled.status.includes('Toveis Testbolig'));
+
+      // Endre til 1 etasje og tilbygg i Jev og lagre til ProjectStore (inkl. egendefinert placement)
+      await cdp.js(`(() => {
+        const fl = document.getElementById('inpFloors');
+        fl.value = '1';
+        fl.dispatchEvent(new Event('input', { bubbles: true }));
+        document.getElementById('btnJevSaveProjectStore').click();
+        ProjectStore.save({ scenario: 'tilbygg', existingByaSqm: 132, placement: { cx: 3.5, cy: -2.5, facing: 215 } }, { sourcePage: 'jev', userModified: true });
+      })()`);
+      const afterJevStore = await cdp.js(`JSON.parse(localStorage.getItem('lindal_project_v2'))`);
+      assert.equal(afterJevStore.building.floors, 1);
+      assert.equal(afterJevStore.sourcePage, 'jev');
+
+      // ifc-arkitekt.html: beholder rå Archicad 16/100 ved oppstart, og genererer fra ProjectStore ved klikk
+      await cdp.goto(`${base}/ifc-arkitekt.html`, 600);
+      assert.equal(await cdp.js(`document.getElementById('bimScoreCircle').textContent`), '16');
+      await cdp.js(`document.getElementById('btnIfcLoadFromStore').click()`);
+      const ifcPulled = await cdp.js(`({
+        score: document.getElementById('bimScoreCircle').textContent,
+        syncTxt: document.getElementById('ifcProjectSyncSummary').innerText,
+        ifcText: window.LindalIfcWorkbench.getIfcText(),
+        qto: document.getElementById('qtoTableBody').innerText
+      })`);
+      assert.equal(ifcPulled.score, '100');
+      assert.ok(ifcPulled.ifcText.includes('.SHED_ROOF.'), 'Skal generere pulttak fra ProjectStore');
+      assert.ok(ifcPulled.qto.includes('IFCROOF'), 'Mengdetabellen skal vise tak');
+      assert.ok(ifcPulled.syncTxt.includes('100/100'));
+      await cdp.js(`document.getElementById('btnIfcSaveToStore').click()`);
+
+      // index.html: gjenoppretter brukerens aktive ProjectStore-tilstand og bevarer tilbygg/areal/placement ETTER plot-basic-loaded
+      await cdp.goto(`${base}/index.html`, 800);
+      await cdp.waitFor(`Boolean(Planner.state.plot)`, 15000);
+      await new Promise(r => setTimeout(r, 400));
+      const indexRestored = await cdp.js(`({
+        modCount: document.getElementById('modCount').value,
+        floors: document.getElementById('floors').value,
+        roof: document.getElementById('roof').value,
+        regPlotArea: document.getElementById('regPlotArea').value,
+        regExistingBya: document.getElementById('regExistingBya').value,
+        activeScen: document.querySelector('#regScenarioTabs .reg-tab.active')?.dataset?.scen,
+        houseFacing: Planner.state.house.facing,
+        houseCx: Planner.state.house.cx,
+        runtimeErrs: window.__e2eErrors || []
+      })`);
+      assert.equal(indexRestored.modCount, '5');
+      assert.equal(indexRestored.floors, '1');
+      assert.equal(indexRestored.roof, 'pult');
+      assert.equal(indexRestored.regPlotArea, '980');
+      assert.equal(indexRestored.regExistingBya, '132');
+      assert.equal(indexRestored.activeScen, 'tilbygg');
+      assert.equal(indexRestored.houseFacing, 215);
+      assert.ok(Math.abs(indexRestored.houseCx - 3.5) < 0.05);
+      assert.deepEqual(indexRestored.runtimeErrs, []);
+
+      // 8c. Ekte to-fane live window.storage-synk mellom parallelle CDP-faner (index.html <-> studio.html)
+      let tab2Target = await (await fetch(`http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(base + '/studio.html')}`, { method: 'PUT' })).json();
+      const ws2 = new WebSocket(tab2Target.webSocketDebuggerUrl);
+      await new Promise((res, rej) => { ws2.addEventListener('open', res); ws2.addEventListener('error', rej); });
+      const cdp2 = new CDP(ws2);
+      await cdp2.call('Page.enable');
+      await cdp2.call('Runtime.enable');
+      await cdp2.waitFor(`typeof window.LindalStudio !== 'undefined' && document.readyState === 'complete'`, 8000);
+
+      // Endre modultall til 2 i Fane 2 (studio.html) -> Fane 1 (index.html) oppdateres live via storage-event
+      await cdp2.js(`(() => {
+        const mc = document.getElementById('inpModuleCount');
+        mc.value = '2';
+        mc.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`);
+      await cdp.waitFor(`document.getElementById('modCount').value === '2'`, 4000);
+
+      // Endre takform til saltak i Fane 1 (index.html) -> Fane 2 (studio.html) oppdateres live via storage-event uten ping-pong
+      await cdp.js(`(() => {
+        const rf = document.getElementById('roof');
+        rf.value = 'saltak';
+        rf.dispatchEvent(new Event('change', { bubbles: true }));
+      })()`);
+      await cdp2.waitFor(`document.getElementById('selRoofType').value === 'saltak'`, 4000);
+      await new Promise(r => setTimeout(r, 200));
+      const storeAfterCrossTab = await cdp2.js(`JSON.parse(localStorage.getItem('lindal_project_v2'))`);
+      assert.equal(storeAfterCrossTab.sourcePage, 'index', 'Studio skal ikke ping-ponge tilbake og overskrive sourcePage etter storage-event');
+
+      try { ws2.close(); } catch {}
+      try { await fetch(`http://127.0.0.1:${debugPort}/json/close/${tab2Target.id}`); } catch {}
+      await cdp.js(`localStorage.clear()`);
     });
   } finally {
     try { ws.close(); } catch {}

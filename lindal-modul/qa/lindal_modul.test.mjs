@@ -841,3 +841,64 @@ test('Regulation: NS 3940:2023, TEK17 § 6-2 terrenghøyde, TEK17 § 13-7 dagsly
   assert.ok(docs.samtykke.includes('3,2 m') && docs.samtykke.includes('PBL § 29-4'));
   assert.ok(docs.dispensasjon.includes('PBL § 19-2'));
 });
+
+/* ============================================================================
+   SUITE 12: ProjectStore Toveis Synkronisering, Kledning-mapping & Metadata
+   ============================================================================ */
+test('ProjectStore: toveis synkronisering, userModified, kledning-mapping, ifcAudit og jevSummary', () => {
+  const ProjectStore = require(path.join(ROOT, 'js/project-store.js'));
+  const storeMem = new Map();
+  const storageStub = {
+    getItem: (k) => storeMem.get(k) ?? null,
+    setItem: (k, v) => storeMem.set(k, String(v)),
+    removeItem: (k) => storeMem.delete(k)
+  };
+
+  // Tom lagring
+  assert.deepEqual(ProjectStore.hasSaved({ storage: storageStub }), { exists: false, userModified: false, data: null });
+
+  // Kald auto-init (userModified: false) skal ikke markere userModified=true
+  ProjectStore.save({ plotAreaSqm: 820, cladding: 'mork' }, { storage: storageStub, sourcePage: 'index', userModified: false });
+  const coldCheck = ProjectStore.hasSaved({ storage: storageStub });
+  assert.equal(coldCheck.exists, true);
+  assert.equal(coldCheck.userModified, false);
+  assert.equal(coldCheck.data.building.cladding, 'mork');
+
+  // Kledningsmapping på tvers av Tomteplanlegger <-> Studio
+  assert.equal(ProjectStore.normalizeCladdingStudio('mork'), 'Brent treverk');
+  assert.equal(ProjectStore.normalizeCladdingKey('Brent treverk'), 'mork');
+  assert.equal(ProjectStore.normalizeCladdingStudio('furu'), 'Stående malmfuru');
+  assert.equal(ProjectStore.normalizeCladdingKey('Grankledning i skoggrønn'), 'rod');
+
+  // Bruker-redigering fra Studio med ifcAudit & jevSummary
+  const updated = ProjectStore.save({
+    projectName: 'Villa Tvedestrand',
+    deliveryLevel: 'Prefabrikkerte bygningselementer',
+    building: { modCount: 4, modLen: 11.4, modWidth: 3.8, floors: 2, roof: 'pult', cladding: 'Brent treverk' },
+    ifcAudit: { score: 100, schema: 'IFC4', fileName: 'villa.ifc', proxies: 0, walls: 12 },
+    jevSummary: { mode: 'nybygg', bya: 173, floors: 2, gesims: 6.4, mone: 8.3, dist: 4.5, roof: 'pulttak', habitable: true, confidence: 0.91, dispRisk: 8, permit: 'soknadspliktig_med_ansvarsrett', delivery: 'Komplette moduler' }
+  }, { storage: storageStub, sourcePage: 'studio', userModified: true });
+
+  assert.equal(updated.userModified, true);
+  assert.equal(updated.sourcePage, 'studio');
+  assert.equal(updated.building.level, 'kledd');
+  assert.equal(updated.ifcAudit.score, 100);
+  assert.equal(updated.ifcAudit.schema, 'IFC4');
+  assert.equal(updated.jevSummary.bya, 173);
+
+  // Senere passiv lagring (userModified: false) skal bevare userModified: true
+  const afterPassive = ProjectStore.save({ plotAreaSqm: 900 }, { storage: storageStub, userModified: false });
+  assert.equal(afterPassive.userModified, true);
+  assert.equal(afterPassive.projectName, 'Villa Tvedestrand');
+
+  // Round-trip gjennom Delbar tomtelenke (#p=...)
+  const shareUrl = ProjectStore.encodeShareUrl(afterPassive, 'https://tussienorway.github.io/lindal-modul/studio.html');
+  const decoded = ProjectStore.decodeShareHash(shareUrl.slice(shareUrl.indexOf('#')));
+  assert.equal(decoded.projectName, 'Villa Tvedestrand');
+  assert.equal(decoded.building.modCount, 4);
+  assert.equal(decoded.ifcAudit.score, 100);
+  assert.ok(ProjectStore.formatSummary(decoded).includes('Villa Tvedestrand'));
+
+  ProjectStore.clear({ storage: storageStub });
+  assert.equal(ProjectStore.hasSaved({ storage: storageStub }).exists, false);
+});
